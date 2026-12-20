@@ -1,536 +1,372 @@
 [
   {
     "id": "escena_1",
-    "texto": "Hoy el profesor nos sorprendió con el examen más difícil de la historia.",
-    "escenario": "colegio",
+    "texto": "Cada mañana en esta gran calle ocurre algo muy extraño con todos.",
+    "escenario": "gran_calle",
     "camara": "general",
     "enfoque": "protagonista",
     "movimiento": "zoom_in",
-    "duracion": 4.125,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          -0.5,
-          0.5,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      },
-      {
-        "nombre": "profesor",
-        "posicion": [
-          0.5,
-          0.8,
-          0.0
-        ],
-        "rotacion_z": 15.0,
-        "accion": "hablar",
-        "emocion": "enfadado",
-        "pelo": false,
-        "accesorio": "gorra",
-        "materiales": {
-          "mat_piel": "#FFDDAA",
-          "mat_camiseta": "#CC2222",
-          "mat_pantalon": "#111111",
-          "mat_accesorio": "#FFCC00"
-        }
-      }
-    ],
-    "audio": "voz_escena_1.mp3"
-  },
-  {
-    "id": "escena_2",
-    "texto": "Nadie sabía las respuestas y el tiempo comenzó a correr muy rápido.",
-    "escenario": "colegio",
-    "camara": "primer_plano",
-    "enfoque": "protagonista",
-    "movimiento": "fijo",
-    "duracion": 4.125,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          -0.5,
-          0.5,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "enfadado",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "audio": "voz_escena_2.mp3"
-  },
-  {
-    "id": "escena_3",
-    "texto": "Busqué ayuda en mi dormitorio pero tampoco encontré ninguna solución escrita.",
-    "escenario": "dormitorio",
-    "camara": "medio",
-    "enfoque": "protagonista",
-    "movimiento": "zoom_out",
-    "duracion": 4.458333,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          0.0,
-          -0.2,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "caminar",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "mascotas": [
-      {
-        "nombre": "toby",
-        "posicion": [
-          0.5,
-          -0.4,
-          0.0
-        ],
-        "rotacion_z": 45.0,
-        "escala": 1.0,
-        "color_pelaje": "#DDAA55",
-        "color_collar": "#FF0000",
-        "animacion": "mover_cola"
-      }
-    ],
-    "audio": "voz_escena_3.mp3"
-  },
-  {
-    "id": "escena_4",
-    "texto": "Mi fiel perro Toby me guió corriendo rápidamente hacia el parque central.",
-    "escenario": "parque",
-    "camara": "general",
-    "enfoque": "toby",
-    "movimiento": "zoom_in",
-    "duracion": 4.125,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          -0.3,
-          0.2,
-          0.0
-        ],
-        "rotacion_z": 10.0,
-        "accion": "caminar",
-        "emocion": "feliz",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "mascotas": [
-      {
-        "nombre": "toby",
-        "posicion": [
-          0.4,
-          0.5,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "escala": 1.0,
-        "color_pelaje": "#DDAA55",
-        "color_collar": "#FF0000",
-        "animacion": "caminar"
-      }
-    ],
-    "audio": "voz_escena_4.mp3"
-  },
-  {
-    "id": "escena_5",
-    "texto": "En medio del camino, Toby comenzó a ladrar sin parar.",
-    "escenario": "parque",
-    "camara": "primer_plano",
-    "enfoque": "toby",
-    "movimiento": "fijo",
-    "duracion": 3.666667,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          -0.3,
-          0.2,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "saludar",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "mascotas": [
-      {
-        "nombre": "toby",
-        "posicion": [
-          0.2,
-          0.2,
-          0.0
-        ],
-        "rotacion_z": 90.0,
-        "escala": 1.0,
-        "color_pelaje": "#DDAA55",
-        "color_collar": "#FF0000",
-        "animacion": "mover_cola"
-      }
-    ],
-    "audio": "voz_escena_5.mp3"
-  },
-  {
-    "id": "escena_6",
-    "texto": "Seguimos sus huellas hasta llegar al gran campo de fútbol municipal.",
-    "escenario": "campo_futbol",
-    "camara": "general",
-    "enfoque": "pelota_futbol",
-    "movimiento": "zoom_out",
-    "duracion": 4.0,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          0.0,
-          -0.4,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "caminar",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "pelota_futbol": {
-      "posicion_inicial": [
-        0.0,
-        0.35,
-        0.17
-      ],
-      "posicion_final": [
-        0.0,
-        1.5,
-        0.17
-      ],
-      "altura_arco": 1.25,
-      "frame_disparo": 10
-    },
-    "audio": "voz_escena_6.mp3"
-  },
-  {
-    "id": "escena_7",
-    "texto": "El profesor nos esperaba allí con un balón gigante en el centro.",
-    "escenario": "campo_futbol",
-    "camara": "medio",
-    "enfoque": "profesor",
-    "movimiento": "fijo",
-    "duracion": 3.916667,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          -0.5,
-          -0.4,
-          0.0
-        ],
-        "rotacion_z": 20.0,
-        "accion": "hablar",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      },
-      {
-        "nombre": "profesor",
-        "posicion": [
-          0.5,
-          1.0,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "hablar",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "gorra",
-        "materiales": {
-          "mat_piel": "#FFDDAA",
-          "mat_camiseta": "#CC2222",
-          "mat_pantalon": "#111111",
-          "mat_accesorio": "#FFCC00"
-        }
-      }
-    ],
-    "pelota_futbol": {
-      "posicion_inicial": [
-        0.0,
-        0.35,
-        0.17
-      ],
-      "posicion_final": [
-        0.0,
-        0.35,
-        0.17
-      ],
-      "altura_arco": 1.25,
-      "frame_disparo": 10
-    },
-    "audio": "voz_escena_7.mp3"
-  },
-  {
-    "id": "escena_8",
-    "texto": "Si lograba marcar un gol, aprobaría automáticamente todo el examen escolar.",
-    "escenario": "campo_futbol",
-    "camara": "espalda",
-    "enfoque": "protagonista",
-    "movimiento": "zoom_in",
-    "duracion": 4.875,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          0.0,
-          -0.4,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "hablar",
-        "emocion": "feliz",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "pelota_futbol": {
-      "posicion_inicial": [
-        0.0,
-        0.35,
-        0.17
-      ],
-      "posicion_final": [
-        0.0,
-        0.35,
-        0.17
-      ],
-      "altura_arco": 1.25,
-      "frame_disparo": 10
-    },
-    "audio": "voz_escena_8.mp3"
-  },
-  {
-    "id": "escena_9",
-    "texto": "Tomé impulso con mucha fuerza y preparé mi pierna derecha para patear.",
-    "escenario": "campo_futbol",
-    "camara": "primer_plano",
-    "enfoque": "protagonista",
-    "movimiento": "fijo",
     "duracion": 4.166667,
     "personajes": [
       {
         "nombre": "protagonista",
         "posicion": [
-          0.0,
-          -0.4,
+          -0.5,
+          1.0,
           0.0
         ],
-        "rotacion_z": 180.0,
-        "accion": "saltar",
-        "emocion": "enfadado",
+        "rotacion_z": 0.0,
+        "accion": "caminar",
+        "emocion": "neutral",
         "pelo": true,
         "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
           "mat_pantalon": "#333333",
           "mat_pelo": "#553311"
         }
       }
     ],
-    "pelota_futbol": {
-      "posicion_inicial": [
-        0.0,
-        0.35,
-        0.17
-      ],
-      "posicion_final": [
-        0.0,
-        0.35,
-        0.17
-      ],
-      "altura_arco": 1.25,
-      "frame_disparo": 10
-    },
-    "audio": "voz_escena_9.mp3"
-  },
-  {
-    "id": "escena_10",
-    "texto": "Golpeé el balón con toda el alma directo hacia la portería.",
-    "escenario": "campo_futbol",
-    "camara": "general",
-    "enfoque": "pelota_futbol",
-    "movimiento": "zoom_in",
-    "duracion": 3.666667,
-    "personajes": [
+    "vecinos": [
       {
-        "nombre": "protagonista",
-        "posicion": [
-          0.0,
-          -0.4,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "patear",
-        "emocion": "feliz",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "pelota_futbol": {
-      "posicion_inicial": [
-        0.0,
-        0.35,
-        0.17
-      ],
-      "posicion_final": [
-        0.2,
-        8.85,
-        0.78
-      ],
-      "altura_arco": 1.25,
-      "frame_disparo": 10
-    },
-    "audio": "voz_escena_10.mp3"
-  },
-  {
-    "id": "escena_11",
-    "texto": "El balón voló alto y cruzó la línea de gol sin problemas.",
-    "escenario": "campo_futbol",
-    "camara": "espalda",
-    "enfoque": "pelota_futbol",
-    "movimiento": "fijo",
-    "duracion": 3.708333,
-    "personajes": [
-      {
-        "nombre": "protagonista",
-        "posicion": [
-          0.0,
-          -0.4,
-          0.0
-        ],
-        "rotacion_z": 180.0,
+        "nombre": "vecina",
         "accion": "saludar",
-        "emocion": "feliz",
+        "emocion": "feliz"
+      }
+    ],
+    "audio": "voz_escena_1.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 0.967,
+        "texto": "Cada mañana en esta"
+      },
+      {
+        "inicio": 0.982,
+        "fin": 2.027,
+        "texto": "gran calle ocurre algo"
+      },
+      {
+        "inicio": 2.042,
+        "fin": 3.353,
+        "texto": "muy extraño con todos."
+      }
+    ]
+  },
+  {
+    "id": "escena_2",
+    "texto": "A las ocho en punto los vecinos se quedan completamente congelados sin motivo.",
+    "escenario": "gran_calle",
+    "camara": "medio",
+    "enfoque": "protagonista",
+    "movimiento": "fijo",
+    "duracion": 4.375,
+    "personajes": [
+      {
+        "nombre": "protagonista",
+        "posicion": [
+          -0.5,
+          1.0,
+          0.0
+        ],
+        "rotacion_z": 15.0,
+        "accion": "hablar",
+        "emocion": "sorprendido",
         "pelo": true,
         "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
           "mat_pantalon": "#333333",
           "mat_pelo": "#553311"
         }
       }
     ],
-    "pelota_futbol": {
-      "posicion_inicial": [
-        0.2,
-        8.85,
-        0.78
-      ],
-      "posicion_final": [
-        0.0,
-        9.2,
-        0.5
-      ],
-      "altura_arco": 1.25,
-      "frame_disparo": 1
-    },
-    "audio": "voz_escena_11.mp3"
+    "audio": "voz_escena_2.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 0.671,
+        "texto": "A las ocho en"
+      },
+      {
+        "inicio": 0.686,
+        "fin": 1.539,
+        "texto": "punto los vecinos se"
+      },
+      {
+        "inicio": 1.554,
+        "fin": 2.418,
+        "texto": "quedan completamente"
+      },
+      {
+        "inicio": 2.433,
+        "fin": 3.565,
+        "texto": "congelados sin motivo."
+      }
+    ]
   },
   {
-    "id": "escena_12",
-    "texto": "Toby comenzó a dar saltos de alegría celebrando nuestra gran victoria.",
-    "escenario": "campo_futbol",
-    "camara": "primer_plano",
-    "enfoque": "toby",
-    "movimiento": "zoom_out",
-    "duracion": 4.083333,
+    "id": "escena_3",
+    "texto": "Decidí investigar entrando directamente a la tienda del barrio para buscar alguna pista.",
+    "escenario": "tienda",
+    "camara": "general",
+    "enfoque": "tendero",
+    "movimiento": "zoom_in",
+    "duracion": 4.833333,
     "personajes": [
       {
         "nombre": "protagonista",
         "posicion": [
-          0.0,
+          -0.8,
           -0.2,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "saludar",
-        "emocion": "feliz",
+        "accion": "caminar",
+        "emocion": "neutral",
         "pelo": true,
         "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#553311"
+        }
+      },
+      {
+        "nombre": "tendero",
+        "posicion": [
+          1.5,
+          0.5,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#FFCC00",
+          "mat_pantalon": "#006600",
+          "mat_accesorio": "#FF0000"
+        }
+      }
+    ],
+    "audio": "voz_escena_3.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 0.935,
+        "texto": "Decidí investigar"
+      },
+      {
+        "inicio": 0.95,
+        "fin": 1.921,
+        "texto": "entrando directamente a"
+      },
+      {
+        "inicio": 1.936,
+        "fin": 2.779,
+        "texto": "la tienda del barrio"
+      },
+      {
+        "inicio": 2.794,
+        "fin": 3.626,
+        "texto": "para buscar alguna"
+      },
+      {
+        "inicio": 3.641,
+        "fin": 4.041,
+        "texto": "pista."
+      }
+    ]
+  },
+  {
+    "id": "escena_4",
+    "texto": "El tendero temblaba y me señaló un mapa antiguo encima del mostrador principal.",
+    "escenario": "tienda",
+    "camara": "primer_plano",
+    "enfoque": "tendero",
+    "movimiento": "fijo",
+    "duracion": 4.625,
+    "personajes": [
+      {
+        "nombre": "tendero",
+        "posicion": [
+          1.5,
+          0.5,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "sorprendido",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#FFCC00",
+          "mat_pantalon": "#006600",
+          "mat_accesorio": "#FF0000"
+        }
+      }
+    ],
+    "audio": "voz_escena_4.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 1.094,
+        "texto": "El tendero temblaba y"
+      },
+      {
+        "inicio": 1.109,
+        "fin": 1.963,
+        "texto": "me señaló un mapa"
+      },
+      {
+        "inicio": 1.978,
+        "fin": 2.789,
+        "texto": "antiguo encima del"
+      },
+      {
+        "inicio": 2.804,
+        "fin": 3.829,
+        "texto": "mostrador principal."
+      }
+    ]
+  },
+  {
+    "id": "escena_5",
+    "texto": "El mapa marcaba un misterioso camino directo hacia el parque central del pueblo.",
+    "escenario": "tienda",
+    "camara": "espalda",
+    "enfoque": "protagonista",
+    "movimiento": "zoom_out",
+    "duracion": 4.541667,
+    "personajes": [
+      {
+        "nombre": "protagonista",
+        "posicion": [
+          -0.8,
+          -0.2,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#553311"
+        }
+      }
+    ],
+    "audio": "voz_escena_5.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 1.02,
+        "texto": "El mapa marcaba un"
+      },
+      {
+        "inicio": 1.035,
+        "fin": 1.889,
+        "texto": "misterioso camino"
+      },
+      {
+        "inicio": 1.904,
+        "fin": 2.81,
+        "texto": "directo hacia el parque"
+      },
+      {
+        "inicio": 2.825,
+        "fin": 3.745,
+        "texto": "central del pueblo."
+      }
+    ]
+  },
+  {
+    "id": "escena_6",
+    "texto": "Corrí sin parar hasta llegar al parque buscando respuestas sobre este gran enigma.",
+    "escenario": "parque",
+    "camara": "general",
+    "enfoque": "protagonista",
+    "movimiento": "zoom_in",
+    "duracion": 4.5,
+    "personajes": [
+      {
+        "nombre": "protagonista",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "caminar",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#553311"
+        }
+      }
+    ],
+    "audio": "voz_escena_6.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 0.988,
+        "texto": "Corrí sin parar hasta"
+      },
+      {
+        "inicio": 1.003,
+        "fin": 1.666,
+        "texto": "llegar al parque"
+      },
+      {
+        "inicio": 1.681,
+        "fin": 2.567,
+        "texto": "buscando respuestas"
+      },
+      {
+        "inicio": 2.582,
+        "fin": 3.713,
+        "texto": "sobre este gran enigma."
+      }
+    ]
+  },
+  {
+    "id": "escena_7",
+    "texto": "Allí vi a un tierno perrito marrón sentado junto a un banquero de madera.",
+    "escenario": "parque",
+    "camara": "medio",
+    "enfoque": "toby",
+    "movimiento": "fijo",
+    "duracion": 4.208333,
+    "personajes": [
+      {
+        "nombre": "protagonista",
+        "posicion": [
+          -0.5,
+          0.5,
+          0.0
+        ],
+        "rotacion_z": 45.0,
+        "accion": "hablar",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
           "mat_pantalon": "#333333",
           "mat_pelo": "#553311"
         }
@@ -540,48 +376,243 @@
       {
         "nombre": "toby",
         "posicion": [
-          0.3,
-          0.0,
+          0.5,
+          0.5,
           0.0
         ],
         "rotacion_z": 0.0,
         "escala": 1.0,
-        "color_pelaje": "#DDAA55",
+        "color_pelaje": "#8B4513",
         "color_collar": "#FF0000",
         "animacion": "mover_cola"
       }
     ],
-    "audio": "voz_escena_12.mp3"
+    "audio": "voz_escena_7.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 0.681,
+        "texto": "Allí vi a un"
+      },
+      {
+        "inicio": 0.696,
+        "fin": 1.656,
+        "texto": "tierno perrito marrón"
+      },
+      {
+        "inicio": 1.671,
+        "fin": 2.493,
+        "texto": "sentado junto a un"
+      },
+      {
+        "inicio": 2.508,
+        "fin": 3.416,
+        "texto": "banquero de madera."
+      }
+    ]
   },
   {
-    "id": "escena_13",
-    "texto": "Al final aprobé el examen y descubrí que el fútbol es mejor.",
-    "escenario": "campo_futbol",
-    "camara": "medio",
-    "enfoque": "protagonista",
-    "movimiento": "fijo",
-    "duracion": 3.75,
+    "id": "escena_8",
+    "texto": "El cachorro ladró fuerte y de inmediato todos los vecinos volvieron a moverse.",
+    "escenario": "parque",
+    "camara": "primer_plano",
+    "enfoque": "toby",
+    "movimiento": "zoom_in",
+    "duracion": 4.583333,
     "personajes": [
       {
         "nombre": "protagonista",
         "posicion": [
-          0.0,
-          -0.4,
+          -0.5,
+          0.5,
           0.0
         ],
-        "rotacion_z": 0.0,
-        "accion": "saludar",
-        "emocion": "feliz",
+        "rotacion_z": 45.0,
+        "accion": "hablar",
+        "emocion": "sorprendido",
         "pelo": true,
         "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
           "mat_pantalon": "#333333",
           "mat_pelo": "#553311"
         }
       }
     ],
-    "audio": "voz_escena_13.mp3"
+    "mascotas": [
+      {
+        "nombre": "toby",
+        "posicion": [
+          0.5,
+          0.5,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "quieto"
+      }
+    ],
+    "audio": "voz_escena_8.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 1.243,
+        "texto": "El cachorro ladró fuerte"
+      },
+      {
+        "inicio": 1.258,
+        "fin": 2.217,
+        "texto": "y de inmediato todos"
+      },
+      {
+        "inicio": 2.232,
+        "fin": 3.234,
+        "texto": "los vecinos volvieron a"
+      },
+      {
+        "inicio": 3.249,
+        "fin": 3.755,
+        "texto": "moverse."
+      }
+    ]
+  },
+  {
+    "id": "escena_9",
+    "texto": "Regresé a mi dormitorio para descansar y procesar todo lo que acababa de ver.",
+    "escenario": "dormitorio",
+    "camara": "general",
+    "enfoque": "protagonista",
+    "movimiento": "zoom_out",
+    "duracion": 4.5,
+    "personajes": [
+      {
+        "nombre": "protagonista",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "caminar",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#553311"
+        }
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "toby",
+        "posicion": [
+          0.5,
+          -0.5,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "caminar"
+      }
+    ],
+    "audio": "voz_escena_9.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 1.232,
+        "texto": "Regresé a mi dormitorio"
+      },
+      {
+        "inicio": 1.247,
+        "fin": 1.963,
+        "texto": "para descansar y"
+      },
+      {
+        "inicio": 1.978,
+        "fin": 2.916,
+        "texto": "procesar todo lo que"
+      },
+      {
+        "inicio": 2.931,
+        "fin": 3.681,
+        "texto": "acababa de ver."
+      }
+    ]
+  },
+  {
+    "id": "escena_10",
+    "texto": "Comprendí que el adorable perrito era en realidad el jefe secreto de todo el pueblo.",
+    "escenario": "dormitorio",
+    "camara": "primer_plano",
+    "enfoque": "toby",
+    "movimiento": "fijo",
+    "duracion": 4.583333,
+    "personajes": [
+      {
+        "nombre": "protagonista",
+        "posicion": [
+          0.0,
+          -0.5,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#3366FF",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#553311"
+        }
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "toby",
+        "posicion": [
+          0.0,
+          0.35,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "mover_cola"
+      }
+    ],
+    "audio": "voz_escena_10.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 0.755,
+        "texto": "Comprendí que el"
+      },
+      {
+        "inicio": 0.77,
+        "fin": 1.783,
+        "texto": "adorable perrito era en"
+      },
+      {
+        "inicio": 1.798,
+        "fin": 2.938,
+        "texto": "realidad el jefe secreto"
+      },
+      {
+        "inicio": 2.953,
+        "fin": 3.776,
+        "texto": "de todo el pueblo."
+      }
+    ]
   }
 ]
