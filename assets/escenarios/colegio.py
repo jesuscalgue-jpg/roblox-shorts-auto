@@ -20,6 +20,58 @@ from .constructores import (
     crear_texto_3d,
 )
 
+LIMITES_CAMARA_COLEGIO = {
+    "x": (-2.65, 2.75),
+    "y_min": -7.45,
+    "y_max": 2.40,
+    "z_max": 3.85,
+}
+
+CAMARAS_COLEGIO = {
+    "plano_general": {
+        "posicion": (0.05, -6.95, 2.28),
+        "objetivo": (0.0, 1.15, 1.48),
+        "lens": 26.5,
+        "peso_enfoque": 0.35,
+    },
+    "entrada": {
+        "posicion": (2.45, -5.85, 1.68),
+        "objetivo": (-0.35, 1.25, 1.45),
+        "lens": 28.0,
+        "peso_enfoque": 0.45,
+    },
+    "pizarra": {
+        "posicion": (0.85, -3.45, 1.58),
+        "objetivo": (-0.35, 2.75, 1.62),
+        "lens": 32.0,
+        "peso_enfoque": 0.40,
+    },
+    "frontal_mostrador": {
+        "posicion": (-0.45, -1.65, 1.52),
+        "objetivo": (-1.65, 1.85, 1.38),
+        "lens": 31.0,
+        "peso_enfoque": 0.40,
+    },
+    "contraplano": {
+        "posicion": (0.35, 2.25, 1.76),
+        "objetivo": (0.0, -1.85, 1.28),
+        "lens": 27.5,
+        "peso_enfoque": 0.50,
+    },
+    "esquina_alta": {
+        "posicion": (2.60, -5.65, 3.72),
+        "objetivo": (-0.35, 0.85, 1.35),
+        "lens": 25.5,
+        "peso_enfoque": 0.35,
+    },
+    "lateral_bajo": {
+        "posicion": (-2.55, -1.50, 0.96),
+        "objetivo": (0.25, 1.45, 1.48),
+        "lens": 29.5,
+        "peso_enfoque": 0.50,
+    },
+}
+
 
 def _construir_pupitre(prefijo, x, y, coleccion, color_cuaderno="#EF4444"):
     """Pupitre escolar con patas metálicas, tablero de madera, cuaderno y silla."""
@@ -504,4 +556,39 @@ def construir_escenario_colegio(frame_fin=72):
         bevel=0.025,
     )
 
-    return {"modo_luz": "interior", "objetos": {}}
+    # Cierre trasero del aula (sombra=False) con tablón de anuncios para planos en contraplano
+    y_sur = -7.85
+    crear_bloque(
+        "Col_Pared_Sur",
+        dims=(7.0, 0.24, 4.8),
+        ubicacion=(0.08, y_sur, 2.4),
+        material=mat_pared_sup,
+        coleccion=col,
+        bevel=0.01,
+        sombra=False,
+    )
+    crear_bloque(
+        "Col_Zocalo_Sur",
+        dims=(7.0, 0.27, 1.10),
+        ubicacion=(0.08, y_sur + 0.015, 0.55),
+        material=mat_pared_inf,
+        coleccion=col,
+        bevel=0.01,
+        sombra=False,
+    )
+    crear_bloque(
+        "Col_Tablon_Corcho_Sur",
+        dims=(2.30, 0.06, 1.15),
+        ubicacion=(0.0, y_sur + 0.16, 1.92),
+        material=mat_marco_piz,
+        coleccion=col,
+        bevel=0.02,
+        sombra=False,
+    )
+
+    return {
+        "modo_luz": "interior",
+        "objetos": {},
+        "camaras": CAMARAS_COLEGIO,
+        "limites_camara": LIMITES_CAMARA_COLEGIO,
+    }

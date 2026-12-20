@@ -20,6 +20,52 @@ from .constructores import (
     crear_material_solido,
 )
 
+LIMITES_CAMARA_DORMITORIO = {
+    "x": (-2.15, 2.35),
+    "y_min": -6.85,
+    "y_max": 2.05,
+    "z_max": 3.75,
+}
+
+CAMARAS_DORMITORIO = {
+    "plano_general": {
+        "posicion": (0.15, -6.20, 2.02),
+        "objetivo": (0.10, 0.85, 1.38),
+        "lens": 25.0,
+        "peso_enfoque": 0.35,
+    },
+    "entrada": {
+        "posicion": (2.15, -0.55, 1.58),
+        "objetivo": (-0.85, 1.15, 1.28),
+        "lens": 28.0,
+        "peso_enfoque": 0.45,
+    },
+    "cama": {
+        "posicion": (1.45, -2.40, 1.52),
+        "objetivo": (-1.35, 1.25, 1.05),
+        "lens": 31.0,
+        "peso_enfoque": 0.40,
+    },
+    "contraplano": {
+        "posicion": (0.45, 1.65, 1.68),
+        "objetivo": (0.15, -2.60, 1.32),
+        "lens": 28.0,
+        "peso_enfoque": 0.50,
+    },
+    "esquina_alta": {
+        "posicion": (2.20, -4.85, 3.55),
+        "objetivo": (-0.35, 0.85, 1.20),
+        "lens": 25.5,
+        "peso_enfoque": 0.35,
+    },
+    "lateral_bajo": {
+        "posicion": (-1.95, -2.65, 0.84),
+        "objetivo": (0.35, 0.85, 1.38),
+        "lens": 29.5,
+        "peso_enfoque": 0.50,
+    },
+}
+
 
 def construir_escenario_dormitorio(frame_fin=72):
     col = bpy.data.collections.new("Escenario_Dormitorio")
@@ -446,4 +492,39 @@ def construir_escenario_dormitorio(frame_fin=72):
             bevel=0.010,
         )
 
-    return {"modo_luz": "dormitorio", "objetos": {}}
+    # Cierre sur con escritorio/póster (sombra=False para no bloquear luz principal y lucir en contraplano)
+    y_sur = -7.25
+    crear_bloque(
+        "Dorm_Pared_Sur",
+        dims=(6.2, 0.24, 4.6),
+        ubicacion=(0.10, y_sur, 2.3),
+        material=mat_pared,
+        coleccion=col,
+        bevel=0.01,
+        sombra=False,
+    )
+    crear_bloque(
+        "Dorm_Zocalo_Sur",
+        dims=(6.2, 0.28, 0.26),
+        ubicacion=(0.10, y_sur + 0.02, 0.13),
+        material=mat_zocalo,
+        coleccion=col,
+        bevel=0.012,
+        sombra=False,
+    )
+    crear_bloque(
+        "Dorm_Poster_Sur",
+        dims=(1.35, 0.05, 0.95),
+        ubicacion=(0.15, y_sur + 0.15, 1.95),
+        material=mat_alf_ext,
+        coleccion=col,
+        bevel=0.015,
+        sombra=False,
+    )
+
+    return {
+        "modo_luz": "dormitorio",
+        "objetos": {},
+        "camaras": CAMARAS_DORMITORIO,
+        "limites_camara": LIMITES_CAMARA_DORMITORIO,
+    }

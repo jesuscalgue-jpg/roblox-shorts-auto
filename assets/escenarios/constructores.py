@@ -97,9 +97,23 @@ def crear_material_solido(
     metallic=0.0,
     emission_hex=None,
     emission_strength=0.0,
+    reutilizar=True,
 ):
     rgba = parsear_color(color_hex_o_rgba)
     em_rgba = parsear_color(emission_hex) if emission_hex is not None else rgba
+    if reutilizar:
+        firma = (
+            f"mat_shared_"
+            f"{int(round(rgba[0] * 1000))}_{int(round(rgba[1] * 1000))}_{int(round(rgba[2] * 1000))}_"
+            f"r{int(round((roughness or 0.0) * 100))}_m{int(round((metallic or 0.0) * 100))}_"
+            f"e{int(round((emission_strength or 0.0) * 100))}_"
+            f"{int(round(em_rgba[0] * 100))}_{int(round(em_rgba[1] * 100))}_{int(round(em_rgba[2] * 100))}"
+        )
+        existente = bpy.data.materials.get(firma)
+        if existente is not None:
+            return existente
+        nombre = firma
+
     mat = bpy.data.materials.new(name=nombre)
     aplicar_color_material(
         mat,
@@ -195,6 +209,7 @@ def crear_bloque(
     rotacion=(0.0, 0.0, 0.0),
     suavizar=True,
     padre=None,
+    sombra=True,
 ):
     mesh = bpy.data.meshes.new(f"{nombre}_Mesh")
     bm = bmesh.new()
@@ -209,6 +224,8 @@ def crear_bloque(
     obj = bpy.data.objects.new(nombre, mesh)
     obj.location = ubicacion
     obj.rotation_euler = rotacion
+    if not sombra and hasattr(obj, "visible_shadow"):
+        obj.visible_shadow = False
     coleccion.objects.link(obj)
     if material:
         obj.data.materials.append(material)
@@ -622,11 +639,20 @@ def construir_arbol_lowpoly(
     con_frutos=False,
     variante="frondoso",
 ):
-    """Árbol estilo low-poly/bloque en dos variantes ('frondoso' o 'pino_bloque')."""
+    """Árbol estilo low-poly/bloque en variantes: 'frondoso', 'pino_bloque', 'cerezo' u 'otonal'."""
     mat_tronco = crear_material_solido(f"mat_tronco_{prefijo}", "#6D4C3D", roughness=0.78)
-    mat_hoja_1 = crear_material_solido(f"mat_hoja1_{prefijo}", "#2ECC71", roughness=0.58)
-    mat_hoja_2 = crear_material_solido(f"mat_hoja2_{prefijo}", "#22C55E", roughness=0.55)
-    mat_hoja_3 = crear_material_solido(f"mat_hoja3_{prefijo}", "#84CC16", roughness=0.52)
+    if variante == "cerezo":
+        mat_hoja_1 = crear_material_solido(f"mat_hoja1_{prefijo}", "#F472B6", roughness=0.56)
+        mat_hoja_2 = crear_material_solido(f"mat_hoja2_{prefijo}", "#EC4899", roughness=0.54)
+        mat_hoja_3 = crear_material_solido(f"mat_hoja3_{prefijo}", "#FBCFE8", roughness=0.52)
+    elif variante == "otonal":
+        mat_hoja_1 = crear_material_solido(f"mat_hoja1_{prefijo}", "#F97316", roughness=0.56)
+        mat_hoja_2 = crear_material_solido(f"mat_hoja2_{prefijo}", "#EA580C", roughness=0.54)
+        mat_hoja_3 = crear_material_solido(f"mat_hoja3_{prefijo}", "#FACC15", roughness=0.52)
+    else:
+        mat_hoja_1 = crear_material_solido(f"mat_hoja1_{prefijo}", "#2ECC71", roughness=0.58)
+        mat_hoja_2 = crear_material_solido(f"mat_hoja2_{prefijo}", "#22C55E", roughness=0.55)
+        mat_hoja_3 = crear_material_solido(f"mat_hoja3_{prefijo}", "#84CC16", roughness=0.52)
 
     alto_tronco = 1.25 * escala
     crear_cilindro_lowpoly(

@@ -12,39 +12,56 @@ import requests
 from google import genai
 from google.genai import types
 
+from assets.escenarios.metadatos import (
+    CAMARAS_DISPONIBLES_POR_ESCENARIO,
+    ESCENARIOS_CANONICOS,
+    LIMITES_SUELO_POR_ESCENARIO,
+    WAYPOINTS_POR_ESCENARIO,
+    resolver_nombre_escenario,
+    resolver_waypoint_escenario,
+)
+from assets.props import (
+    ACCESORIOS_VALIDOS,
+    PROPS_MANO_VALIDOS,
+    PROPS_VALIDOS,
+    normalizar_nombre_accesorio,
+    normalizar_nombre_prop,
+)
+
 BASE_DIR = Path(__file__).resolve().parent
 RUTA_HISTORIAL = BASE_DIR / "historial_temas.json"
 RUTA_GUION_JSON = BASE_DIR / "guion.json"
 RUTA_GUION_TXT = BASE_DIR / "guion.txt"
 RUTA_METADATA = BASE_DIR / "metadata.json"
 
-ESCENARIOS_VALIDOS = (
-    "pueblo",
-    "tienda",
-    "dormitorio",
-    "colegio",
-    "parque",
-    "hospital",
-    "campo_futbol",
-    "gran_calle",
+ESCENARIOS_VALIDOS = ESCENARIOS_CANONICOS
+MOVIMIENTOS_VALIDOS = (
+    "fijo",
+    "zoom_in",
+    "zoom_out",
+    "follow",
+    "zoom_dramatico",
+    "paneo_rapido",
+    "shake",
+    "paneo_izq",
+    "paneo_der",
 )
-CAMARAS_VALIDAS = ("general", "medio", "primer_plano", "espalda")
-MOVIMIENTOS_VALIDOS = ("fijo", "zoom_in", "zoom_out")
-ACCIONES_PERSONAJE_VALIDAS = ("hablar", "caminar", "saludar", "saltar", "patear")
+ACCIONES_PERSONAJE_VALIDAS = (
+    "hablar",
+    "caminar",
+    "saludar",
+    "saltar",
+    "patear",
+    "caminar_a",
+    "correr_a",
+    "girar_hacia",
+    "perseguir",
+)
 EMOCIONES_VALIDAS = ("feliz", "sorprendido", "enfadado", "neutral")
 ANIMACIONES_PERRO_VALIDAS = ("quieto", "caminar", "mover_cola")
 
 # Límites seguros (x_min, x_max, y_min, y_max) en el suelo (z=0.0) por escenario
-LIMITES_SUELO_ESCENARIO = {
-    "pueblo": (-1.85, 1.85, -1.20, 1.60),
-    "tienda": (-1.65, 1.85, -0.95, 0.75),
-    "dormitorio": (-0.70, 1.25, -1.05, 0.35),
-    "colegio": (-1.45, 1.45, -0.45, 1.15),
-    "parque": (-1.85, 1.85, -1.00, 2.20),
-    "hospital": (-1.40, 1.40, -1.05, 0.25),
-    "campo_futbol": (-2.60, 2.60, -2.50, 8.60),
-    "gran_calle": (-1.65, 1.65, -0.80, 4.80),
-}
+LIMITES_SUELO_ESCENARIO = LIMITES_SUELO_POR_ESCENARIO
 
 MIN_ESCENAS = 10
 MAX_ESCENAS = 16
@@ -81,67 +98,83 @@ CONSULTAS_DDG = [
 
 FALLBACK_TENDENCIAS_VIRALES = [
     "En este pueblo de Roblox está prohibido decir la palabra NO, y hoy el profesor me puso a prueba en clase",
+    "Entré al banco de Roblox con una llave oxidada y la puerta de la bóveda gigante se abrió delante de todos",
+    "Me encerraron por error en la prisión de Roblox y mi perro apareció en el patio con la tarjeta secreta",
+    "El dueño de la mansión de Roblox prometió regalar su corona a quien aguantara sin tocar la caja misteriosa",
+    "Pedí un deseo en la fuente central del parque de Roblox y apareció un maletín lleno de diamantes en la playa",
     "Adopté al perro más pequeño del parque de Roblox sin saber que escondía la llave de la tienda secreta",
     "En mi colegio de Roblox nadie quería sentarse junto al alumno nuevo hasta que chutó en el campo de fútbol",
-    "En esta calle de Roblox todos los vecinos salen a aplaudir a las ocho menos el dueño de la tienda",
-    "Desperté en mi dormitorio de Roblox con una gorra dorada que hacía que todos me regalaran cosas",
+    "Trabajé un día en el chiringuito de la playa de Roblox y un cliente misterioso pagó una hamburguesa con un trofeo",
+    "Desperté en mi dormitorio de Roblox con unas gafas especiales que revelaban quién decía mentiras en la calle",
     "En el partido final del pueblo nuestro portero acabó en el hospital y mi perro entró al campo en el último minuto",
-    "En este pueblo de Roblox si mientes te cambian de color la camiseta delante de todos los vecinos",
-    "Compré el único objeto misterioso de la tienda por una moneda y todo el colegio vino a buscarme",
-    "En este barrio de Roblox nadie puede pisar fuera del paso de cebra cuando suena la campana del parque",
+    "Compré la última caja misteriosa de la tienda por una moneda y todo el banco vino corriendo a buscarme",
     "Fingí estar enfermo para no ir al examen del colegio, pero en el hospital me encontré a mi profesor",
-    "En este pueblo cada jugador tiene asignado un trabajo secreto y a mí me tocó vigilar al perro del alcalde",
-    "Nadie creía que pudiera marcar desde medio campo hasta que descubrimos por qué el balón pesaba tanto",
 ]
 
 FORMATOS_HISTORIA = [
     {
+        "nombre": "Golpe cómico o misterio en el Gran Banco",
+        "descripcion": (
+            "Un malentendido divertidísimo, depósito imposible o bóveda secreta en el banco que involucra "
+            "diamantes, dinero o una llave misteriosa, persecución por la gran calle y giro inesperado."
+        ),
+        "escenarios_sugeridos": ["banco", "gran_calle", "mansion", "parque"],
+    },
+    {
+        "nombre": "Fuga ingeniosa o reto en la Prisión",
+        "descripcion": (
+            "El protagonista acaba por un error absurdo en la prisión de Roblox, idea un plan brillante "
+            "entre las celdas, el comedor y el patio con una linterna o pizza, y demuestra su inocencia con giro épico."
+        ),
+        "escenarios_sugeridos": ["prision", "banco", "gran_calle", "pueblo"],
+    },
+    {
+        "nombre": "Reto millonario en la Mansión de doble altura",
+        "descripcion": (
+            "Un anfitrión con corona invita a varios jugadores a su mansión para superar una prueba de honestidad "
+            "con una caja misteriosa, un trofeo o un regalo antes de revelar quién gana de verdad."
+        ),
+        "escenarios_sugeridos": ["mansion", "parque", "tienda", "playa"],
+    },
+    {
+        "nombre": "Aventura de verano en la Playa y el Chiringuito",
+        "descripcion": (
+            "Algo increíble aparece en la orilla del mar o en el chiringuito de la playa (un diamante, cartel o cofre), "
+            "desatando una carrera divertida entre sombrillas, parque y pueblo."
+        ),
+        "escenarios_sugeridos": ["playa", "parque", "tienda", "mansion"],
+    },
+    {
         "nombre": "Regla secreta del pueblo ('En este pueblo...')",
         "descripcion": (
-            "Una norma curiosa, absurda o misteriosa que todos los habitantes cumplen en el pueblo o la gran calle, "
+            "Una norma curiosa, absurda o misteriosa que todos los habitantes cumplen en el pueblo, el parque o la gran calle; "
             "el protagonista la pone a prueba sin querer y descubre un giro brillante al final."
         ),
-        "escenarios_sugeridos": ["dormitorio", "gran_calle", "tienda", "pueblo"],
+        "escenarios_sugeridos": ["dormitorio", "gran_calle", "parque", "banco"],
     },
     {
         "nombre": "Caos y giro épico en el colegio",
         "descripcion": (
-            "Un examen sorpresa, reto imposible del profesor o alumno misterioso en el colegio que deriva en una "
-            "persecución o prueba en el parque o el campo de fútbol con desenlace inesperado."
+            "Un examen sorpresa, reto imposible del profesor o alumno misterioso con mochila/portátil en el colegio "
+            "que deriva en una persecución por el parque o prueba decisiva en el campo de fútbol."
         ),
         "escenarios_sugeridos": ["dormitorio", "colegio", "parque", "campo_futbol"],
     },
     {
         "nombre": "Partido decisivo y remontada imposible",
         "descripcion": (
-            "Un reto o final de fútbol en el barrio con rival arrogante, lesión cómica con paso relámpago por el "
-            "hospital y gol épico en el campo de fútbol celebrado en la gran calle."
+            "Un reto o final de fútbol con trofeo en juego, rival arrogante, paso relámpago por el hospital "
+            "y gol épico en el campo de fútbol celebrado en la playa o la mansión."
         ),
-        "escenarios_sugeridos": ["parque", "campo_futbol", "hospital", "gran_calle"],
+        "escenarios_sugeridos": ["parque", "campo_futbol", "hospital", "playa"],
     },
     {
-        "nombre": "El perro que lo cambió todo",
+        "nombre": "El perro y el objeto misterioso",
         "descripcion": (
-            "Una historia emotiva o muy divertida protagonizada por el jugador y una mascota traviesa/heroica "
-            "(perro) que encuentra algo inesperado entre el parque, la tienda y el pueblo."
+            "Una historia emotiva o muy cómica donde el jugador y su perro encuentran una llave, caja misteriosa "
+            "o diamante junto a la fuente central del parque y recorren la tienda y la mansión."
         ),
-        "escenarios_sugeridos": ["dormitorio", "parque", "tienda", "pueblo"],
-    },
-    {
-        "nombre": "Objeto misterioso de la tienda",
-        "descripcion": (
-            "El protagonista compra o recibe un artículo extraño del tendero con una advertencia muy concreta, "
-            "la ignora frente a sus amigos y provoca una reacción en cadena divertidísima."
-        ),
-        "escenarios_sugeridos": ["tienda", "pueblo", "colegio", "hospital"],
-    },
-    {
-        "nombre": "Misterio vecinal en la gran calle",
-        "descripcion": (
-            "Algo rarísimo ocurre cada mañana con los vecinos de la gran calle; el protagonista investiga "
-            "pista tras pista hasta descubrir una verdad cómica o entrañable."
-        ),
-        "escenarios_sugeridos": ["gran_calle", "tienda", "parque", "dormitorio"],
+        "escenarios_sugeridos": ["dormitorio", "parque", "tienda", "mansion"],
     },
 ]
 
@@ -221,21 +254,47 @@ RESPONSE_SCHEMA = {
                     },
                     "escenario": {
                         "type": "string",
-                        "enum": list(ESCENARIOS_VALIDOS),
+                        "description": "Identificador de uno de los 12 escenarios disponibles.",
                     },
                     "camara": {
                         "type": "string",
-                        "enum": list(CAMARAS_VALIDAS),
+                        "description": "Punto de vista precalculado del escenario o preset de cámara.",
                     },
                     "enfoque": {
                         "type": "string",
                         "description": (
-                            "Nombre exacto del personaje, mascota o 'pelota_futbol' al que apunta la cámara."
+                            "Nombre exacto del personaje, mascota, prop o 'pelota_futbol' al que apunta la cámara."
                         ),
                     },
                     "movimiento": {
                         "type": "string",
-                        "enum": list(MOVIMIENTOS_VALIDOS),
+                        "description": (
+                            "Modo dinámico de cámara: fijo, zoom_in, zoom_out, follow, zoom_dramatico, paneo_rapido o shake."
+                        ),
+                    },
+                    "planos_camara": {
+                        "type": "array",
+                        "description": (
+                            "Opcional (úsalo en 3-5 escenas clave): lista de 2 o 3 puntos de vista para alternar "
+                            "cámaras dentro de la misma escena con 't' en [0.0..0.75] y transicion 'corte' o 'suave'."
+                        ),
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "camara": {"type": "string"},
+                                "t": {
+                                    "type": "number",
+                                    "description": "Fracción de inicio del plano dentro de la escena (0.0 a 0.75).",
+                                },
+                                "transicion": {
+                                    "type": "string",
+                                    "enum": ["corte", "suave"],
+                                },
+                                "enfoque": {"type": "string"},
+                                "movimiento": {"type": "string"},
+                            },
+                            "required": ["camara", "t", "transicion"],
+                        },
                     },
                     "personajes": {
                         "type": "array",
@@ -243,25 +302,49 @@ RESPONSE_SCHEMA = {
                             "type": "object",
                             "properties": {
                                 "nombre": {"type": "string"},
+                                "waypoint": {
+                                    "type": "string",
+                                    "description": "Nombre de waypoint inicial válido del escenario (ej. 'entrada', 'centro', 'mostrador').",
+                                },
                                 "posicion": {
                                     "type": "array",
                                     "items": {"type": "number"},
-                                    "description": "Coordenadas [x, y, 0.0] sobre el suelo del escenario.",
+                                    "description": "Coordenadas [x, y, 0.0] opcionales si no se usa waypoint.",
                                 },
                                 "rotacion_z": {
                                     "type": "number",
-                                    "description": "Rotación en grados Z (0 mira a cámara, 180 de espaldas).",
+                                    "description": "Rotación en grados Z (0 mira a cámara, 180 hacia el fondo).",
                                 },
                                 "accion": {
                                     "type": "string",
-                                    "enum": list(ACCIONES_PERSONAJE_VALIDAS),
+                                    "description": (
+                                        "hablar, caminar, saludar, saltar, patear, caminar_a, correr_a, girar_hacia o perseguir."
+                                    ),
+                                },
+                                "destino": {
+                                    "type": "string",
+                                    "description": (
+                                        "Para caminar_a, correr_a, girar_hacia, saltar o perseguir: waypoint destino "
+                                        "o nombre de otro personaje/mascota."
+                                    ),
                                 },
                                 "emocion": {
                                     "type": "string",
                                     "enum": list(EMOCIONES_VALIDAS),
                                 },
                                 "pelo": {"type": "boolean"},
-                                "usar_gorra": {"type": "boolean"},
+                                "accesorio": {
+                                    "type": "string",
+                                    "description": "ninguno, gorra, gafas, corona o auriculares.",
+                                },
+                                "prop_mano": {
+                                    "type": "string",
+                                    "description": "Opcional: ninguno o uno de los 17 props (ej. dinero, diamante, linterna, mochila, movil).",
+                                },
+                                "texto_cartel": {
+                                    "type": "string",
+                                    "description": "Texto corto (máx 14 caracteres) solo si prop_mano es 'cartel_texto'.",
+                                },
                                 "materiales": {
                                     "type": "object",
                                     "properties": {
@@ -282,14 +365,26 @@ RESPONSE_SCHEMA = {
                             },
                             "required": [
                                 "nombre",
-                                "posicion",
                                 "rotacion_z",
                                 "accion",
                                 "emocion",
                                 "pelo",
-                                "usar_gorra",
                                 "materiales",
                             ],
+                        },
+                    },
+                    "props_escena": {
+                        "type": "array",
+                        "description": "Lista opcional (0 a 2 objetos) colocados en waypoints del escenario para dar ambiente.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "tipo": {"type": "string"},
+                                "waypoint": {"type": "string"},
+                                "rotacion_z": {"type": "number"},
+                                "texto": {"type": "string"},
+                            },
+                            "required": ["tipo", "waypoint"],
                         },
                     },
                     "mascotas": {
@@ -554,26 +649,91 @@ def normalizar_hex(valor: object, respaldo: str) -> str:
     return respaldo
 
 
-def normalizar_posicion_suelo(pos_raw: object, escenario: str, respaldo_x: float = 0.0) -> list[float]:
-    xmin, xmax, ymin, ymax = LIMITES_SUELO_ESCENARIO.get(
+def normalizar_camara_escenario(camara_raw: object, escenario: str) -> str:
+    """Valida el punto de vista de cámara frente al escenario; si no existe, aplica fallback seguro."""
+    validas = CAMARAS_DISPONIBLES_POR_ESCENARIO.get(
         escenario,
-        LIMITES_SUELO_ESCENARIO["pueblo"],
+        CAMARAS_DISPONIBLES_POR_ESCENARIO["pueblo"],
     )
-    x, y = respaldo_x, 0.0
+    clave = re.sub(r"\s+", "_", str(camara_raw or "plano_general").strip().lower())
+    if clave in validas:
+        return clave
+
+    alias_cam = {
+        "abierto": "plano_general",
+        "panoramica": "plano_general",
+        "cenital": "esquina_alta",
+        "angulo_alto": "esquina_alta",
+        "alta": "esquina_alta",
+        "angulo_bajo": "lateral_bajo",
+        "bajo": "lateral_bajo",
+        "lateral": "lateral_bajo",
+        "inverso": "contraplano",
+        "reverso": "contraplano",
+        "puerta": "entrada",
+        "plano_medio": "medio",
+        "conversacion": "medio",
+        "close_up": "primer_plano",
+        "cara": "primer_plano",
+        "contrapicado": "espalda",
+        "tension": "espalda",
+        "mostrador": "frontal_mostrador",
+    }
+    mapeada = alias_cam.get(clave, clave)
+    if mapeada in validas:
+        return mapeada
+
+    # Si pidió frontal_mostrador o un ángulo específico de otro escenario, usar el ángulo emblemático local
+    for candidato in ("frontal_mostrador", "fuente", "chiringuito", "cama", "camilla", "salon_sofa", "pizarra", "porteria", "acera", "paso_cebra", "plano_general"):
+        if candidato in validas:
+            return candidato
+    return "medio"
+
+
+def normalizar_movimiento_camara(mov_raw: object) -> str:
+    clave = re.sub(r"\s+", "_", str(mov_raw or "fijo").strip().lower())
+    alias_mov = {
+        "seguimiento": "follow",
+        "seguir": "follow",
+        "seguimiento_suave": "follow",
+        "zoom_rapido": "zoom_dramatico",
+        "punch_in": "zoom_dramatico",
+        "whip_pan": "paneo_rapido",
+        "barrido": "paneo_rapido",
+        "temblor": "shake",
+        "impacto": "shake",
+        "estatico": "fijo",
+    }
+    norm = alias_mov.get(clave, clave)
+    return norm if norm in MOVIMIENTOS_VALIDOS else "fijo"
+
+
+def normalizar_accion_personaje(acc_raw: object) -> str:
+    clave = re.sub(r"\s+", "_", str(acc_raw or "hablar").strip().lower())
+    alias_acc = {
+        "correr": "correr_a",
+        "ir_a": "caminar_a",
+        "andar_a": "caminar_a",
+        "girar": "girar_hacia",
+        "mirar_a": "girar_hacia",
+        "mirar_hacia": "girar_hacia",
+        "huir": "correr_a",
+        "chutar": "patear",
+    }
+    norm = alias_acc.get(clave, clave)
+    return norm if norm in ACCIONES_PERSONAJE_VALIDAS else "hablar"
+
+
+def normalizar_posicion_suelo(pos_raw: object, escenario: str, respaldo_x: float = 0.0) -> list[float]:
+    if isinstance(pos_raw, str) and pos_raw.strip():
+        return resolver_waypoint_escenario(escenario, pos_raw)
     if isinstance(pos_raw, (list, tuple)) and len(pos_raw) >= 2:
-        try:
-            x = float(pos_raw[0])
-            y = float(pos_raw[1])
-        except (TypeError, ValueError):
-            x, y = respaldo_x, 0.0
-
-    x = round(max(xmin, min(xmax, x)), 2)
-    y = round(max(ymin, min(ymax, y)), 2)
-    return [x, y, 0.0]
+        return resolver_waypoint_escenario(escenario, pos_raw)
+    return resolver_waypoint_escenario(escenario, [respaldo_x, 0.0, 0.0])
 
 
-def separar_posiciones_cercanas(actores: list[dict], escenario: str, dist_min: float = 0.62) -> None:
-    """Evita que dos personajes se solapen en la misma coordenada exacta."""
+def separar_posiciones_cercanas(actores: list[dict], escenario: str, dist_min: float = 0.65) -> None:
+    """Evita que dos personajes arranquen solapados en el mismo punto exacto."""
     xmin, xmax, ymin, ymax = LIMITES_SUELO_ESCENARIO.get(
         escenario,
         LIMITES_SUELO_ESCENARIO["pueblo"],
@@ -614,17 +774,12 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
         if not texto:
             continue
 
-        escenario = str(raw.get("escenario") or "pueblo").strip().lower()
-        if escenario not in ESCENARIOS_VALIDOS:
-            escenario = "pueblo"
+        # Fallback seguro a 'pueblo' si propone un escenario inexistente
+        escenario = resolver_nombre_escenario(raw.get("escenario"), respaldo="pueblo")
+        waypoints_esc = WAYPOINTS_POR_ESCENARIO.get(escenario, WAYPOINTS_POR_ESCENARIO["pueblo"])
 
-        camara = str(raw.get("camara") or "medio").strip().lower()
-        if camara not in CAMARAS_VALIDAS:
-            camara = "medio"
-
-        movimiento = str(raw.get("movimiento") or "fijo").strip().lower()
-        if movimiento not in MOVIMIENTOS_VALIDOS:
-            movimiento = "fijo"
+        camara = normalizar_camara_escenario(raw.get("camara"), escenario)
+        movimiento = normalizar_movimiento_camara(raw.get("movimiento"))
 
         # Sanitizar personajes principales
         personajes_in = raw.get("personajes")
@@ -632,6 +787,7 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
             personajes_in = [{"nombre": "protagonista", "accion": "hablar", "emocion": "sorprendido"}]
 
         personajes_out: list[dict] = []
+        destinos_pendientes: list[tuple[dict, object]] = []
         nombres_validos_enfoque: set[str] = set()
 
         for idx_p, p_raw in enumerate(personajes_in[:3]):
@@ -645,13 +801,15 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
 
             if nombre_p not in registro_apariencia:
                 mats_in = p_raw.get("materiales") if isinstance(p_raw.get("materiales"), dict) else {}
-                usar_gorra = bool(p_raw.get("usar_gorra") or p_raw.get("accesorio"))
-                pelo_val = bool(p_raw.get("pelo", not usar_gorra))
-                if usar_gorra:
+                acc_norm = normalizar_nombre_accesorio(p_raw.get("accesorio"))
+                if acc_norm is None and p_raw.get("usar_gorra"):
+                    acc_norm = "gorra"
+                pelo_val = bool(p_raw.get("pelo", acc_norm != "gorra"))
+                if acc_norm == "gorra":
                     pelo_val = False
                 registro_apariencia[nombre_p] = {
                     "pelo": pelo_val,
-                    "accesorio": "gorra" if usar_gorra else None,
+                    "accesorio": acc_norm,
                     "materiales": {
                         "mat_piel": normalizar_hex(mats_in.get("mat_piel"), paleta_base["mat_piel"]),
                         "mat_camiseta": normalizar_hex(mats_in.get("mat_camiseta"), paleta_base["mat_camiseta"]),
@@ -662,16 +820,21 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                 }
 
             apariencia = registro_apariencia[nombre_p]
-            accion = str(p_raw.get("accion") or "hablar").strip().lower()
-            if accion not in ACCIONES_PERSONAJE_VALIDAS:
-                accion = "hablar"
+            accion = normalizar_accion_personaje(p_raw.get("accion"))
 
             emocion = str(p_raw.get("emocion") or "neutral").strip().lower()
             if emocion not in EMOCIONES_VALIDAS:
                 emocion = "neutral"
 
-            offset_x_defecto = -0.55 if idx_p == 0 else (0.65 if idx_p == 1 else 0.0)
-            posicion = normalizar_posicion_suelo(p_raw.get("posicion"), escenario, respaldo_x=offset_x_defecto)
+            offset_x_defecto = -0.60 if idx_p == 0 else (0.65 if idx_p == 1 else 0.0)
+            wp_in = p_raw.get("waypoint")
+            if isinstance(wp_in, str) and wp_in.strip().lower() not in ("", "ninguno", "none", "null"):
+                posicion = resolver_waypoint_escenario(escenario, wp_in, respaldo_clave="centro")
+            elif p_raw.get("posicion") is not None:
+                posicion = normalizar_posicion_suelo(p_raw.get("posicion"), escenario, respaldo_x=offset_x_defecto)
+            else:
+                wp_def = "centro" if idx_p == 0 else ("derecha" if "derecha" in waypoints_esc else "centro")
+                posicion = resolver_waypoint_escenario(escenario, wp_def)
 
             try:
                 rot_z = round(float(p_raw.get("rotacion_z", 0.0)), 1)
@@ -688,18 +851,28 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
             if apariencia["accesorio"]:
                 mat_salida["mat_accesorio"] = apariencia["materiales"]["mat_accesorio"]
 
-            personajes_out.append(
-                {
-                    "nombre": nombre_p,
-                    "posicion": posicion,
-                    "rotacion_z": rot_z,
-                    "accion": accion,
-                    "emocion": emocion,
-                    "pelo": apariencia["pelo"],
-                    "accesorio": apariencia["accesorio"],
-                    "materiales": mat_salida,
-                }
-            )
+            p_dict: dict = {
+                "nombre": nombre_p,
+                "posicion": posicion,
+                "rotacion_z": rot_z,
+                "accion": accion,
+                "emocion": emocion,
+                "pelo": apariencia["pelo"],
+                "accesorio": apariencia["accesorio"],
+                "materiales": mat_salida,
+            }
+
+            # Prop opcional en mano o mochila (fallback seguro a None si no existe)
+            prop_mano_norm = normalizar_nombre_prop(p_raw.get("prop_mano"))
+            if prop_mano_norm in PROPS_MANO_VALIDOS:
+                p_dict["prop_mano"] = prop_mano_norm
+                if prop_mano_norm == "cartel_texto":
+                    txt_c = limpiar_texto_hablado(str(p_raw.get("texto_cartel") or "VIP"))[:14]
+                    if txt_c:
+                        p_dict["texto_cartel"] = txt_c
+
+            destinos_pendientes.append((p_dict, p_raw.get("destino")))
+            personajes_out.append(p_dict)
             nombres_validos_enfoque.add(nombre_p)
 
         separar_posiciones_cercanas(personajes_out, escenario)
@@ -748,27 +921,126 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                 nombres_validos_enfoque.add(nom_m)
                 nombres_validos_enfoque.add("perro")
 
+        # Sanitizar props de ambiente en el escenario (fallback seguro ignorando nombres inexistentes)
+        props_esc_out: list[dict] = []
+        props_esc_in = raw.get("props_escena")
+        if isinstance(props_esc_in, list):
+            for pr_raw in props_esc_in[:3]:
+                if not isinstance(pr_raw, dict):
+                    continue
+                tipo_pr = normalizar_nombre_prop(pr_raw.get("tipo"))
+                if tipo_pr is None:
+                    continue
+                pos_pr = resolver_waypoint_escenario(
+                    escenario,
+                    pr_raw.get("waypoint") or pr_raw.get("posicion") or "derecha",
+                    respaldo_clave="derecha",
+                )
+                item_pr: dict = {
+                    "tipo": tipo_pr,
+                    "posicion": pos_pr,
+                }
+                try:
+                    item_pr["rotacion_z"] = round(float(pr_raw.get("rotacion_z", 0.0)), 1)
+                except (TypeError, ValueError):
+                    item_pr["rotacion_z"] = 0.0
+                if tipo_pr == "cartel_texto" and pr_raw.get("texto"):
+                    item_pr["texto"] = limpiar_texto_hablado(str(pr_raw["texto"]))[:14]
+                props_esc_out.append(item_pr)
+                nombres_validos_enfoque.add(tipo_pr)
+
+        if escenario == "campo_futbol":
+            nombres_validos_enfoque.add("pelota_futbol")
+
+        # Resolver y validar 'destino' de locomoción para cada personaje con fallback seguro
+        for p_dict, dest_raw in destinos_pendientes:
+            acc_p = p_dict["accion"]
+            dest_str = re.sub(r"\s+", "_", str(dest_raw or "").strip().lower())
+            if dest_str in ("", "ninguno", "none", "null"):
+                dest_str = ""
+
+            if acc_p in ("caminar_a", "correr_a", "girar_hacia", "perseguir") or (acc_p == "saltar" and dest_str):
+                if dest_str == "camara" or dest_str in nombres_validos_enfoque:
+                    if dest_str != p_dict["nombre"]:
+                        p_dict["destino"] = dest_str
+                elif dest_str in waypoints_esc:
+                    p_dict["destino"] = dest_str
+                else:
+                    # Fallback seguro: elegir un waypoint válido del escenario distinto al punto actual
+                    pos_act = p_dict["posicion"]
+                    candidatos_wp = [
+                        k for k, c in waypoints_esc.items()
+                        if math.hypot(c[0] - pos_act[0], c[1] - pos_act[1]) > 0.95
+                    ]
+                    if acc_p == "perseguir":
+                        otros = [n for n in nombres_validos_enfoque if n != p_dict["nombre"]]
+                        p_dict["destino"] = otros[0] if otros else (candidatos_wp[0] if candidatos_wp else "fondo")
+                    elif acc_p == "girar_hacia":
+                        otros = [n for n in nombres_validos_enfoque if n != p_dict["nombre"]]
+                        p_dict["destino"] = otros[0] if otros else "camara"
+                    else:
+                        p_dict["destino"] = candidatos_wp[0] if candidatos_wp else "fondo"
+
         # Estimación preliminar de duración (generar_voces.py la ajustará al milisegundo real del TTS)
         palabras_escena = max(1, len(texto.split()))
         duracion_estimada = round(max(1.8, palabras_escena / 3.2 + 0.15), 2)
+
+        enfoque_raw = re.sub(r"\s+", "_", str(raw.get("enfoque") or "").strip().lower())
+        enfoque_final = enfoque_raw if enfoque_raw in nombres_validos_enfoque else personajes_out[0]["nombre"]
 
         escena_obj: dict = {
             "id": f"escena_{len(escenas_limpias) + 1}",
             "texto": texto,
             "escenario": escenario,
             "camara": camara,
-            "enfoque": "",
+            "enfoque": enfoque_final,
             "movimiento": movimiento,
             "duracion": duracion_estimada,
             "personajes": personajes_out,
         }
+
+        # Sanitizar secuencia multicámara opcional ('planos_camara')
+        planos_in = raw.get("planos_camara")
+        if isinstance(planos_in, list) and len(planos_in) >= 2:
+            planos_out: list[dict] = []
+            for idx_pl, pl_raw in enumerate(planos_in[:3]):
+                if not isinstance(pl_raw, dict):
+                    continue
+                cam_pl = normalizar_camara_escenario(pl_raw.get("camara"), escenario)
+                trans_pl = str(pl_raw.get("transicion") or "corte").strip().lower()
+                if trans_pl not in ("corte", "suave"):
+                    trans_pl = "corte"
+                try:
+                    t_pl = float(pl_raw.get("t", idx_pl / float(len(planos_in[:3]))))
+                except (TypeError, ValueError):
+                    t_pl = idx_pl / float(len(planos_in[:3]))
+                t_pl = round(0.0 if idx_pl == 0 else max(0.20, min(0.78, t_pl)), 2)
+
+                enf_pl_raw = re.sub(r"\s+", "_", str(pl_raw.get("enfoque") or "").strip().lower())
+                enf_pl = enf_pl_raw if enf_pl_raw in nombres_validos_enfoque else enfoque_final
+                mov_pl = normalizar_movimiento_camara(pl_raw.get("movimiento") or movimiento)
+
+                planos_out.append(
+                    {
+                        "camara": cam_pl,
+                        "t": t_pl,
+                        "transicion": "corte" if idx_pl == 0 else trans_pl,
+                        "enfoque": enf_pl,
+                        "movimiento": mov_pl,
+                    }
+                )
+            if len(planos_out) >= 2:
+                escena_obj["planos_camara"] = planos_out
+                escena_obj["camara"] = planos_out[0]["camara"]
+
+        if props_esc_out:
+            escena_obj["props_escena"] = props_esc_out
 
         if mascotas_out:
             escena_obj["mascotas"] = mascotas_out
 
         # Pelota de fútbol opcional exclusivamente en campo_futbol
         if escenario == "campo_futbol":
-            nombres_validos_enfoque.add("pelota_futbol")
             pelota_in = raw.get("pelota_futbol")
             if raw.get("usar_pelota_futbol") and isinstance(pelota_in, dict):
                 p_ini = pelota_in.get("posicion_inicial")
@@ -824,12 +1096,6 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                 )
             if vecinos_limpios:
                 escena_obj["vecinos"] = vecinos_limpios
-
-        enfoque_raw = re.sub(r"\s+", "_", str(raw.get("enfoque") or "").strip().lower())
-        if enfoque_raw in nombres_validos_enfoque:
-            escena_obj["enfoque"] = enfoque_raw
-        else:
-            escena_obj["enfoque"] = personajes_out[0]["nombre"]
 
         escenas_limpias.append(escena_obj)
         fragmentos_guion.append(texto)
@@ -937,6 +1203,12 @@ def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]
         "del motor modular 3D."
     )
 
+    guia_escenarios = "\n".join(
+        f"   - `{esc}` -> waypoints: {', '.join(WAYPOINTS_POR_ESCENARIO[esc].keys())} | "
+        f"cámaras: {', '.join(CAMARAS_DISPONIBLES_POR_ESCENARIO[esc])}"
+        for esc in ESCENARIOS_VALIDOS
+    )
+
     prompt = f"""Crea un paquete completo 100% original para un YouTube Short 3D de Roblox renderizado en Blender.
 
 REFERENCIAS VIRALES DE INSPIRACIÓN (analiza el gancho y el ritmo, PROHIBIDO copiar ninguna literal):
@@ -947,7 +1219,7 @@ HISTORIAL DE HISTORIAS YA PUBLICADAS (PROHIBIDO repetir estas premisas, reglas, 
 
 ENFOQUE CREATIVO PARA HOY (asegura máxima variedad entre vídeos):
 - Tipo de historia sugerido: {formato_hoy['nombre']} — {formato_hoy['descripcion']}
-- Combinación de escenarios sugerida (puedes adaptarla usando entre 3 y 6 escenarios distintos): {', '.join(formato_hoy['escenarios_sugeridos'])}
+- Combinación de escenarios sugerida (usa entre 3 y 6 escenarios distintos): {', '.join(formato_hoy['escenarios_sugeridos'])}
 - Mascota: {nota_mascota}
 
 REGLAS TÉCNICAS ESTRICTAS DEL MOTOR 3D (`guion.json` para `render_blender.py`):
@@ -956,30 +1228,31 @@ REGLAS TÉCNICAS ESTRICTAS DEL MOTOR 3D (`guion.json` para `render_blender.py`):
    - La suma del campo `texto` de todas las escenas DEBE tener **entre 130 y 158 palabras en total** (8 a 13 palabras por escena). Con `edge-tts` a ritmo ágil (+18%), esto produce exactamente un Short de ~38 a 50 segundos.
    - `texto` contiene ÚNICAMENTE lo que dice la voz en off / diálogo en español natural: sin emojis, sin nombres con dos puntos ("Juan:"), sin corchetes ni acotaciones.
 
-2. ESCENARIOS PERMITIDOS (usa ÚNICAMENTE estos 8 identificadores exactos):
-   - `pueblo` (plaza exterior soleada con casas coloridas: x en [-1.6, 1.6], y en [-0.9, 1.2], z=0.0)
-   - `tienda` (interior con estanterías y mostrador: cliente en [-0.8, -0.2, 0.0], tendero tras mostrador en [1.5, 0.5, 0.0])
-   - `dormitorio` (habitación acogedora con cama y alfombra central: x en [-0.5, 0.9], y en [-0.8, 0.2], z=0.0)
-   - `colegio` (aula con pupitres y pizarra: personajes frente a clase en x en [-1.1, 1.1], y en [0.2, 0.9], z=0.0)
-   - `parque` (camino de piedra, bancos y árboles: x en [-1.4, 1.4], y en [-0.6, 1.4], z=0.0)
-   - `hospital` (sala clínica con camilla y monitor: x en [-1.0, 0.9], y en [-0.6, 0.1], z=0.0)
-   - `campo_futbol` (estadio con portería norte en y=9.2: chutador en [0.0, -0.4, 0.0] con rotacion_z=180.0 mirando a portería; portero en [-0.3, 8.35, 0.0] con rotacion_z=0.0)
-   - `gran_calle` (avenida amplia con casas y paso de cebra: personajes en x en [-1.2, 1.2], y en [0.0, 3.2], z=0.0; admite lista opcional `vecinos` con hasta 4 vecinos en aceras/puertas)
+2. LOS 12 ESCENARIOS PERMITIDOS, SUS WAYPOINTS TRANSITABLES Y SUS ÁNGULOS DE CÁMARA:
+{guia_escenarios}
 
-3. CÁMARAS, ENFOQUE Y MOVIMIENTO (alterna planos constantemente para máximo dinamismo):
-   - `camara`: SOLO `general`, `medio`, `primer_plano` o `espalda`. No repitas la misma cámara más de 2 escenas seguidas; usa `primer_plano` para reacciones intensas, `general` para presentar un nuevo escenario o acción amplia, `medio` para interacción y `espalda` para tensión/revelaciones.
-   - `movimiento`: SOLO `fijo`, `zoom_in` o `zoom_out`.
-   - `enfoque`: el `nombre` exacto del personaje (ej. `"protagonista"`), de la mascota (ej. `"toby"`), o `"pelota_futbol"` (solo en `campo_futbol`).
+3. CÁMARAS MÚLTIPLES Y MODOS DINÁMICOS (máximo dinamismo visual):
+   - `camara`: elige cualquiera de los puntos de vista precalculados de ese escenario (`plano_general`, `entrada`, `contraplano`, `esquina_alta`, `lateral_bajo`, `frontal_mostrador`, `boveda`, `fuente`, `pasillo_celdas`, `comedor`, `patio`, `chiringuito`, `orilla_mar`, `escalera`, `galeria_alta`, etc.) o presets de reacción (`primer_plano`, `medio`, `espalda`).
+   - `planos_camara`: en **3 a 5 escenas clave** (persecuciones, entradas o giros dramáticos), incluye una lista de 2 o 3 planos (`t: 0.0` y `t: 0.45`..`0.65`) con `transicion: "corte"` o `"suave"` para alternar ángulos dentro de la misma escena.
+   - `movimiento`: usa `fijo`, `zoom_in`, `zoom_out`, `follow` (seguimiento suave cuando un personaje camina o corre), `zoom_dramatico` (punch-in rápido en revelaciones), `paneo_rapido` o `shake` (impacto/tensión).
+   - `enfoque`: el `nombre` exacto del personaje, mascota, prop o `"pelota_futbol"`.
 
-4. PERSONAJES, EMOCIONES Y CONSISTENCIA VISUAL:
-   - Mantén exactamente el mismo `nombre` (en minúsculas sin espacios, ej. `protagonista`, `amigo`, `profesor`, `doctora`, `tendero`, `portero`) y los mismos colores HEX (`#RRGGBB`) de `materiales` (`mat_piel`, `mat_camiseta`, `mat_pantalon`, `mat_pelo`, `mat_accesorio`), `pelo` y `usar_gorra` para cada personaje a lo largo de todo el vídeo.
-   - `rotacion_z`: `0.0` mira hacia la cámara; valores entre `-25` y `25` giran ligeramente hacia otro personaje; `180.0` mira hacia el fondo (`+Y`, ideal al chutar a portería en `campo_futbol`).
-   - `accion`: SOLO `hablar`, `caminar`, `saludar`, `saltar` o `patear` (`patear` ideal al chutar en `campo_futbol`).
+4. LOCOMOCIÓN REAL POR WAYPOINTS, ACCESORIOS Y PROPS 3D:
+   - Sitúa a cada personaje indicando un `waypoint` válido del escenario (ej. `"entrada"`, `"centro"`, `"mostrador"`, `"boveda"`, `"celdas"`, `"chiringuito"`, `"escalera"`) o `posicion: [x, y, 0.0]`.
+   - `accion`: combina acciones expresivas (`hablar`, `saludar`, `saltar`, `patear`) con **desplazamientos reales** indicando `destino`:
+     * `caminar_a` + `destino` (waypoint del escenario, ej. `"mostrador"`, `"fuente"`, `"escalera"`).
+     * `correr_a` + `destino` (carrera rápida a 24 FPS hacia un waypoint, ideal con cámara `follow`).
+     * `girar_hacia` + `destino` (nombre de otro personaje, `"camara"` o un waypoint).
+     * `perseguir` + `destino` (nombre de otro personaje o mascota en movimiento).
+   - `accesorio`: mantén consistente para cada personaje uno de: `"ninguno"`, `"gorra"`, `"gafas"`, `"corona"` o `"auriculares"`.
+   - `prop_mano` (opcional, para llevar objetos en la mano o mochila a la espalda) y `props_escena` (0 a 2 objetos colocados en waypoints del escenario): usa SOLO estos 17 props válidos: `{', '.join(PROPS_VALIDOS)}` (si usas `cartel_texto`, añade `texto_cartel` o `texto` corto como `"¡AYUDA!"` o `"VIP"`).
+   - Mantén el mismo `nombre` en minúsculas sin espacios y los mismos colores HEX (`#RRGGBB`) de `materiales` para cada personaje durante todo el vídeo.
    - `emocion`: SOLO `feliz`, `sorprendido`, `enfadado` o `neutral`.
 
 5. ELEMENTOS OPCIONALES:
-   - `mascotas`: lista opcional de perros (`[]` si no hay perro en la escena). Si aparece, usa `animacion` en `quieto`, `caminar` o `mover_cola`, `escala` ~1.0 y colores HEX vivos.
-   - `usar_pelota_futbol` + `pelota_futbol`: SOLO cuando `escenario` sea `campo_futbol` (ej. disparo a gol con `posicion_inicial: [0.0, 0.35, 0.17]`, `posicion_final: [0.35, 8.85, 0.78]`, `altura_arco: 1.25`, `frame_disparo: 10`). En otros escenarios pon `usar_pelota_futbol: false`.
+   - `mascotas`: perros opcionales (`[]` si no hay) con `animacion` en `quieto`, `caminar` o `mover_cola`.
+   - `usar_pelota_futbol` + `pelota_futbol`: SOLO en `campo_futbol`. En otros escenarios pon `usar_pelota_futbol: false`.
+   - `vecinos`: opcional en `gran_calle` (hasta 4 vecinos).
 
 6. METADATA YOUTUBE SHORTS:
    - `title`: título muy intrigante en español con `#Shorts` (máx. 95 caracteres).

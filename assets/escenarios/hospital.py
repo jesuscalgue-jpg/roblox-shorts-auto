@@ -21,6 +21,52 @@ from .constructores import (
     crear_texto_3d,
 )
 
+LIMITES_CAMARA_HOSPITAL = {
+    "x": (-2.48, 2.55),
+    "y_min": -7.05,
+    "y_max": 2.25,
+    "z_max": 3.80,
+}
+
+CAMARAS_HOSPITAL = {
+    "plano_general": {
+        "posicion": (0.0, -6.65, 2.12),
+        "objetivo": (0.10, 1.10, 1.42),
+        "lens": 26.0,
+        "peso_enfoque": 0.35,
+    },
+    "entrada": {
+        "posicion": (-1.85, 2.10, 1.66),
+        "objetivo": (0.25, 0.35, 1.28),
+        "lens": 28.0,
+        "peso_enfoque": 0.45,
+    },
+    "camilla": {
+        "posicion": (-1.65, -2.15, 1.54),
+        "objetivo": (0.35, 1.48, 1.18),
+        "lens": 32.0,
+        "peso_enfoque": 0.40,
+    },
+    "contraplano": {
+        "posicion": (-1.55, 2.05, 1.75),
+        "objetivo": (0.15, -2.20, 1.32),
+        "lens": 27.5,
+        "peso_enfoque": 0.50,
+    },
+    "esquina_alta": {
+        "posicion": (2.35, -5.25, 3.65),
+        "objetivo": (-0.15, 1.05, 1.25),
+        "lens": 25.5,
+        "peso_enfoque": 0.35,
+    },
+    "lateral_bajo": {
+        "posicion": (-2.30, -1.85, 0.86),
+        "objetivo": (0.35, 1.25, 1.32),
+        "lens": 29.5,
+        "peso_enfoque": 0.50,
+    },
+}
+
 
 def construir_escenario_hospital(frame_fin=72):
     col = bpy.data.collections.new("Escenario_Hospital")
@@ -511,4 +557,39 @@ def construir_escenario_hospital(frame_fin=72):
         bevel_depth=0.004,
     )
 
-    return {"modo_luz": "hospital", "objetos": {}}
+    # Cierre clínico sur (sombra=False) para que los planos en contraplano tengan pared real
+    y_sur = -7.45
+    crear_bloque(
+        "Hosp_Pared_Sur",
+        dims=(6.5, 0.24, 4.6),
+        ubicacion=(0.06, y_sur, 2.3),
+        material=mat_pared_sup,
+        coleccion=col,
+        bevel=0.01,
+        sombra=False,
+    )
+    crear_bloque(
+        "Hosp_Zocalo_Sur",
+        dims=(6.5, 0.27, 1.05),
+        ubicacion=(0.06, y_sur + 0.015, 0.525),
+        material=mat_pared_inf,
+        coleccion=col,
+        bevel=0.01,
+        sombra=False,
+    )
+    crear_bloque(
+        "Hosp_Banda_Sur",
+        dims=(6.5, 0.29, 0.07),
+        ubicacion=(0.06, y_sur + 0.025, 1.06),
+        material=mat_banda,
+        coleccion=col,
+        bevel=0.008,
+        sombra=False,
+    )
+
+    return {
+        "modo_luz": "hospital",
+        "objetos": {},
+        "camaras": CAMARAS_HOSPITAL,
+        "limites_camara": LIMITES_CAMARA_HOSPITAL,
+    }

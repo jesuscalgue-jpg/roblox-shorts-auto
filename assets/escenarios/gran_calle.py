@@ -21,6 +21,45 @@ from .constructores import (
     crear_nube_lowpoly,
 )
 
+CAMARAS_GRAN_CALLE = {
+    "plano_general": {
+        "posicion": (0.0, -8.80, 2.95),
+        "objetivo": (0.0, 4.20, 1.55),
+        "lens": 24.0,
+        "peso_enfoque": 0.35,
+    },
+    "entrada": {
+        "posicion": (-1.35, -6.40, 1.68),
+        "objetivo": (0.15, 3.80, 1.48),
+        "lens": 28.0,
+        "peso_enfoque": 0.45,
+    },
+    "acera": {
+        "posicion": (-2.55, -2.20, 1.56),
+        "objetivo": (-1.20, 4.50, 1.48),
+        "lens": 30.0,
+        "peso_enfoque": 0.45,
+    },
+    "contraplano": {
+        "posicion": (0.65, 8.20, 1.92),
+        "objetivo": (0.0, 0.50, 1.45),
+        "lens": 27.5,
+        "peso_enfoque": 0.50,
+    },
+    "esquina_alta": {
+        "posicion": (3.35, -5.80, 4.55),
+        "objetivo": (-0.35, 3.80, 1.42),
+        "lens": 25.0,
+        "peso_enfoque": 0.35,
+    },
+    "lateral_bajo": {
+        "posicion": (-1.55, -2.85, 0.82),
+        "objetivo": (0.25, 3.60, 1.50),
+        "lens": 29.5,
+        "peso_enfoque": 0.50,
+    },
+}
+
 
 PUNTOS_VECINOS_GRAN_CALLE = [
     {
@@ -157,6 +196,8 @@ def construir_escenario_gran_calle(frame_fin=72):
         (-5.5, 22.0, 15.0, 3.0, mat_col_1),
         (1.0, 23.5, 17.0, 3.6, mat_col_2),
         (7.5, 22.2, 14.0, 2.8, mat_col_1),
+        (-5.0, -14.5, 16.0, 2.8, mat_col_2),
+        (5.5, -15.0, 16.0, 3.0, mat_col_1),
     ]):
         crear_bloque(
             f"GCalle_Colina_{idx_c}",
@@ -341,4 +382,6 @@ def construir_escenario_gran_calle(frame_fin=72):
         "modo_luz": "exterior",
         "objetos": {},
         "puntos_vecinos": PUNTOS_VECINOS_GRAN_CALLE,
+        "camaras": CAMARAS_GRAN_CALLE,
+        "limites_camara": None,
     }

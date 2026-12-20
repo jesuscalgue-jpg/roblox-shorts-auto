@@ -19,6 +19,51 @@ from .constructores import (
     crear_nube_lowpoly,
 )
 
+CAMARAS_CAMPO_FUTBOL = {
+    "plano_general": {
+        "posicion": (2.55, -8.60, 3.25),
+        "objetivo": (0.0, 1.80, 1.20),
+        "lens": 24.5,
+        "peso_enfoque": 0.35,
+    },
+    "entrada": {
+        "posicion": (3.65, -5.20, 1.65),
+        "objetivo": (0.0, 1.40, 1.25),
+        "lens": 28.0,
+        "peso_enfoque": 0.45,
+    },
+    "porteria": {
+        "posicion": (-1.65, 1.80, 1.48),
+        "objetivo": (0.0, 9.10, 1.25),
+        "lens": 30.0,
+        "peso_enfoque": 0.35,
+    },
+    "gradas": {
+        "posicion": (3.55, 1.20, 1.55),
+        "objetivo": (-3.20, 1.20, 1.35),
+        "lens": 28.0,
+        "peso_enfoque": 0.40,
+    },
+    "contraplano": {
+        "posicion": (-1.45, 7.85, 1.95),
+        "objetivo": (0.0, -0.80, 1.20),
+        "lens": 27.0,
+        "peso_enfoque": 0.50,
+    },
+    "esquina_alta": {
+        "posicion": (4.20, -6.20, 4.75),
+        "objetivo": (-0.40, 2.20, 1.10),
+        "lens": 24.5,
+        "peso_enfoque": 0.35,
+    },
+    "lateral_bajo": {
+        "posicion": (3.20, -1.50, 0.78),
+        "objetivo": (-0.30, 2.80, 1.25),
+        "lens": 29.5,
+        "peso_enfoque": 0.50,
+    },
+}
+
 
 def _crear_pelota_futbol(coleccion, radio=0.17):
     """
@@ -483,4 +528,6 @@ def construir_escenario_campo_futbol(frame_fin=72):
     return {
         "modo_luz": "exterior",
         "objetos": {"pelota_futbol": pelota},
+        "camaras": CAMARAS_CAMPO_FUTBOL,
+        "limites_camara": None,
     }
