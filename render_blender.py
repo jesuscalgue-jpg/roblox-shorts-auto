@@ -3274,16 +3274,18 @@ def configurar_camara_dinamica(
     return cam_obj
 
 
-# Perfil equilibrado para GitHub Actions (CPU): solo si GITHUB_ACTIONS == "true"
-PERFIL_CI_MUESTRAS_TAA = 4
-PERFIL_CI_FPS = 12
-PERFIL_CI_RESOLUCION_PCT = 50
+# Perfil de alta calidad para GitHub Actions (CPU, repo público: ~4,5-5 h para ~55 s @ 24 fps)
+PERFIL_CI_MUESTRAS_TAA = 6
+PERFIL_CI_FPS = 24
+PERFIL_CI_RESOLUCION_PCT = 70
 
 
 def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
     """
     Configura EEVEE en alta calidad para Blender 5.3.1 (1080x1920, 24 FPS):
-    - Más muestras (96 TAA samples), sombras nítidas, Raytracing y Overscan.
+    - En local: 100% resolución, 24 TAA samples, sombras máximas, Fast GI y Raytracing.
+    - En CI (CPU): 24 FPS, 70% resolución (756x1344), 6 TAA samples, sombras suaves (2x5),
+      oclusión ambiental ligera (Fast GI AO 1/4) y reflejos ligeros selectivos (RT Screen 1/4).
     - Color Management en AgX con look alegre/saturado ('AgX - Punchy').
     """
     scene = bpy.context.scene
@@ -3309,31 +3311,50 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
         elif rt_env in ("1", "true", "yes"):
             usar_raytracing = True
         else:
-            usar_raytracing = not es_ci
+            usar_raytracing = True
 
         if hasattr(eevee, "taa_render_samples"):
             eevee.taa_render_samples = muestras_taa
         if hasattr(eevee, "use_shadows"):
             eevee.use_shadows = True
         if es_ci:
-            # Perfil CPU (GitHub Actions): sombras activas pero baratas, sin volúmenes
+            # Perfil CPU optimizado (4,5-5 h en Shorts de ~55 s): sombras suaves + AO 1/4 + reflejos ligeros
             for attr, valor in (
-                ("shadow_pool_size", "512"),
-                ("shadow_ray_count", 1),
-                ("shadow_step_count", 3),
-                ("shadow_resolution_scale", 0.5),
+                ("shadow_pool_size", "1024"),
+                ("shadow_ray_count", 2),
+                ("shadow_step_count", 5),
+                ("shadow_resolution_scale", 0.8),
                 ("use_volumetric_lights", False),
                 ("use_volumetric_shadows", False),
-                ("use_gtao", False),
-                ("use_bloom", False),
-                ("use_ssr", False),
-                ("use_fast_gi", False),
+                ("use_fast_gi", True),
+                ("fast_gi_method", "AMBIENT_OCCLUSION_ONLY"),
+                ("fast_gi_resolution", "4"),
+                ("fast_gi_ray_count", 1),
+                ("fast_gi_step_count", 4),
+                ("ray_tracing_method", "SCREEN"),
             ):
                 if hasattr(eevee, attr):
                     try:
                         setattr(eevee, attr, valor)
                     except Exception:
                         pass
+
+            rt_opts = getattr(eevee, "ray_tracing_options", None)
+            if rt_opts is not None:
+                for attr, valor in (
+                    ("resolution_scale", "4"),
+                    ("screen_trace_quality", 0.15),
+                    ("trace_max_roughness", 0.35),
+                    ("use_denoise", True),
+                    ("denoise_spatial", True),
+                    ("denoise_temporal", True),
+                    ("denoise_bilateral", False),
+                ):
+                    if hasattr(rt_opts, attr):
+                        try:
+                            setattr(rt_opts, attr, valor)
+                        except Exception:
+                            pass
         else:
             if hasattr(eevee, "shadow_pool_size"):
                 eevee.shadow_pool_size = "1024"
@@ -3382,8 +3403,8 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
 
     scene.frame_start = 1
     if es_ci:
-        # ceil: el clip nunca queda más corto que la voz de la escena
-        scene.frame_end = max(1, int(math.ceil(float(duracion_segundos) * fps - 1e-6)))
+        # ceil con margen de 1e-4 para absorber el redondeo de 6 decimales de generar_voces.py a 24 fps
+        scene.frame_end = max(1, int(math.ceil(float(duracion_segundos) * fps - 1e-4)))
         # Todos los hilos de CPU y datos persistentes entre frames de la animación
         scene.render.threads_mode = "AUTO"
         if hasattr(scene.render, "use_persistent_data"):
