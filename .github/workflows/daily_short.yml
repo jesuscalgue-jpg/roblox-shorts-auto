@@ -1,0 +1,131 @@
+name: Pipeline Diario Roblox Shorts 3D
+
+on:
+  schedule:
+    - cron: '0 13,19 * * *' # 14:00 y 20:00 en España invierno (CET) / 15:00 y 21:00 en verano (CEST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roblox-shorts-auto-daily
+  cancel-in-progress: false
+
+jobs:
+  generar-y-publicar-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+
+    env:
+      BLENDER_VERSION: '5.3.1'
+      BLENDER_MAJOR_MINOR: '5.3'
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar FFmpeg (con libass), fuentes y librerías gráficas headless para Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ffmpeg \
+            libass9 \
+            fonts-liberation \
+            fonts-dejavu-core \
+            xvfb \
+            xz-utils \
+            wget \
+            libegl1 \
+            libgl1 \
+            libgl1-mesa-dri \
+            mesa-vulkan-drivers \
+            libxi6 \
+            libxfixes3 \
+            libxrender1 \
+            libxxf86vm1 \
+            libxkbcommon0 \
+            libsm6 \
+            libice6
+          ffmpeg -hide_banner -filters | grep -E "\b(subtitles|ass)\b"
+
+      - name: Cachear instalación de Blender ${{ env.BLENDER_VERSION }}
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-${{ env.BLENDER_VERSION }}
+          key: blender-linux-x64-${{ env.BLENDER_VERSION }}
+
+      - name: Instalar Blender ${{ env.BLENDER_VERSION }} en modo headless
+        run: |
+          BLENDER_DEST="${RUNNER_TEMP}/blender-${BLENDER_VERSION}"
+          if [ ! -x "${BLENDER_DEST}/blender" ]; then
+            ARCHIVE="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+            URL="https://download.blender.org/release/Blender${BLENDER_MAJOR_MINOR}/${ARCHIVE}"
+            echo "Descargando ${URL}..."
+            wget -q --tries=3 "${URL}" -O "${RUNNER_TEMP}/${ARCHIVE}"
+            mkdir -p "${BLENDER_DEST}"
+            tar -xf "${RUNNER_TEMP}/${ARCHIVE}" --strip-components=1 -C "${BLENDER_DEST}"
+            rm -f "${RUNNER_TEMP}/${ARCHIVE}"
+          fi
+
+          sudo tee /usr/local/bin/blender >/dev/null <<EOF
+          #!/usr/bin/env bash
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1
+          if [ -z "\${DISPLAY:-}" ]; then
+            exec xvfb-run -a "${BLENDER_DEST}/blender" --gpu-backend opengl --python-exit-code 1 "\$@"
+          else
+            exec "${BLENDER_DEST}/blender" --gpu-backend opengl --python-exit-code 1 "\$@"
+          fi
+          EOF
+          sudo chmod +x /usr/local/bin/blender
+          blender --version
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Instalar dependencias de Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 1. Generar guion 3D variado (guion.json + metadata.json)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generar_guion.py
+
+      - name: 2. Generar voces y subtítulos con edge-tts y sincronizar duraciones por escena
+        run: python generar_voces.py --guion guion.json
+
+      - name: 3. Renderizar escenas 3D en Blender (headless)
+        run: blender --background --python render_blender.py -- --guion guion.json
+
+      - name: 4. Unir clips 3D con voz sincronizada, subtítulos quemados y música de fondo
+        run: python unir_clips.py --guion guion.json --salida short_final.mp4
+
+      - name: 5. Subir Short a YouTube y enviar vídeo a Telegram
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: 'public'
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python subir_youtube.py
+
+      - name: 6. Guardar guion e historial en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add historial_temas.json guion.json guion.txt metadata.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: registrar guion 3D e historial del Short diario [skip ci]"
+            git pull --rebase origin main
+            git push
+          else
+            echo "No hay cambios nuevos para guardar en el repositorio."
+          fi

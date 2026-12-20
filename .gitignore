@@ -1,0 +1,26 @@
+# Credenciales, secretos y variables de entorno
+client_secret.json
+client_secret*.json
+credentials*.json
+token.json
+token*.json
+*.pickle
+obtener_token_youtube.py
+.env
+.env.*
+
+# Entornos virtuales y caché de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Salidas temporales y renderizados
+temp/
+output/
+*.mp4
+*.blend1
+
+# Subir explícitamente los modelos 3D base y la música de fondo
+!assets/musica_fondo.mp3
+!assets/*.blend
