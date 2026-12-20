@@ -1,38 +1,32 @@
 [
   {
     "id": "escena_1",
-    "texto": "Cada mañana en esta gran calle ocurre algo muy extraño con todos.",
-    "escenario": "gran_calle",
-    "camara": "general",
-    "enfoque": "protagonista",
+    "texto": "Me encerraron por un error absurdo en la prision mas segura de todo Roblox.",
+    "escenario": "prision",
+    "camara": "pasillo_celdas",
+    "enfoque": "leo",
     "movimiento": "zoom_in",
-    "duracion": 4.166667,
+    "duracion": 4.291667,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "leo",
         "posicion": [
-          -0.5,
-          1.0,
+          -4.45,
+          1.25,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "caminar",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
+        "accion": "hablar",
+        "emocion": "enfadado",
+        "pelo": false,
+        "accesorio": "gorra",
         "materiales": {
           "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "vecinos": [
-      {
-        "nombre": "vecina",
-        "accion": "saludar",
-        "emocion": "feliz"
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "prop_mano": "mochila"
       }
     ],
     "audio": "voz_escena_1.mp3",
@@ -40,484 +34,522 @@
       {
         "inicio": 0.092,
         "fin": 0.967,
-        "texto": "Cada mañana en esta"
+        "texto": "Me encerraron por un"
       },
       {
         "inicio": 0.982,
-        "fin": 2.027,
-        "texto": "gran calle ocurre algo"
+        "fin": 1.709,
+        "texto": "error absurdo en la"
       },
       {
-        "inicio": 2.042,
-        "fin": 3.353,
-        "texto": "muy extraño con todos."
+        "inicio": 1.724,
+        "fin": 2.652,
+        "texto": "prision mas segura de"
+      },
+      {
+        "inicio": 2.667,
+        "fin": 3.48,
+        "texto": "todo Roblox."
       }
     ]
   },
   {
     "id": "escena_2",
-    "texto": "A las ocho en punto los vecinos se quedan completamente congelados sin motivo.",
-    "escenario": "gran_calle",
-    "camara": "medio",
-    "enfoque": "protagonista",
+    "texto": "Las puertas de acero estan cerradas y nadie parece escuchar mis gritos de auxilio.",
+    "escenario": "prision",
+    "camara": "contraplano",
+    "enfoque": "leo",
     "movimiento": "fijo",
-    "duracion": 4.375,
+    "duracion": 4.625,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "leo",
         "posicion": [
-          -0.5,
-          1.0,
+          -2.1,
+          1.1,
           0.0
         ],
-        "rotacion_z": 15.0,
-        "accion": "hablar",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": null,
+        "rotacion_z": 90.0,
+        "accion": "saludar",
+        "emocion": "neutral",
+        "pelo": false,
+        "accesorio": "gorra",
         "materiales": {
           "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "prop_mano": "cartel_texto",
+        "texto_cartel": "AYUDA"
       }
     ],
     "audio": "voz_escena_2.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.671,
-        "texto": "A las ocho en"
+        "fin": 0.935,
+        "texto": "Las puertas de acero"
       },
       {
-        "inicio": 0.686,
-        "fin": 1.539,
-        "texto": "punto los vecinos se"
+        "inicio": 0.95,
+        "fin": 1.984,
+        "texto": "estan cerradas y nadie"
       },
       {
-        "inicio": 1.554,
-        "fin": 2.418,
-        "texto": "quedan completamente"
+        "inicio": 1.999,
+        "fin": 2.916,
+        "texto": "parece escuchar mis"
       },
       {
-        "inicio": 2.433,
-        "fin": 3.565,
-        "texto": "congelados sin motivo."
+        "inicio": 2.931,
+        "fin": 3.819,
+        "texto": "gritos de auxilio."
       }
     ]
   },
   {
     "id": "escena_3",
-    "texto": "Decidí investigar entrando directamente a la tienda del barrio para buscar alguna pista.",
-    "escenario": "tienda",
-    "camara": "general",
-    "enfoque": "tendero",
-    "movimiento": "zoom_in",
-    "duracion": 4.833333,
+    "texto": "El guardia de seguridad vigila cada movimiento desde la garita principal del comedor.",
+    "escenario": "prision",
+    "camara": "comedor",
+    "enfoque": "guardia",
+    "movimiento": "paneo_rapido",
+    "duracion": 4.75,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "guardia",
         "posicion": [
-          -0.8,
-          -0.2,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "caminar",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      },
-      {
-        "nombre": "tendero",
-        "posicion": [
-          1.5,
-          0.5,
+          2.45,
+          -4.55,
           0.0
         ],
         "rotacion_z": 180.0,
         "accion": "hablar",
-        "emocion": "neutral",
+        "emocion": "enfadado",
         "pelo": false,
-        "accesorio": "gorra",
+        "accesorio": "gafas",
         "materiales": {
           "mat_piel": "#E0AC69",
-          "mat_camiseta": "#FFCC00",
-          "mat_pantalon": "#006600",
-          "mat_accesorio": "#FF0000"
-        }
+          "mat_camiseta": "#112233",
+          "mat_pantalon": "#112233",
+          "mat_accesorio": "#FFCC00"
+        },
+        "prop_mano": "linterna"
       }
     ],
     "audio": "voz_escena_3.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.935,
-        "texto": "Decidí investigar"
+        "fin": 1.094,
+        "texto": "El guardia de seguridad"
       },
       {
-        "inicio": 0.95,
-        "fin": 1.921,
-        "texto": "entrando directamente a"
+        "inicio": 1.109,
+        "fin": 2.196,
+        "texto": "vigila cada movimiento"
       },
       {
-        "inicio": 1.936,
-        "fin": 2.779,
-        "texto": "la tienda del barrio"
+        "inicio": 2.211,
+        "fin": 2.853,
+        "texto": "desde la garita"
       },
       {
-        "inicio": 2.794,
-        "fin": 3.626,
-        "texto": "para buscar alguna"
-      },
-      {
-        "inicio": 3.641,
-        "fin": 4.041,
-        "texto": "pista."
+        "inicio": 2.868,
+        "fin": 3.967,
+        "texto": "principal del comedor."
       }
     ]
   },
   {
     "id": "escena_4",
-    "texto": "El tendero temblaba y me señaló un mapa antiguo encima del mostrador principal.",
-    "escenario": "tienda",
-    "camara": "primer_plano",
-    "enfoque": "tendero",
-    "movimiento": "fijo",
-    "duracion": 4.625,
+    "texto": "Necesito un plan brillante antes de que termine el turno de vigilancia nocturna.",
+    "escenario": "prision",
+    "camara": "frontal_mostrador",
+    "enfoque": "leo",
+    "movimiento": "zoom_dramatico",
+    "duracion": 4.583333,
     "personajes": [
       {
-        "nombre": "tendero",
+        "nombre": "leo",
         "posicion": [
-          1.5,
-          0.5,
+          0.0,
+          0.8,
           0.0
         ],
-        "rotacion_z": 180.0,
-        "accion": "hablar",
+        "rotacion_z": 45.0,
+        "accion": "caminar_a",
         "emocion": "sorprendido",
         "pelo": false,
         "accesorio": "gorra",
         "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#FFCC00",
-          "mat_pantalon": "#006600",
-          "mat_accesorio": "#FF0000"
-        }
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "prop_mano": "portatil",
+        "destino": "comedor"
       }
     ],
     "audio": "voz_escena_4.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.094,
-        "texto": "El tendero temblaba y"
+        "fin": 0.925,
+        "texto": "Necesito un plan"
       },
       {
-        "inicio": 1.109,
-        "fin": 1.963,
-        "texto": "me señaló un mapa"
+        "inicio": 0.94,
+        "fin": 1.878,
+        "texto": "brillante antes de que"
       },
       {
-        "inicio": 1.978,
-        "fin": 2.789,
-        "texto": "antiguo encima del"
+        "inicio": 1.893,
+        "fin": 2.715,
+        "texto": "termine el turno de"
       },
       {
-        "inicio": 2.804,
-        "fin": 3.829,
-        "texto": "mostrador principal."
+        "inicio": 2.73,
+        "fin": 3.787,
+        "texto": "vigilancia nocturna."
       }
     ]
   },
   {
     "id": "escena_5",
-    "texto": "El mapa marcaba un misterioso camino directo hacia el parque central del pueblo.",
-    "escenario": "tienda",
-    "camara": "espalda",
-    "enfoque": "protagonista",
-    "movimiento": "zoom_out",
-    "duracion": 4.541667,
+    "texto": "De repente las alarmas del patio central empiezan a sonar sin parar.",
+    "escenario": "prision",
+    "camara": "patio",
+    "enfoque": "max",
+    "movimiento": "shake",
+    "duracion": 4.166667,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "leo",
         "posicion": [
-          -0.8,
-          -0.2,
+          0.0,
+          12.8,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "saltar",
+        "emocion": "sorprendido",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        }
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "max",
+        "posicion": [
+          2.0,
+          1.0,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
+        "escala": 1.2,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "mover_cola"
       }
     ],
     "audio": "voz_escena_5.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.02,
-        "texto": "El mapa marcaba un"
+        "fin": 1.158,
+        "texto": "De repente las alarmas"
       },
       {
-        "inicio": 1.035,
-        "fin": 1.889,
-        "texto": "misterioso camino"
+        "inicio": 1.173,
+        "fin": 1.963,
+        "texto": "del patio central"
       },
       {
-        "inicio": 1.904,
-        "fin": 2.81,
-        "texto": "directo hacia el parque"
+        "inicio": 1.978,
+        "fin": 2.948,
+        "texto": "empiezan a sonar sin"
       },
       {
-        "inicio": 2.825,
-        "fin": 3.745,
-        "texto": "central del pueblo."
+        "inicio": 2.963,
+        "fin": 3.353,
+        "texto": "parar."
       }
     ]
   },
   {
     "id": "escena_6",
-    "texto": "Corrí sin parar hasta llegar al parque buscando respuestas sobre este gran enigma.",
-    "escenario": "parque",
-    "camara": "general",
-    "enfoque": "protagonista",
-    "movimiento": "zoom_in",
-    "duracion": 4.5,
+    "texto": "Mi perro fiel aparece corriendo entre los guardias con algo brillante en la boca.",
+    "escenario": "prision",
+    "camara": "patio",
+    "enfoque": "max",
+    "movimiento": "follow",
+    "duracion": 4.333333,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "leo",
         "posicion": [
           0.0,
+          12.8,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "accion": "girar_hacia",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "destino": "max"
+      }
+    ],
+    "planos_camara": [
+      {
+        "camara": "patio",
+        "t": 0.0,
+        "transicion": "corte",
+        "enfoque": "max",
+        "movimiento": "follow"
+      },
+      {
+        "camara": "primer_plano",
+        "t": 0.5,
+        "transicion": "suave",
+        "enfoque": "max",
+        "movimiento": "zoom_in"
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "max",
+        "posicion": [
+          -1.0,
           0.0,
           0.0
         ],
-        "rotacion_z": 0.0,
-        "accion": "caminar",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
+        "rotacion_z": 45.0,
+        "escala": 1.2,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "caminar"
       }
     ],
     "audio": "voz_escena_6.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.988,
-        "texto": "Corrí sin parar hasta"
+        "fin": 1.084,
+        "texto": "Mi perro fiel aparece"
       },
       {
-        "inicio": 1.003,
-        "fin": 1.666,
-        "texto": "llegar al parque"
+        "inicio": 1.099,
+        "fin": 1.825,
+        "texto": "corriendo entre los"
       },
       {
-        "inicio": 1.681,
+        "inicio": 1.84,
         "fin": 2.567,
-        "texto": "buscando respuestas"
+        "texto": "guardias con algo"
       },
       {
         "inicio": 2.582,
-        "fin": 3.713,
-        "texto": "sobre este gran enigma."
+        "fin": 3.543,
+        "texto": "brillante en la boca."
       }
     ]
   },
   {
     "id": "escena_7",
-    "texto": "Allí vi a un tierno perrito marrón sentado junto a un banquero de madera.",
-    "escenario": "parque",
-    "camara": "medio",
-    "enfoque": "toby",
-    "movimiento": "fijo",
-    "duracion": 4.208333,
+    "texto": "Trae exactamente la llave maestra que abre la puerta principal de la prision.",
+    "escenario": "prision",
+    "camara": "frontal_mostrador",
+    "enfoque": "llave",
+    "movimiento": "zoom_in",
+    "duracion": 4.458333,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "leo",
         "posicion": [
-          -0.5,
-          0.5,
-          0.0
-        ],
-        "rotacion_z": 45.0,
-        "accion": "hablar",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "mascotas": [
-      {
-        "nombre": "toby",
-        "posicion": [
-          0.5,
-          0.5,
+          2.45,
+          -4.55,
           0.0
         ],
         "rotacion_z": 0.0,
-        "escala": 1.0,
-        "color_pelaje": "#8B4513",
-        "color_collar": "#FF0000",
-        "animacion": "mover_cola"
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "prop_mano": "llave"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "llave",
+        "posicion": [
+          2.45,
+          -4.55,
+          0.0
+        ],
+        "rotacion_z": 90.0
       }
     ],
     "audio": "voz_escena_7.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.681,
-        "texto": "Allí vi a un"
+        "fin": 1.105,
+        "texto": "Trae exactamente la"
       },
       {
-        "inicio": 0.696,
-        "fin": 1.656,
-        "texto": "tierno perrito marrón"
+        "inicio": 1.12,
+        "fin": 2.143,
+        "texto": "llave maestra que abre"
       },
       {
-        "inicio": 1.671,
-        "fin": 2.493,
-        "texto": "sentado junto a un"
+        "inicio": 2.158,
+        "fin": 3.086,
+        "texto": "la puerta principal de"
       },
       {
-        "inicio": 2.508,
-        "fin": 3.416,
-        "texto": "banquero de madera."
+        "inicio": 3.101,
+        "fin": 3.66,
+        "texto": "la prision."
       }
     ]
   },
   {
     "id": "escena_8",
-    "texto": "El cachorro ladró fuerte y de inmediato todos los vecinos volvieron a moverse.",
-    "escenario": "parque",
-    "camara": "primer_plano",
-    "enfoque": "toby",
-    "movimiento": "zoom_in",
-    "duracion": 4.583333,
+    "texto": "Los guardias intentan alcanzarme pero ya es demasiado tarde para detenernos ahora.",
+    "escenario": "prision",
+    "camara": "entrada",
+    "enfoque": "guardia",
+    "movimiento": "shake",
+    "duracion": 4.791667,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "guardia",
         "posicion": [
-          -0.5,
-          0.5,
+          0.0,
+          -5.2,
           0.0
         ],
-        "rotacion_z": 45.0,
-        "accion": "hablar",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": null,
+        "rotacion_z": 180.0,
+        "accion": "perseguir",
+        "emocion": "enfadado",
+        "pelo": false,
+        "accesorio": "gafas",
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
-      }
-    ],
-    "mascotas": [
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#112233",
+          "mat_pantalon": "#112233",
+          "mat_accesorio": "#FFCC00"
+        },
+        "destino": "leo"
+      },
       {
-        "nombre": "toby",
+        "nombre": "leo",
         "posicion": [
-          0.5,
-          0.5,
+          0.0,
+          0.8,
           0.0
         ],
         "rotacion_z": 0.0,
-        "escala": 1.0,
-        "color_pelaje": "#8B4513",
-        "color_collar": "#FF0000",
-        "animacion": "quieto"
+        "accion": "correr_a",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "prop_mano": "llave",
+        "destino": "entrada"
       }
     ],
     "audio": "voz_escena_8.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.243,
-        "texto": "El cachorro ladró fuerte"
+        "fin": 1.052,
+        "texto": "Los guardias intentan"
       },
       {
-        "inicio": 1.258,
-        "fin": 2.217,
-        "texto": "y de inmediato todos"
+        "inicio": 1.067,
+        "fin": 2.101,
+        "texto": "alcanzarme pero ya es"
       },
       {
-        "inicio": 2.232,
-        "fin": 3.234,
-        "texto": "los vecinos volvieron a"
+        "inicio": 2.116,
+        "fin": 3.022,
+        "texto": "demasiado tarde para"
       },
       {
-        "inicio": 3.249,
-        "fin": 3.755,
-        "texto": "moverse."
+        "inicio": 3.037,
+        "fin": 4.01,
+        "texto": "detenernos ahora."
       }
     ]
   },
   {
     "id": "escena_9",
-    "texto": "Regresé a mi dormitorio para descansar y procesar todo lo que acababa de ver.",
-    "escenario": "dormitorio",
-    "camara": "general",
-    "enfoque": "protagonista",
-    "movimiento": "zoom_out",
-    "duracion": 4.5,
+    "texto": "Abrimos la compuerta principal y salimos corriendo hacia la libertad del pueblo.",
+    "escenario": "pueblo",
+    "camara": "entrada",
+    "enfoque": "leo",
+    "movimiento": "follow",
+    "duracion": 4.375,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "leo",
         "posicion": [
-          0.0,
-          0.0,
+          -1.6,
+          -0.45,
           0.0
         ],
-        "rotacion_z": 0.0,
-        "accion": "caminar",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
+        "rotacion_z": 90.0,
+        "accion": "correr_a",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "gorra",
         "materiales": {
           "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
-        }
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "destino": "centro"
       }
     ],
     "mascotas": [
       {
-        "nombre": "toby",
+        "nombre": "max",
         "posicion": [
-          0.5,
-          -0.5,
+          1.0,
+          1.0,
           0.0
         ],
-        "rotacion_z": 180.0,
-        "escala": 1.0,
+        "rotacion_z": 90.0,
+        "escala": 1.2,
         "color_pelaje": "#8B4513",
         "color_collar": "#FF0000",
         "animacion": "caminar"
@@ -527,91 +559,222 @@
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.232,
-        "texto": "Regresé a mi dormitorio"
+        "fin": 0.999,
+        "texto": "Abrimos la compuerta"
       },
       {
-        "inicio": 1.247,
-        "fin": 1.963,
-        "texto": "para descansar y"
+        "inicio": 1.014,
+        "fin": 1.91,
+        "texto": "principal y salimos"
       },
       {
-        "inicio": 1.978,
-        "fin": 2.916,
-        "texto": "procesar todo lo que"
+        "inicio": 1.925,
+        "fin": 2.588,
+        "texto": "corriendo hacia la"
       },
       {
-        "inicio": 2.931,
-        "fin": 3.681,
-        "texto": "acababa de ver."
+        "inicio": 2.603,
+        "fin": 3.565,
+        "texto": "libertad del pueblo."
       }
     ]
   },
   {
     "id": "escena_10",
-    "texto": "Comprendí que el adorable perrito era en realidad el jefe secreto de todo el pueblo.",
-    "escenario": "dormitorio",
-    "camara": "primer_plano",
-    "enfoque": "toby",
-    "movimiento": "fijo",
-    "duracion": 4.583333,
+    "texto": "Cruzamos la gran calle principal mientras todos los vecinos aplauden nuestra hazaña.",
+    "escenario": "gran_calle",
+    "camara": "acera",
+    "enfoque": "leo",
+    "movimiento": "paneo_rapido",
+    "duracion": 4.666667,
     "personajes": [
       {
-        "nombre": "protagonista",
+        "nombre": "leo",
         "posicion": [
           0.0,
-          -0.5,
+          1.2,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "hablar",
+        "accion": "saludar",
         "emocion": "feliz",
-        "pelo": true,
-        "accesorio": null,
+        "pelo": false,
+        "accesorio": "gorra",
         "materiales": {
           "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#3366FF",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#553311"
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
         }
       }
     ],
-    "mascotas": [
+    "vecinos": [
       {
-        "nombre": "toby",
-        "posicion": [
-          0.0,
-          0.35,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "escala": 1.0,
-        "color_pelaje": "#8B4513",
-        "color_collar": "#FF0000",
-        "animacion": "mover_cola"
+        "nombre": "vecino1",
+        "accion": "saludar",
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino2",
+        "accion": "hablar",
+        "emocion": "sorprendido"
       }
     ],
     "audio": "voz_escena_10.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.755,
-        "texto": "Comprendí que el"
+        "fin": 1.084,
+        "texto": "Cruzamos la gran calle"
       },
       {
-        "inicio": 0.77,
-        "fin": 1.783,
-        "texto": "adorable perrito era en"
+        "inicio": 1.099,
+        "fin": 2.228,
+        "texto": "principal mientras todos"
       },
       {
-        "inicio": 1.798,
-        "fin": 2.938,
-        "texto": "realidad el jefe secreto"
+        "inicio": 2.243,
+        "fin": 3.149,
+        "texto": "los vecinos aplauden"
       },
       {
-        "inicio": 2.953,
-        "fin": 3.776,
-        "texto": "de todo el pueblo."
+        "inicio": 3.164,
+        "fin": 3.872,
+        "texto": "nuestra hazaña."
+      }
+    ]
+  },
+  {
+    "id": "escena_11",
+    "texto": "Entramos al banco central para celebrar con una pizza gigante y sin deudas.",
+    "escenario": "banco",
+    "camara": "boveda",
+    "enfoque": "leo",
+    "movimiento": "zoom_in",
+    "duracion": 4.666667,
+    "personajes": [
+      {
+        "nombre": "leo",
+        "posicion": [
+          0.15,
+          8.35,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "prop_mano": "pizza"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "pizza",
+        "posicion": [
+          -2.45,
+          2.4,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "audio": "voz_escena_11.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 0.914,
+        "texto": "Entramos al banco"
+      },
+      {
+        "inicio": 0.929,
+        "fin": 1.952,
+        "texto": "central para celebrar"
+      },
+      {
+        "inicio": 1.967,
+        "fin": 3.054,
+        "texto": "con una pizza gigante"
+      },
+      {
+        "inicio": 3.069,
+        "fin": 3.861,
+        "texto": "y sin deudas."
+      }
+    ]
+  },
+  {
+    "id": "escena_12",
+    "texto": "Mi perro se convierte en el héroe oficial de todo Roblox gracias a su astucia.",
+    "escenario": "banco",
+    "camara": "primer_plano",
+    "enfoque": "max",
+    "movimiento": "zoom_dramatico",
+    "duracion": 4.458333,
+    "personajes": [
+      {
+        "nombre": "leo",
+        "posicion": [
+          0.0,
+          0.4,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "saludar",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#FFD1B3",
+          "mat_camiseta": "#336699",
+          "mat_pantalon": "#222222",
+          "mat_accesorio": "#CC3333"
+        },
+        "prop_mano": "trofeo"
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "max",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "escala": 1.2,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "mover_cola"
+      }
+    ],
+    "audio": "voz_escena_12.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 1.041,
+        "texto": "Mi perro se convierte"
+      },
+      {
+        "inicio": 1.056,
+        "fin": 1.836,
+        "texto": "en el héroe oficial"
+      },
+      {
+        "inicio": 1.851,
+        "fin": 2.98,
+        "texto": "de todo Roblox gracias"
+      },
+      {
+        "inicio": 2.995,
+        "fin": 3.639,
+        "texto": "a su astucia."
       }
     ]
   }
