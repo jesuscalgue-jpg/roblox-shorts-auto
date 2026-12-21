@@ -107,7 +107,7 @@ GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL_FALLBACK = "openai/gpt-oss-120b"
 GROQ_MODELS_FALLBACK = (
     GROQ_MODEL_FALLBACK,
-    "llama-3.3-70b-versatile",
+    "openai/gpt-oss-20b",
 )
 GROQ_TIMEOUT_SEG = 120
 
@@ -1527,7 +1527,22 @@ def generar_contenido_con_groq(
     system_groq = (
         f"{system_instruction} "
         "Responde únicamente con un objeto JSON válido que cumpla exactamente el esquema solicitado, "
-        "sin texto extra ni bloques de código markdown."
+        "sin texto extra ni bloques de código markdown. "
+        "OBLIGATORIO en la raíz del JSON incluir EXACTAMENTE las 5 claves que lee el procesador: "
+        "\"title\" (string corto 5-7 palabras sin #Shorts), "
+        "\"description\" (string con #Shorts y hashtags), "
+        "\"tags\" (lista de 10-15 strings sin #), "
+        "\"premisa\" (string de 1 frase), y "
+        "\"escenas\" (lista obligatoria de entre 22 y 28 objetos de escena). "
+        "PROHIBIDO devolver solo \"title\", \"description\" y \"tags\" omitiendo \"escenas\" o \"premisa\"; "
+        "y PROHIBIDO usar \"scenes\" en lugar de \"escenas\" o traducir las claves de las escenas al inglés. "
+        "Cada objeto dentro de \"escenas\" debe incluir obligatoriamente las claves exactas en español: "
+        "\"texto\", \"tipo_voz\" (\"narrador\" o \"personaje\"), \"escenario\", \"camara\", "
+        "\"enfoque\", \"movimiento\" y \"personajes\" (lista de 2 a 4 objetos con \"nombre\", "
+        "\"rotacion_z\", \"accion\", \"emocion\", \"pelo\" y \"materiales\" con "
+        "\"mat_piel\", \"mat_camiseta\", \"mat_pantalon\", \"mat_pelo\", \"mat_accesorio\"), "
+        "más las opcionales \"hablante\", \"planos_camara\", \"props_escena\", \"mascotas\", "
+        "\"usar_pelota_futbol\", \"pelota_futbol\", \"cantidad_vecinos\" y \"vecinos\"."
     )
     headers = {
         "Authorization": f"Bearer {groq_api_key}",
