@@ -72,10 +72,20 @@ ANIMACIONES_PERRO_VALIDAS = ("quieto", "caminar", "mover_cola")
 # Límites seguros (x_min, x_max, y_min, y_max) en el suelo (z=0.0) por escenario
 LIMITES_SUELO_ESCENARIO = LIMITES_SUELO_POR_ESCENARIO
 
-MIN_ESCENAS = 10
-MAX_ESCENAS = 16
-MIN_PALABRAS_TOTALES = 105
-MAX_PALABRAS_TOTALES = 185
+MIN_ESCENAS = 20
+MAX_ESCENAS = 30
+OBJETIVO_MIN_ESCENAS = 22
+OBJETIVO_MAX_ESCENAS = 28
+MIN_PALABRAS_TOTALES = 205
+MAX_PALABRAS_TOTALES = 300
+
+ESCENARIOS_CON_MULTITUD = (
+    "pueblo",
+    "gran_calle",
+    "parque",
+    "playa",
+    "campo_futbol",
+)
 
 MAX_HISTORIAL_GUARDADO = 250
 MAX_HISTORIAL_EN_PROMPT = 60
@@ -106,84 +116,84 @@ CONSULTAS_DDG = [
 ]
 
 FALLBACK_TENDENCIAS_VIRALES = [
-    "En este pueblo de Roblox está prohibido decir la palabra NO, y hoy el profesor me puso a prueba en clase",
-    "Entré al banco de Roblox con una llave oxidada y la puerta de la bóveda gigante se abrió delante de todos",
-    "Me encerraron por error en la prisión de Roblox y mi perro apareció en el patio con la tarjeta secreta",
-    "El dueño de la mansión de Roblox prometió regalar su corona a quien aguantara sin tocar la caja misteriosa",
-    "Pedí un deseo en la fuente central del parque de Roblox y apareció un maletín lleno de diamantes en la playa",
-    "Adopté al perro más pequeño del parque de Roblox sin saber que escondía la llave de la tienda secreta",
-    "En mi colegio de Roblox nadie quería sentarse junto al alumno nuevo hasta que chutó en el campo de fútbol",
-    "Trabajé un día en el chiringuito de la playa de Roblox y un cliente misterioso pagó una hamburguesa con un trofeo",
-    "Desperté en mi dormitorio de Roblox con unas gafas especiales que revelaban quién decía mentiras en la calle",
-    "En el partido final del pueblo nuestro portero acabó en el hospital y mi perro entró al campo en el último minuto",
-    "Compré la última caja misteriosa de la tienda por una moneda y todo el banco vino corriendo a buscarme",
-    "Fingí estar enfermo para no ir al examen del colegio, pero en el hospital me encontré a mi profesor",
+    "En este pueblo está prohibido decir la palabra NO, y hoy el profesor nos puso una trampa en clase",
+    "En este pueblo nadie puede mirar hacia arriba nunca, hasta que cayó una llave dorada frente al banco",
+    "En este pueblo está prohibido correr, pero mi perro se escapó con el maletín del alcalde por la calle",
+    "En este pueblo quien toque el suelo rojo va directo a prisión, y hoy pintaron toda la plaza",
+    "En este pueblo nadie puede reírse en público, y contrataron al payaso más absurdo en el parque",
+    "En este pueblo todos deben caminar hacia atrás los martes, hasta que sonó la alarma de la bóveda",
+    "En este pueblo está prohibido cerrar las puertas con llave, y alguien dejó una caja brillante en mi cuarto",
+    "En este pueblo nadie puede hablar más de tres segundos seguidos, salvo quien tenga la corona dorada",
+    "En este pueblo es ilegal perder un partido de fútbol, y nuestro portero se durmió en el último minuto",
+    "En este pueblo todo cuesta exactamente una moneda, hasta que un desconocido compró la mansión entera",
+    "En este pueblo está prohibido llevar mochilas azules, y justo hoy me tocó vigilar la entrada del colegio",
+    "En este pueblo nadie puede pisar la arena de la playa después de las cinco, pero vimos un cofre abierto",
 ]
 
 FORMATOS_HISTORIA = [
     {
-        "nombre": "Golpe cómico o misterio en el Gran Banco",
+        "nombre": "Regla absurda y caos en el Gran Banco",
         "descripcion": (
-            "Un malentendido divertidísimo, depósito imposible o bóveda secreta en el banco que involucra "
-            "diamantes, dinero o una llave misteriosa, persecución por la gran calle y giro inesperado."
+            "En este pueblo existe una norma ridícula que complica ir al banco; alguien la rompe frente a todos, "
+            "se desata una persecución multitudinaria por la gran calle y un giro final resignifica la norma."
         ),
-        "escenarios_sugeridos": ["banco", "gran_calle", "mansion", "parque"],
+        "escenarios_sugeridos": ["pueblo", "banco", "gran_calle", "mansion", "parque"],
     },
     {
-        "nombre": "Fuga ingeniosa o reto en la Prisión",
+        "nombre": "Prohibición imposible y juicio en la Prisión",
         "descripcion": (
-            "El protagonista acaba por un error absurdo en la prisión de Roblox, idea un plan brillante "
-            "entre las celdas, el comedor y el patio con una linterna o pizza, y demuestra su inocencia con giro épico."
+            "En este pueblo cualquier despiste con una regla absurda te manda a la prisión; el protagonista "
+            "la incumple sin querer, media calle acaba implicada y el giro final revela por qué existía la ley."
         ),
-        "escenarios_sugeridos": ["prision", "banco", "gran_calle", "pueblo"],
+        "escenarios_sugeridos": ["gran_calle", "pueblo", "prision", "banco", "parque"],
     },
     {
-        "nombre": "Reto millonario en la Mansión de doble altura",
+        "nombre": "Ley del Alcalde en la Mansión",
         "descripcion": (
-            "Un anfitrión con corona invita a varios jugadores a su mansión para superar una prueba de honestidad "
-            "con una caja misteriosa, un trofeo o un regalo antes de revelar quién gana de verdad."
+            "En este pueblo el anfitrión con corona impone una prohibición extraña a todos los vecinos; "
+            "cuando alguien la rompe en plena plaza, terminan en la mansión descubriendo el secreto real."
         ),
-        "escenarios_sugeridos": ["mansion", "parque", "tienda", "playa"],
+        "escenarios_sugeridos": ["pueblo", "parque", "tienda", "mansion", "gran_calle"],
     },
     {
-        "nombre": "Aventura de verano en la Playa y el Chiringuito",
+        "nombre": "Fenómeno raro en la Playa y el Chiringuito",
         "descripcion": (
-            "Algo increíble aparece en la orilla del mar o en el chiringuito de la playa (un diamante, cartel o cofre), "
-            "desatando una carrera divertida entre sombrillas, parque y pueblo."
+            "En este pueblo ocurre un fenómeno o prohibición rarísima cada día en la playa y el parque; "
+            "un cabezota desafía la regla frente a todos los bañistas y destapa un giro cómico inesperado."
         ),
-        "escenarios_sugeridos": ["playa", "parque", "tienda", "mansion"],
+        "escenarios_sugeridos": ["playa", "pueblo", "parque", "tienda", "gran_calle"],
     },
     {
-        "nombre": "Regla secreta del pueblo ('En este pueblo...')",
+        "nombre": "Norma cotidiana extrema en la Gran Calle y la Plaza",
         "descripcion": (
-            "Una norma curiosa, absurda o misteriosa que todos los habitantes cumplen en el pueblo, el parque o la gran calle; "
-            "el protagonista la pone a prueba sin querer y descubre un giro brillante al final."
+            "En este pueblo todos los vecinos cumplen a rajatabla una regla física o verbal disparatada; "
+            "un pequeño accidente en cadena provoca el pánico general hasta un plot twist brillante."
         ),
-        "escenarios_sugeridos": ["dormitorio", "gran_calle", "parque", "banco"],
+        "escenarios_sugeridos": ["pueblo", "gran_calle", "parque", "tienda", "banco"],
     },
     {
-        "nombre": "Caos y giro épico en el colegio",
+        "nombre": "Prohibición escolar que invade todo el pueblo",
         "descripcion": (
-            "Un examen sorpresa, reto imposible del profesor o alumno misterioso con mochila/portátil en el colegio "
-            "que deriva en una persecución por el parque o prueba decisiva en el campo de fútbol."
+            "En este pueblo una regla absurda empieza afectando a vecinos y alumnos del colegio, "
+            "escala hasta el parque y el campo de fútbol con multitudes mirando y cierra con giro épico."
         ),
-        "escenarios_sugeridos": ["dormitorio", "colegio", "parque", "campo_futbol"],
+        "escenarios_sugeridos": ["pueblo", "colegio", "parque", "campo_futbol", "gran_calle"],
     },
     {
-        "nombre": "Partido decisivo y remontada imposible",
+        "nombre": "Regla imposible en pleno Partido del Pueblo",
         "descripcion": (
-            "Un reto o final de fútbol con trofeo en juego, rival arrogante, paso relámpago por el hospital "
-            "y gol épico en el campo de fútbol celebrado en la playa o la mansión."
+            "En este pueblo hay una condición ridícula que nadie puede romper ni siquiera jugando al fútbol; "
+            "cuando ocurre en plena final con gradas y vecinos, pasa por el hospital y acaba con giro cómico."
         ),
-        "escenarios_sugeridos": ["parque", "campo_futbol", "hospital", "playa"],
+        "escenarios_sugeridos": ["pueblo", "campo_futbol", "hospital", "parque", "playa"],
     },
     {
-        "nombre": "El perro y el objeto misterioso",
+        "nombre": "El perro que rompió la ley sagrada del pueblo",
         "descripcion": (
-            "Una historia emotiva o muy cómica donde el jugador y su perro encuentran una llave, caja misteriosa "
-            "o diamante junto a la fuente central del parque y recorren la tienda y la mansión."
+            "En este pueblo todos obedecen una prohibición rarísima, pero un perro travieso hace justo lo prohibido "
+            "en la fuente del parque, arrastrando a vecinos, guardias y tienda hacia un giro inolvidable."
         ),
-        "escenarios_sugeridos": ["dormitorio", "parque", "tienda", "mansion"],
+        "escenarios_sugeridos": ["parque", "pueblo", "gran_calle", "tienda", "mansion"],
     },
 ]
 
@@ -216,6 +226,20 @@ PALETAS_PERSONAJES_RESPALDO = [
         "mat_pelo": "#B45309",
         "mat_accesorio": "#16A34A",
     },
+    {
+        "mat_piel": "#D2996C",
+        "mat_camiseta": "#F97316",
+        "mat_pantalon": "#1E3A8A",
+        "mat_pelo": "#292524",
+        "mat_accesorio": "#EC4899",
+    },
+    {
+        "mat_piel": "#F4C99E",
+        "mat_camiseta": "#EAB308",
+        "mat_pantalon": "#1F2937",
+        "mat_pelo": "#5C3A21",
+        "mat_accesorio": "#0EA5E9",
+    },
 ]
 
 RESPONSE_SCHEMA = {
@@ -224,13 +248,15 @@ RESPONSE_SCHEMA = {
         "title": {
             "type": "string",
             "description": (
-                "Título muy llamativo en español para YouTube Shorts que incluya obligatoriamente "
-                "#Shorts (máximo 95 caracteres)."
+                "Título corto, muy llamativo y COMPLETO en español (máximo 5 a 7 palabras, "
+                "sin frases cortadas ni puntos suspensivos truncados, SIN #Shorts en el título)."
             ),
         },
         "description": {
             "type": "string",
-            "description": "Descripción breve y atractiva en español para YouTube Shorts con 3-5 hashtags.",
+            "description": (
+                "Descripción breve y atractiva en español para YouTube Shorts que incluya #Shorts y 3-4 hashtags más."
+            ),
         },
         "tags": {
             "type": "array",
@@ -240,16 +266,16 @@ RESPONSE_SCHEMA = {
         "premisa": {
             "type": "string",
             "description": (
-                "Resumen conciso en una sola frase del conflicto central y el giro final, "
+                "Resumen conciso en una sola frase de la regla del pueblo, el conflicto y el giro final, "
                 "para registrar en historial_temas.json y no repetir historias."
             ),
         },
         "escenas": {
             "type": "array",
             "description": (
-                "Lista ordenada de entre 11 y 15 escenas 3D modulares para Blender. "
-                "La suma de 'texto' de todas las escenas debe tener entre 125 y 165 palabras "
-                "(para durar entre 35 y 55 segundos en total)."
+                "Lista ordenada de entre 22 y 28 escenas 3D modulares divididas en 4 actos sin relleno. "
+                "La suma de 'texto' de todas las escenas debe tener entre 225 y 290 palabras (máximo 300 palabras) "
+                "para durar entre 1:40 y 1:55 (siempre por debajo de 2:00)."
             ),
             "items": {
                 "type": "object",
@@ -257,9 +283,10 @@ RESPONSE_SCHEMA = {
                     "texto": {
                         "type": "string",
                         "description": (
-                            "Narración rápida en tercera persona (8 a 14 palabras) o frase corta, graciosa "
-                            "o dramática dicha directamente por un personaje (3 a 10 palabras), en español "
-                            "natural, sin emojis, sin corchetes, sin comillas ni prefijos tipo 'Juan:'."
+                            "Narración ágil en tercera persona (8 a 14 palabras) o frase corta, graciosa, exagerada "
+                            "o dramática dicha directamente por un personaje (3 a 10 palabras), en español natural, "
+                            "PROHIBIDO mencionar la palabra 'Roblox', sin emojis, sin corchetes, sin comillas ni prefijos tipo 'Juan:'. "
+                            "La escena 1 debe empezar literalmente con 'En este pueblo'."
                         ),
                     },
                     "tipo_voz": {
@@ -299,8 +326,9 @@ RESPONSE_SCHEMA = {
                     "planos_camara": {
                         "type": "array",
                         "description": (
-                            "Opcional (úsalo en 3-5 escenas clave): lista de 2 o 3 puntos de vista para alternar "
-                            "cámaras dentro de la misma escena con 't' en [0.0..0.75] y transicion 'corte' o 'suave'."
+                            "Opcional (úsalo en 5-8 escenas clave): lista de 2 o 3 puntos de vista para alternar "
+                            "planos abiertos de multitud y planos cercanos dentro de la misma escena con 't' en [0.0..0.75] "
+                            "y transicion 'corte' o 'suave'."
                         ),
                         "items": {
                             "type": "object",
@@ -322,6 +350,10 @@ RESPONSE_SCHEMA = {
                     },
                     "personajes": {
                         "type": "array",
+                        "description": (
+                            "Lista de personajes principales activos en la escena: usa de 2 a 4 personajes en la mayoría "
+                            "de escenas para que el pueblo se sienta vivo y acompañado."
+                        ),
                         "items": {
                             "type": "object",
                             "properties": {
@@ -463,16 +495,29 @@ RESPONSE_SCHEMA = {
                             "frame_disparo": {"type": "integer"},
                         },
                     },
+                    "cantidad_vecinos": {
+                        "type": "integer",
+                        "description": (
+                            "Opcional (recomendado 3 a 6 en exteriores como pueblo, gran_calle, parque, playa o campo_futbol): "
+                            "número de habitantes secundarios de fondo para dar vida y multitud al escenario."
+                        ),
+                    },
                     "vecinos": {
                         "type": "array",
-                        "description": "Opcional para 'gran_calle': hasta 4 vecinos secundarios en puertas/aceras.",
+                        "description": (
+                            "Lista opcional de 3 a 6 vecinos/habitantes secundarios en pantalla (especialmente en exteriores: "
+                            "pueblo, gran_calle, parque, playa, campo_futbol) para mostrar multitudes y reacciones colectivas."
+                        ),
                         "items": {
                             "type": "object",
                             "properties": {
                                 "nombre": {"type": "string"},
                                 "accion": {
                                     "type": "string",
-                                    "enum": ["saludar", "hablar", "caminar"],
+                                    "description": (
+                                        "Acción del vecino secundario (ej. saludar, hablar, caminar, mirar_lados, "
+                                        "asustarse, celebrar, gesticular, senalar, cruzar_brazos, idle)."
+                                    ),
                                 },
                                 "emocion": {
                                     "type": "string",
@@ -661,9 +706,128 @@ def limpiar_texto_hablado(texto: str) -> str:
     texto = re.sub(r"\([^)]*\)", "", texto)
     texto = re.sub(r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]", "", texto)
     texto = texto.replace("*", "").replace('"', "").replace("“", "").replace("”", "")
+    # Prohibición estricta: nunca mencionar "Roblox" en el texto narrado ni en el gancho
+    texto = re.sub(r"\s+de\s+roblox\b", "", texto, flags=re.IGNORECASE)
+    texto = re.sub(r"\s+en\s+roblox\b", "", texto, flags=re.IGNORECASE)
+    texto = re.sub(r"\broblox\b", "", texto, flags=re.IGNORECASE)
     lineas = [" ".join(linea.split()) for linea in texto.splitlines()]
     lineas = [linea for linea in lineas if linea]
-    return " ".join(lineas).strip()
+    limpio = " ".join(lineas).strip()
+    limpio = re.sub(r"\s+([,.;:!?])", r"\1", limpio)
+    return " ".join(limpio.split()).strip()
+
+
+def asegurar_gancho_en_este_pueblo(texto_escena_1: str) -> str:
+    """Garantiza que la escena 1 arranque siempre literalmente con 'En este pueblo' (sin 'de Roblox')."""
+    limpio = limpiar_texto_hablado(texto_escena_1)
+    limpio = re.sub(r"^[¡!¿?\s\-—]+", "", limpio).strip()
+    m = re.match(r"^en\s+este\s+pueblo\b[,:\s]*(.*)$", limpio, flags=re.IGNORECASE)
+    if m:
+        resto = m.group(1).strip()
+        resto = re.sub(r"^de\s+roblox\b[,:\s]*", "", resto, flags=re.IGNORECASE).strip()
+        return f"En este pueblo {resto}".strip() if resto else "En este pueblo nadie puede romper la regla secreta."
+    if not limpio:
+        return "En este pueblo nadie puede romper la regla secreta."
+    primera_minus = limpio[0].lower() + limpio[1:] if len(limpio) > 1 else limpio.lower()
+    return f"En este pueblo {primera_minus}"
+
+
+def limpiar_titulo_short(titulo_raw: str) -> str:
+    """Normaliza el título para que sea corto, completo (5-7 palabras ideal, máx 9 palabras) y sin '#Shorts'."""
+    t = str(titulo_raw or "").strip()
+    # Quitar hashtags del título (#Shorts va en description)
+    t = re.sub(r"#\S+", "", t).strip()
+    # Quitar comillas o adornos y espacios dobles
+    t = t.replace('"', "").replace("“", "").replace("”", "").replace("*", "")
+    t = " ".join(t.split()).strip(" -—|,;:")
+    # Evitar finales truncados con puntos suspensivos seguidos de palabra suelta o vacíos
+    t = re.sub(r"\.{2,}\s*$", "", t).strip()
+    palabras = t.split()
+    if len(palabras) > 9:
+        stopwords_fin = {"de", "del", "la", "el", "los", "las", "y", "o", "en", "con", "por", "para", "que", "a", "un", "una"}
+        recorte = palabras[:8]
+        while len(recorte) > 5 and recorte[-1].lower().strip("¡!¿?,.:;") in stopwords_fin:
+            recorte.pop()
+        t = " ".join(recorte).rstrip(",;:")
+    return t
+
+
+def recortar_escenas_exceso_palabras(escenas: list[dict], max_palabras: int = MAX_PALABRAS_TOTALES) -> list[dict]:
+    """
+    Control de seguridad para nunca superar ~300 palabras (~1:58 en Shorts):
+    si el guion supera max_palabras, elimina las escenas menos esenciales de la zona
+    media manteniendo intactos el inicio (Acto 1: escenas 1-4) y el desenlace
+    (Acto 4: giro final, remate y CTA en las últimas 5 escenas).
+    """
+    if not escenas:
+        return escenas
+
+    def _contar(lista: list[dict]) -> int:
+        return sum(len(str(e.get("texto", "")).split()) for e in lista)
+
+    if _contar(escenas) <= max_palabras:
+        return escenas
+
+    protegidas_inicio = min(4, len(escenas))
+    protegidas_final = min(5, max(0, len(escenas) - protegidas_inicio))
+    trabajo = list(escenas)
+
+    while _contar(trabajo) > max_palabras and len(trabajo) > max(16, protegidas_inicio + protegidas_final):
+        fin_medio = len(trabajo) - protegidas_final
+        if fin_medio <= protegidas_inicio:
+            break
+
+        total_dialogos = sum(1 for e in trabajo if e.get("tipo_voz") == "personaje")
+
+        mejor_idx = None
+        mejor_score = -1e9
+        for idx in range(protegidas_inicio, fin_medio):
+            esc = trabajo[idx]
+            palabras_e = len(str(esc.get("texto", "")).split())
+            es_dialogo = esc.get("tipo_voz") == "personaje"
+            mismo_esc_prev = idx > 0 and esc.get("escenario") == trabajo[idx - 1].get("escenario")
+            mismo_esc_next = (idx + 1 < len(trabajo)) and esc.get("escenario") == trabajo[idx + 1].get("escenario")
+
+            score = float(palabras_e)
+            if mismo_esc_prev and mismo_esc_next:
+                score += 12.0
+            elif mismo_esc_prev or mismo_esc_next:
+                score += 6.0
+            if es_dialogo and total_dialogos <= 6:
+                score -= 20.0
+            elif es_dialogo:
+                score -= 5.0
+            if not esc.get("planos_camara"):
+                score += 2.0
+
+            if score > mejor_score:
+                mejor_score = score
+                mejor_idx = idx
+
+        if mejor_idx is None:
+            break
+        eliminada = trabajo.pop(mejor_idx)
+        print(
+            f"  [CONTROL DURACIÓN] Recortada escena intermedia ({eliminada.get('escenario')}, "
+            f"{len(str(eliminada.get('texto', '')).split())} palabras) para no superar {max_palabras} palabras."
+        )
+
+    if _contar(trabajo) > max_palabras:
+        for idx in range(protegidas_inicio, max(protegidas_inicio, len(trabajo) - protegidas_final)):
+            if _contar(trabajo) <= max_palabras:
+                break
+            palabras_esc = str(trabajo[idx].get("texto", "")).split()
+            if trabajo[idx].get("tipo_voz") == "narrador" and len(palabras_esc) > 10:
+                exceso = _contar(trabajo) - max_palabras
+                nuevo_largo = max(9, len(palabras_esc) - min(4, exceso))
+                trabajo[idx]["texto"] = " ".join(palabras_esc[:nuevo_largo]).rstrip(",;:") + "."
+                p_cnt = len(trabajo[idx]["texto"].split())
+                trabajo[idx]["duracion"] = round(max(1.8, p_cnt / 3.2 + 0.15), 2)
+
+    for nuevo_i, esc in enumerate(trabajo, start=1):
+        esc["id"] = f"escena_{nuevo_i}"
+
+    return trabajo
 
 
 def normalizar_hex(valor: object, respaldo: str) -> str:
@@ -800,24 +964,95 @@ def separar_posiciones_cercanas(actores: list[dict], escenario: str, dist_min: f
                 pos_i[0] = round(max(xmin, min(xmax, nuevo_x)), 2)
 
 
+def sanitizar_vecinos_escena(raw_escena: dict, escenario: str) -> int | bool | list[dict] | None:
+    """
+    Sanitiza el campo 'vecinos' (o 'cantidad_vecinos') siendo 100% compatible con
+    resolver_vecinos_escena en render_blender.py (acepta bool, int o list[dict]).
+    En exteriores y zonas públicas fomenta multitudes (3 a 6 vecinos) para dar vida al pueblo.
+    """
+    vecinos_in = raw_escena.get("vecinos")
+    cant_in = raw_escena.get("cantidad_vecinos")
+
+    if isinstance(vecinos_in, list) and vecinos_in:
+        vecinos_limpios: list[dict] = []
+        for idx_v, v_raw in enumerate(vecinos_in[:6]):
+            if not isinstance(v_raw, dict):
+                continue
+            acc_v = normalizar_accion_personaje(v_raw.get("accion") or "saludar")
+            if acc_v in ("perseguir", "caminar_a", "correr_a", "girar_hacia", "patear"):
+                acc_v = "caminar" if acc_v in ("caminar_a", "correr_a", "perseguir") else "mirar_lados"
+            emo_v = str(v_raw.get("emocion") or "sorprendido").strip().lower()
+            if emo_v not in EMOCIONES_VALIDAS:
+                emo_v = "neutral"
+            nom_v = re.sub(
+                r"\s+",
+                "_",
+                str(v_raw.get("nombre") or f"vecino_{idx_v + 1}").strip().lower(),
+            ) or f"vecino_{idx_v + 1}"
+            vecinos_limpios.append(
+                {
+                    "nombre": nom_v,
+                    "accion": acc_v,
+                    "emocion": emo_v,
+                }
+            )
+        if vecinos_limpios:
+            return vecinos_limpios
+
+    if isinstance(vecinos_in, bool):
+        if vecinos_in:
+            return 4 if escenario == "gran_calle" else [
+                {"nombre": f"vecino_{i + 1}", "accion": acc, "emocion": emo}
+                for i, (acc, emo) in enumerate(
+                    (("mirar_lados", "sorprendido"), ("hablar", "neutral"), ("saludar", "feliz"), ("gesticular", "sorprendido"))
+                )
+            ]
+        return None
+
+    if isinstance(vecinos_in, (int, float)) and int(vecinos_in) > 0:
+        n_vec = max(1, min(6, int(vecinos_in)))
+    elif isinstance(cant_in, (int, float)) and int(cant_in) > 0:
+        n_vec = max(1, min(6, int(cant_in)))
+    elif escenario in ESCENARIOS_CON_MULTITUD:
+        n_vec = 4 if escenario in ("gran_calle", "pueblo", "parque") else 3
+    else:
+        return None
+
+    if escenario == "gran_calle":
+        return n_vec
+
+    acciones_amb = ("mirar_lados", "hablar", "gesticular", "saludar", "cruzar_brazos", "asustarse")
+    emociones_amb = ("sorprendido", "neutral", "feliz", "sorprendido", "enfadado", "sorprendido")
+    return [
+        {
+            "nombre": f"vecino_{i + 1}",
+            "accion": acciones_amb[i % len(acciones_amb)],
+            "emocion": emociones_amb[i % len(emociones_amb)],
+        }
+        for i in range(n_vec)
+    ]
+
+
 def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], str]:
-    if not isinstance(escenas_raw, list) or len(escenas_raw) < 8:
+    if not isinstance(escenas_raw, list) or len(escenas_raw) < MIN_ESCENAS:
         raise RuntimeError(
             f"La IA devolvió muy pocas escenas ({len(escenas_raw) if isinstance(escenas_raw, list) else 0}); "
-            f"se requieren al menos {MIN_ESCENAS}."
+            f"se requieren al menos {MIN_ESCENAS} (objetivo {OBJETIVO_MIN_ESCENAS}-{OBJETIVO_MAX_ESCENAS})."
         )
 
     escenas_recortadas = escenas_raw[:MAX_ESCENAS]
     registro_apariencia: dict[str, dict] = {}
     registro_mascotas: dict[str, dict] = {}
     escenas_limpias: list[dict] = []
-    fragmentos_guion: list[str] = []
 
     for idx_esc, raw in enumerate(escenas_recortadas, start=1):
         if not isinstance(raw, dict):
             continue
 
-        texto = limpiar_texto_hablado(str(raw.get("texto") or ""))
+        if len(escenas_limpias) == 0:
+            texto = asegurar_gancho_en_este_pueblo(str(raw.get("texto") or ""))
+        else:
+            texto = limpiar_texto_hablado(str(raw.get("texto") or ""))
         if not texto:
             continue
 
@@ -837,7 +1072,10 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
         destinos_pendientes: list[tuple[dict, object]] = []
         nombres_validos_enfoque: set[str] = set()
 
-        for idx_p, p_raw in enumerate(personajes_in[:3]):
+        offsets_x_def = (-1.15, 1.15, -0.38, 0.45)
+        wps_defecto = ("centro", "derecha", "izquierda", "entrada")
+
+        for idx_p, p_raw in enumerate(personajes_in[:4]):
             if not isinstance(p_raw, dict):
                 continue
             nombre_p = re.sub(r"\s+", "_", str(p_raw.get("nombre") or f"personaje_{idx_p + 1}").strip().lower())
@@ -873,14 +1111,15 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
             if emocion not in EMOCIONES_VALIDAS:
                 emocion = "neutral"
 
-            offset_x_defecto = -0.60 if idx_p == 0 else (0.65 if idx_p == 1 else 0.0)
+            offset_x_defecto = offsets_x_def[idx_p % len(offsets_x_def)]
             wp_in = p_raw.get("waypoint")
             if isinstance(wp_in, str) and wp_in.strip().lower() not in ("", "ninguno", "none", "null"):
                 posicion = resolver_waypoint_escenario(escenario, wp_in, respaldo_clave="centro")
             elif p_raw.get("posicion") is not None:
                 posicion = normalizar_posicion_suelo(p_raw.get("posicion"), escenario, respaldo_x=offset_x_defecto)
             else:
-                wp_def = "centro" if idx_p == 0 else ("derecha" if "derecha" in waypoints_esc else "centro")
+                wp_cand = wps_defecto[idx_p % len(wps_defecto)]
+                wp_def = wp_cand if wp_cand in waypoints_esc else "centro"
                 posicion = resolver_waypoint_escenario(escenario, wp_def)
 
             try:
@@ -1138,39 +1377,28 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
 
                 escena_obj["pelota_futbol"] = cfg_pelota
 
-        # Vecinos secundarios opcionales en gran_calle
-        if escenario == "gran_calle" and isinstance(raw.get("vecinos"), list) and raw["vecinos"]:
-            vecinos_limpios = []
-            for idx_v, v_raw in enumerate(raw["vecinos"][:4]):
-                if not isinstance(v_raw, dict):
-                    continue
-                acc_v = str(v_raw.get("accion") or "saludar").strip().lower()
-                if acc_v not in ("saludar", "hablar", "caminar"):
-                    acc_v = "saludar"
-                emo_v = str(v_raw.get("emocion") or "feliz").strip().lower()
-                if emo_v not in EMOCIONES_VALIDAS:
-                    emo_v = "feliz"
-                vecinos_limpios.append(
-                    {
-                        "nombre": re.sub(r"\s+", "_", str(v_raw.get("nombre") or f"vecino_{idx_v + 1}").strip().lower()),
-                        "accion": acc_v,
-                        "emocion": emo_v,
-                    }
-                )
-            if vecinos_limpios:
-                escena_obj["vecinos"] = vecinos_limpios
+        # Vecinos / multitudes secundarias en exteriores y escenas públicas (compatible con render_blender.py)
+        vecinos_sanitizados = sanitizar_vecinos_escena(raw, escenario)
+        if vecinos_sanitizados is not None:
+            escena_obj["vecinos"] = vecinos_sanitizados
 
         escenas_limpias.append(escena_obj)
-        fragmentos_guion.append(texto)
 
-    if len(escenas_limpias) < 8:
-        raise RuntimeError(f"Quedaron solo {len(escenas_limpias)} escenas válidas tras sanitizar.")
+    if len(escenas_limpias) < MIN_ESCENAS:
+        raise RuntimeError(
+            f"Quedaron solo {len(escenas_limpias)} escenas válidas tras sanitizar (mínimo {MIN_ESCENAS})."
+        )
 
-    guion_completo = " ".join(fragmentos_guion).strip()
+    # Control de seguridad: nunca superar ~300 palabras para quedar siempre por debajo de 1:58
+    escenas_limpias = recortar_escenas_exceso_palabras(escenas_limpias, max_palabras=MAX_PALABRAS_TOTALES)
+    # Reasegurar que la escena 1 empieza literalmente por 'En este pueblo'
+    escenas_limpias[0]["texto"] = asegurar_gancho_en_este_pueblo(escenas_limpias[0]["texto"])
+
+    guion_completo = " ".join(str(e["texto"]).strip() for e in escenas_limpias if str(e.get("texto", "")).strip()).strip()
     total_palabras = len(guion_completo.split())
     if total_palabras < MIN_PALABRAS_TOTALES or total_palabras > MAX_PALABRAS_TOTALES:
         raise RuntimeError(
-            f"El guion tiene {total_palabras} palabras (rango objetivo para 35-55s: "
+            f"El guion tiene {total_palabras} palabras (rango objetivo para ~1:40-1:55: "
             f"{MIN_PALABRAS_TOTALES}-{MAX_PALABRAS_TOTALES} palabras)."
         )
 
@@ -1267,9 +1495,10 @@ def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]
 
     system_instruction = (
         "Eres un guionista y director de animación 3D en Blender experto en YouTube Shorts virales "
-        "de historias de Roblox en español. Creas historias adictivas, variadas, con giros memorables "
-        "y una puesta en escena cinematográfica usando exactamente los escenarios, cámaras y acciones "
-        "del motor modular 3D."
+        "en español de casi 2 minutos (~1:40 a 1:55) del formato 'En este pueblo...'. Creas historias "
+        "adictivas, sin relleno, con altísima retención, multitudes vivas en pantalla, giros finales "
+        "memorables y puesta en escena cinematográfica. PROHIBIDO mencionar la palabra 'Roblox' en "
+        "ninguna línea hablada."
     )
 
     guia_escenarios = "\n".join(
@@ -1278,75 +1507,64 @@ def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]
         for esc in ESCENARIOS_VALIDOS
     )
 
-    prompt = f"""Crea un paquete completo 100% original para un YouTube Short 3D de Roblox renderizado en Blender.
+    prompt = f"""Crea un paquete completo 100% original para un YouTube Short 3D vertical renderizado en Blender de casi 2 minutos (~1:40 a 1:55).
 
-REFERENCIAS VIRALES DE INSPIRACIÓN (analiza el gancho y el ritmo, PROHIBIDO copiar ninguna literal):
+REFERENCIAS VIRALES DE INSPIRACIÓN (analiza el gancho y el ritmo ágil, PROHIBIDO copiar ninguna literal):
 {bloque_tendencias}
 
-HISTORIAL DE HISTORIAS YA PUBLICADAS (PROHIBIDO repetir estas premisas, reglas, conflictos o giros):
+HISTORIAL DE HISTORIAS YA PUBLICADAS (PROHIBIDO repetir estas premisas, reglas del pueblo, conflictos o giros):
 {bloque_historial}
 
 ENFOQUE CREATIVO PARA HOY (asegura máxima variedad entre vídeos):
 - Tipo de historia sugerido: {formato_hoy['nombre']} — {formato_hoy['descripcion']}
-- Combinación de escenarios sugerida (usa entre 3 y 6 escenarios distintos): {', '.join(formato_hoy['escenarios_sugeridos'])}
+- Combinación de escenarios sugerida (recorre entre 4 y 7 escenarios distintos a lo largo de los 4 actos): {', '.join(formato_hoy['escenarios_sugeridos'])}
 - Mascota: {nota_mascota}
 
-REGLAS TÉCNICAS ESTRICTAS DEL MOTOR 3D (`guion.json` para `render_blender.py`):
-1. DURACIÓN OBJETIVO (35 a 55 segundos) Y RITMO NARRADOR + DIÁLOGOS:
-   - Genera entre **12 y 15 escenas** dinámicas.
-   - **INTERCALA** narración rápida en tercera persona (`tipo_voz: "narrador"`) con **3 a 5 frases cortas, graciosas o dramáticas dichas directamente por los personajes** (`tipo_voz: "personaje"` + `hablante: "<nombre_del_personaje>"`).
-   - Ejemplo de ritmo ideal:
-     * Escena A (`tipo_voz: "narrador"`): "Un ladrón entra corriendo al banco..."
-     * Escena B (`tipo_voz: "personaje"`, `hablante: "ladron"`): "¡Todo el dinero para mí!"
-   - La suma del campo `texto` de todas las escenas DEBE tener **entre 120 y 158 palabras en total** (8 a 14 palabras en escenas de narrador; 3 a 10 palabras en escenas de personaje). Con Gemini TTS ágil (o respaldo `edge-tts`), esto produce un Short de ~38 a 50 segundos.
-   - `texto` contiene ÚNICAMENTE lo que se dice en español natural: sin emojis, sin nombres con dos puntos ("Juan:"), sin comillas, sin corchetes ni acotaciones.
-   - En las escenas de `tipo_voz: "personaje"`, usa `enfoque` en el personaje que habla (preferiblemente `primer_plano` o `medio` con emoción expresiva y `accion` como `hablar`, `gesticular`, `asustarse`, `celebrar` o `senalar`).
+REGLAS TÉCNICAS Y NARRATIVAS ESTRICTAS (`guion.json` para `generar_voces.py` y `render_blender.py`):
 
-2. LOS 12 ESCENARIOS PERMITIDOS, SUS WAYPOINTS TRANSITABLES Y SUS ÁNGULOS DE CÁMARA:
+1. GANCHO INICIAL OBLIGATORIO ("En este pueblo...") Y PROHIBICIÓN DE DECIR "ROBLOX":
+   - La **escena 1** DEBE empezar **SIEMPRE literalmente** con las palabras **"En este pueblo"** seguidas inmediatamente de una regla absurda, prohibición imposible o fenómeno rarísimo (ej.: *"En este pueblo nadie puede mirar hacia arriba nunca..."* o *"En este pueblo está prohibido correr..."*).
+   - **PROHIBICIÓN ESTRICTA:** NUNCA digas *"En este pueblo de Roblox"* ni menciones la palabra *"Roblox"* en el gancho inicial ni en NINGÚN `texto` narrado o hablado de ninguna escena.
+
+2. DURACIÓN OBJETIVO (~1:40 a 1:55, SIEMPRE POR DEBAJO DE 2:00) Y RITMO ÁGIL:
+   - Genera entre **22 y 28 escenas** dinámicas (ideal: 24–26 escenas).
+   - Mantén frases cortas, directas y con mucho ritmo (CERO relleno, no estires escenas):
+     * `tipo_voz: "narrador"`: **8 a 14 palabras** por escena.
+     * `tipo_voz: "personaje"`: **3 a 10 palabras** por escena (**intercala entre 5 y 7 frases cortas**, graciosas, exageradas o dramáticas dichas directamente por personajes con `hablante: "<nombre_del_personaje>"`).
+   - La suma total de `texto` de todas las escenas DEBE estar entre **230 y 290 palabras** (NUNCA superar 300 palabras, para no pasarse jamás de 1:58).
+   - `texto` contiene ÚNICAMENTE lo que se pronuncia en español natural: sin emojis, sin nombres con dos puntos ("Juan:"), sin comillas, sin corchetes ni acotaciones.
+
+3. ESTRUCTURA OBLIGATORIA EN 4 ACTOS (SIN RELLENO, CON PISTAS Y GIRO FINAL):
+   - **Acto 1 — Gancho y ejemplos absurdos (escenas 1–5):** la escena 1 lanza `"En este pueblo..."` con la regla imposible, y las escenas 2–5 encadenan 2–3 ejemplos rápidos, cotidianos y muy graciosos de cómo vive todo el pueblo cumpliendo esa regla (planta aquí una pista visual o detalle curioso que cobrará sentido al final).
+   - **Acto 2 — Incidente y escalada (escenas 6–14):** alguien rompe la regla (por accidente absurdo o por cabezota) delante de testigos, y el caos/consecuencias escalan rápidamente pasando por distintos lugares del pueblo (calle, tienda, colegio, parque, playa, banco...).
+   - **Acto 3 — Clímax y amenaza (escenas 15–21):** interviene la máxima autoridad, guardia, alcalde o peligro grave del pueblo; acorralan a los protagonistas y todo parece completamente perdido.
+   - **Acto 4 — Giro final (plot twist) + remate + CTA (escenas 22–28):** revela un giro inesperado que explique o resignifique la pista vista en el Acto 1, añade un remate cómico de reacción colectiva y cierra con una **última escena muy corta (2–3 s, 6–10 palabras)** con una **CTA integrada dentro del propio chiste** (ej.: *"Dale like y suscríbete antes de que te multen a ti también."*).
+
+4. MUCHAS PERSONAS POR ESCENA, MULTITUDES (`vecinos`) Y PLANOS GRANDES:
+   - **NO pongas 1 solo personaje solo en pantalla salvo algún plano puntual**: en la mayoría de las escenas incluye **de 2 a 4 personajes principales** en `personajes` interactuando con acciones y emociones distintas.
+   - Además, en exteriores y lugares públicos (`pueblo`, `gran_calle`, `parque`, `playa`, `campo_futbol`) rellena **`vecinos`** con **3 a 6 habitantes secundarios** (y `cantidad_vecinos`: 3..6) reaccionando (`mirar_lados`, `asustarse`, `celebrar`, `hablar`, `saludar`, `gesticular`, `cruzar_brazos`) para que se vea un pueblo lleno de vida y multitudes.
+   - **Combina planos grandes/abiertos** (`plano_general`, `general`, `esquina_alta`, `gradas`, `patio`, `acera`, `paso_cebra`) cuando haya mucha gente reaccionando, persecuciones o caos general, con **planos medios y primeros planos** (`primer_plano`, `medio`, `contraplano`, `espalda`) para las frases de `tipo_voz: "personaje"`.
+   - En **5 a 8 escenas clave**, usa `planos_camara` (2 o 3 planos con `t: 0.0` y `t: 0.45`..`0.65`, `transicion: "corte"` o `"suave"`) para abrir en plano general de multitud y cortar a reacción cercana.
+
+5. LOS 12 ESCENARIOS PERMITIDOS, SUS WAYPOINTS Y CÁMARAS:
 {guia_escenarios}
 
-3. CÁMARAS MÚLTIPLES Y MODOS DINÁMICOS (máximo dinamismo visual):
-   - `camara`: alterna activamente entre planos generales (`plano_general`, `esquina_alta` para lucir el escenario y el pueblo en 9:16), planos medios (`medio`, `entrada`, `contraplano`, `frontal_mostrador`, `boveda`, `fuente`, `pasillo_celdas`, `comedor`, `patio`, `chiringuito`, `orilla_mar`, `escalera`, `galeria_alta`, etc.) y primeros planos/tensión (`primer_plano`, `espalda`, `lateral_bajo`). Evita repetir el mismo tipo de plano en escenas consecutivas.
-   - `planos_camara`: en **3 a 5 escenas clave** (persecuciones, entradas o giros dramáticos), incluye una lista de 2 o 3 planos (`t: 0.0` y `t: 0.45`..`0.65`) con `transicion: "corte"` o `"suave"` para alternar ángulos dentro de la misma escena.
-   - `movimiento`: varía entre `zoom_in`, `zoom_out`, `paneo_izq`, `paneo_der`, `follow` (seguimiento suave cuando un personaje camina o corre), `zoom_dramatico` (punch-in rápido en revelaciones), `paneo_rapido`, `shake` (impacto/tensión) y solo ocasionalmente `fijo`.
-   - `enfoque`: el `nombre` exacto del personaje, mascota, prop o `"pelota_futbol"`.
-
-4. LOCOMOCIÓN REAL POR WAYPOINTS, ACCESORIOS Y PROPS 3D:
-   - Sitúa a cada personaje indicando un `waypoint` válido del escenario (ej. `"entrada"`, `"centro"`, `"mostrador"`, `"boveda"`, `"celdas"`, `"chiringuito"`, `"escalera"`) o `posicion: [x, y, 0.0]`.
-   - `accion`: da mucha vida y variedad a los personajes según lo que ocurre en cada frase (**EVITA repetir la misma pose en escenas consecutivas** para el mismo personaje):
-     * Gestos y actuaciones expresivas:
-       - `hablar`: hablar con gestos naturales de manos y cabeza.
-       - `gesticular`: explicar o discutir con energía (movimientos amplios de brazos y cabeza).
-       - `senalar`: señalar hacia delante (acusar, mostrar algo o dar indicaciones).
-       - `senalar_lado`: señalar hacia un lateral (mostrar una puerta, pista u otro personaje).
-       - `asustarse`: respingo, paso atrás y brazos arriba defensivos (sustos, sorpresas o peligro).
-       - `celebrar`: pequeños saltos alegres con brazos arriba en V (victoria, humor o buena noticia).
-       - `pensar`: mano a la barbilla/cabeza con inclinación de duda (misterio, plan o reflexión).
-       - `cruzar_brazos`: brazos cruzados con postura firme (enfado, sospecha o actitud seria).
-       - `mirar_lados`: girar cabeza y torso buscando o desconfiando.
-       - `saludar`: saludar agitando la mano (presentaciones o despedidas).
-       - `idle`: respiración y balanceo suave para personajes secundarios que escuchan o esperan sin quedarse rígidos.
-       - `saltar` / `patear`: salto vertical/con destino o disparo al balón en `campo_futbol`.
-     * **Desplazamientos reales** indicando `destino`:
-       - `caminar_a` + `destino` (waypoint del escenario, ej. `"mostrador"`, `"fuente"`, `"escalera"`).
-       - `correr_a` + `destino` (carrera rápida a 24 FPS hacia un waypoint, ideal con cámara `follow`).
-       - `girar_hacia` + `destino` (nombre de otro personaje, `"camara"` o un waypoint).
-       - `perseguir` + `destino` (nombre de otro personaje o mascota en movimiento).
-   - `accesorio`: mantén consistente para cada personaje uno de: `"ninguno"`, `"gorra"`, `"gafas"`, `"corona"` o `"auriculares"`.
-   - `prop_mano` (opcional, para llevar objetos en la mano o mochila a la espalda) y `props_escena` (0 a 2 objetos colocados en waypoints del escenario): usa SOLO estos 17 props válidos: `{', '.join(PROPS_VALIDOS)}` (si usas `cartel_texto`, añade `texto_cartel` o `texto` corto como `"¡AYUDA!"` o `"VIP"`).
-   - Mantén el mismo `nombre` en minúsculas sin espacios y los mismos colores HEX (`#RRGGBB`) de `materiales` para cada personaje durante todo el vídeo.
+6. VARIEDAD VISUAL DE ACCIONES (18 VÁLIDAS), CÁMARA Y PROPS:
+   - **PROHIBIDO repetir la misma `accion` o encuadre en escenas consecutivas**. Alterna entre las 18 acciones válidas:
+     * Expresivas: `hablar`, `gesticular`, `senalar`, `senalar_lado`, `asustarse`, `celebrar`, `pensar`, `cruzar_brazos`, `mirar_lados`, `saludar`, `idle`, `saltar`, `patear`.
+     * Desplazamientos reales con `destino` (waypoint o personaje): `caminar`, `caminar_a`, `correr_a`, `girar_hacia`, `perseguir`.
+   - Varía `movimiento` de cámara entre `zoom_in`, `zoom_out`, `paneo_izq`, `paneo_der`, `follow`, `zoom_dramatico`, `paneo_rapido`, `shake` y ocasionalmente `fijo`.
+   - `accesorio`: `"ninguno"`, `"gorra"`, `"gafas"`, `"corona"` o `"auriculares"`.
+   - `prop_mano` y `props_escena` (0 a 2 objetos): SOLO de `{', '.join(PROPS_VALIDOS)}` (con `texto_cartel`/`texto` máx. 14 chars si usas `cartel_texto`).
+   - Mantén consistente el `nombre` en minúsculas sin espacios y los colores HEX (`#RRGGBB`) de `materiales` de cada personaje recurrente en todas las escenas.
    - `emocion`: SOLO `feliz`, `sorprendido`, `enfadado` o `neutral`.
+   - `usar_pelota_futbol` + `pelota_futbol`: SOLO en `campo_futbol` (`false` en el resto).
 
-5. ELEMENTOS OPCIONALES:
-   - `mascotas`: perros opcionales (`[]` si no hay) con `animacion` en `quieto`, `caminar` o `mover_cola`.
-   - `usar_pelota_futbol` + `pelota_futbol`: SOLO en `campo_futbol`. En otros escenarios pon `usar_pelota_futbol: false`.
-   - `vecinos`: opcional en `gran_calle` (hasta 4 vecinos).
-
-6. METADATA YOUTUBE SHORTS:
-   - `title`: título muy intrigante en español con `#Shorts` (máx. 95 caracteres).
-   - `description`: 1-2 frases atractivas en español + 4 hashtags (`#Roblox #Shorts #HistoriasDeRoblox #Animacion3D`).
+7. TÍTULOS Y METADATA YOUTUBE SHORTS:
+   - `title`: título **corto, muy llamativo y COMPLETO** en español (**máximo 5 a 7 palabras**, frase cerrada con gancho, **SIN frases cortadas** tipo `"...Y #Shorts"` y **SIN incluir `#Shorts` en el título**).
+   - `description`: 1-2 frases atractivas en español donde SÍ vayan los hashtags (`#Shorts #Historias #Animacion3D #Humor`).
    - `tags`: entre 10 y 15 etiquetas en español sin `#`.
-   - `premisa`: 1 frase resumiendo conflicto + giro final."""
+   - `premisa`: 1 frase resumiendo la regla del pueblo + conflicto + giro final."""
 
     print(
         f"Modelos configurados en cascada: {modelos_cascada} "
@@ -1386,15 +1604,13 @@ REGLAS TÉCNICAS ESTRICTAS DEL MOTOR 3D (`guion.json` para `render_blender.py`):
             datos = extraer_json_respuesta(interaction.output_text)
             escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []))
 
-            titulo = str(datos.get("title", "")).strip()
+            titulo = limpiar_titulo_short(str(datos.get("title", "")))
             if not titulo:
                 raise RuntimeError("El título generado está vacío.")
-            if "#shorts" not in titulo.lower():
-                titulo = f"{titulo} #Shorts".strip()
-            if len(titulo) > 100:
-                titulo = titulo[:92].rstrip() + " #Shorts"
 
             descripcion = str(datos.get("description", "")).strip()
+            if "#shorts" not in descripcion.lower():
+                descripcion = f"{descripcion} #Shorts".strip()
             tags = [str(t).strip().lstrip("#") for t in datos.get("tags", []) if str(t).strip()]
             premisa = str(datos.get("premisa", "")).strip() or titulo
 
@@ -1512,7 +1728,7 @@ def main() -> None:
     historial = cargar_historial(RUTA_HISTORIAL)
     print(f"Premisas previas en historial_temas.json: {len(historial)}.")
 
-    print("Generando historia 3D variada (35-55s), guion.json para Blender y metadata...")
+    print("Generando historia 3D en 4 actos (~1:40-1:55), guion.json con multitudes y metadata...")
     contenido = generar_contenido(gemini_api_key, tendencias, historial)
 
     print("Guardando guion.json, guion.txt, metadata.json e historial_temas.json...")

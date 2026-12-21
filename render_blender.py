@@ -4179,35 +4179,125 @@ def animar_pelota_futbol(pelota_obj, cfg_pelota, frame_inicio, frame_fin):
         pelota_obj.keyframe_insert(data_path="rotation_euler", frame=f)
 
 
-def resolver_vecinos_escena(escena_cfg, info_escenario):
+PUNTOS_VECINOS_POR_ESCENARIO_DEFECTO = {
+    "pueblo": [
+        {"nombre": "vecino_plaza_1", "posicion": [-4.20, 0.25, 0.0], "rotacion_z": -55.0, "accion": "mirar_lados", "emocion": "sorprendido", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#F4C99E", "mat_camiseta": "#EC4899", "mat_pantalon": "#1E3A8A", "mat_pelo": "#7C2D12"}},
+        {"nombre": "vecino_plaza_2", "posicion": [4.35, 0.45, 0.0], "rotacion_z": 55.0, "accion": "hablar", "emocion": "feliz", "pelo": False, "accesorio": "gorra", "materiales": {"mat_piel": "#E0AC69", "mat_camiseta": "#0EA5E9", "mat_pantalon": "#334155", "mat_accesorio": "#F59E0B"}},
+        {"nombre": "vecino_plaza_3", "posicion": [-2.95, 2.35, 0.0], "rotacion_z": -25.0, "accion": "saludar", "emocion": "feliz", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#F1C27D", "mat_camiseta": "#10B981", "mat_pantalon": "#1F2937", "mat_pelo": "#111827"}},
+        {"nombre": "vecino_plaza_4", "posicion": [3.10, 2.45, 0.0], "rotacion_z": 30.0, "accion": "gesticular", "emocion": "sorprendido", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#FFDBAC", "mat_camiseta": "#8B5CF6", "mat_pantalon": "#0F172A", "mat_pelo": "#B45309"}},
+        {"nombre": "vecino_plaza_5", "posicion": [-5.40, 1.95, 0.0], "rotacion_z": -65.0, "accion": "caminar", "emocion": "neutral", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#D2996C", "mat_camiseta": "#F97316", "mat_pantalon": "#1E293B", "mat_pelo": "#292524"}},
+        {"nombre": "vecino_plaza_6", "posicion": [5.35, 1.85, 0.0], "rotacion_z": 65.0, "accion": "cruzar_brazos", "emocion": "neutral", "pelo": False, "accesorio": "gorra", "materiales": {"mat_piel": "#F4C99E", "mat_camiseta": "#EAB308", "mat_pantalon": "#1E3A8A", "mat_accesorio": "#DC2626"}},
+    ],
+    "parque": [
+        {"nombre": "vecino_parque_1", "posicion": [-2.75, 0.95, 0.0], "rotacion_z": -60.0, "accion": "hablar", "emocion": "feliz", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#F4C99E", "mat_camiseta": "#EC4899", "mat_pantalon": "#1E3A8A", "mat_pelo": "#7C2D12"}},
+        {"nombre": "vecino_parque_2", "posicion": [2.75, 1.05, 0.0], "rotacion_z": 60.0, "accion": "mirar_lados", "emocion": "sorprendido", "pelo": False, "accesorio": "gorra", "materiales": {"mat_piel": "#E0AC69", "mat_camiseta": "#0EA5E9", "mat_pantalon": "#334155", "mat_accesorio": "#F59E0B"}},
+        {"nombre": "vecino_parque_3", "posicion": [-2.95, 3.30, 0.0], "rotacion_z": -35.0, "accion": "saludar", "emocion": "feliz", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#F1C27D", "mat_camiseta": "#10B981", "mat_pantalon": "#1F2937", "mat_pelo": "#111827"}},
+        {"nombre": "vecino_parque_4", "posicion": [2.85, 3.45, 0.0], "rotacion_z": 35.0, "accion": "gesticular", "emocion": "sorprendido", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#FFDBAC", "mat_camiseta": "#8B5CF6", "mat_pantalon": "#0F172A", "mat_pelo": "#B45309"}},
+        {"nombre": "vecino_parque_5", "posicion": [-1.85, -2.40, 0.0], "rotacion_z": -25.0, "accion": "caminar", "emocion": "neutral", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#D2996C", "mat_camiseta": "#F97316", "mat_pantalon": "#1E293B", "mat_pelo": "#292524"}},
+        {"nombre": "vecino_parque_6", "posicion": [2.10, 6.95, 0.0], "rotacion_z": 15.0, "accion": "celebrar", "emocion": "feliz", "pelo": False, "accesorio": "gorra", "materiales": {"mat_piel": "#F4C99E", "mat_camiseta": "#EAB308", "mat_pantalon": "#1E3A8A", "mat_accesorio": "#DC2626"}},
+    ],
+    "playa": [
+        {"nombre": "banista_1", "posicion": [2.45, 1.55, 0.0], "rotacion_z": 45.0, "accion": "saludar", "emocion": "feliz", "pelo": True, "accesorio": "gafas", "materiales": {"mat_piel": "#F4C99E", "mat_camiseta": "#EC4899", "mat_pantalon": "#1E3A8A", "mat_pelo": "#7C2D12", "mat_accesorio": "#111827"}},
+        {"nombre": "banista_2", "posicion": [-2.35, -0.45, 0.0], "rotacion_z": -50.0, "accion": "hablar", "emocion": "feliz", "pelo": False, "accesorio": "gorra", "materiales": {"mat_piel": "#E0AC69", "mat_camiseta": "#0EA5E9", "mat_pantalon": "#334155", "mat_accesorio": "#F59E0B"}},
+        {"nombre": "banista_3", "posicion": [2.75, 3.65, 0.0], "rotacion_z": 25.0, "accion": "mirar_lados", "emocion": "sorprendido", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#F1C27D", "mat_camiseta": "#10B981", "mat_pantalon": "#1F2937", "mat_pelo": "#111827"}},
+        {"nombre": "banista_4", "posicion": [-1.25, 3.85, 0.0], "rotacion_z": -20.0, "accion": "celebrar", "emocion": "feliz", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#FFDBAC", "mat_camiseta": "#8B5CF6", "mat_pantalon": "#0F172A", "mat_pelo": "#B45309"}},
+        {"nombre": "banista_5", "posicion": [3.55, -1.35, 0.0], "rotacion_z": 60.0, "accion": "caminar", "emocion": "neutral", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#D2996C", "mat_camiseta": "#F97316", "mat_pantalon": "#1E293B", "mat_pelo": "#292524"}},
+        {"nombre": "banista_6", "posicion": [4.35, 2.75, 0.0], "rotacion_z": 40.0, "accion": "gesticular", "emocion": "sorprendido", "pelo": False, "accesorio": "gorra", "materiales": {"mat_piel": "#F4C99E", "mat_camiseta": "#EAB308", "mat_pantalon": "#1E3A8A", "mat_accesorio": "#DC2626"}},
+    ],
+    "campo_futbol": [
+        {"nombre": "hincha_1", "posicion": [-2.95, 0.45, 0.0], "rotacion_z": -80.0, "accion": "celebrar", "emocion": "feliz", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#F4C99E", "mat_camiseta": "#EC4899", "mat_pantalon": "#1E3A8A", "mat_pelo": "#7C2D12"}},
+        {"nombre": "hincha_2", "posicion": [-2.95, 2.45, 0.0], "rotacion_z": -80.0, "accion": "gesticular", "emocion": "sorprendido", "pelo": False, "accesorio": "gorra", "materiales": {"mat_piel": "#E0AC69", "mat_camiseta": "#0EA5E9", "mat_pantalon": "#334155", "mat_accesorio": "#F59E0B"}},
+        {"nombre": "hincha_3", "posicion": [2.85, 0.85, 0.0], "rotacion_z": 80.0, "accion": "saludar", "emocion": "feliz", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#F1C27D", "mat_camiseta": "#10B981", "mat_pantalon": "#1F2937", "mat_pelo": "#111827"}},
+        {"nombre": "hincha_4", "posicion": [2.85, 3.15, 0.0], "rotacion_z": 80.0, "accion": "celebrar", "emocion": "sorprendido", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#FFDBAC", "mat_camiseta": "#8B5CF6", "mat_pantalon": "#0F172A", "mat_pelo": "#B45309"}},
+        {"nombre": "hincha_5", "posicion": [-2.85, 4.55, 0.0], "rotacion_z": -75.0, "accion": "mirar_lados", "emocion": "sorprendido", "pelo": True, "accesorio": None, "materiales": {"mat_piel": "#D2996C", "mat_camiseta": "#F97316", "mat_pantalon": "#1E293B", "mat_pelo": "#292524"}},
+        {"nombre": "hincha_6", "posicion": [2.75, 5.15, 0.0], "rotacion_z": 75.0, "accion": "hablar", "emocion": "feliz", "pelo": False, "accesorio": "gorra", "materiales": {"mat_piel": "#F4C99E", "mat_camiseta": "#EAB308", "mat_pantalon": "#1E3A8A", "mat_accesorio": "#DC2626"}},
+    ],
+}
+
+
+def resolver_vecinos_escena(escena_cfg, info_escenario, esc_canonico="pueblo"):
     """
     Construye la lista de personajes secundarios ('vecinos') a partir del guion
-    combinándola con los puntos de acera/puerta predefinidos del escenario (ej. gran_calle).
+    combinándola con los puntos de acera/puerta/plaza predefinidos del escenario
+    (gran_calle, pueblo, parque, playa, campo_futbol o cualquier escenario con límites seguros).
     """
     vecinos_raw = escena_cfg.get("vecinos")
+    if not vecinos_raw and escena_cfg.get("cantidad_vecinos"):
+        vecinos_raw = escena_cfg.get("cantidad_vecinos")
     if not vecinos_raw:
         return []
 
-    plantillas = info_escenario.get("puntos_vecinos") or []
-    resultado = []
+    plantillas = (
+        info_escenario.get("puntos_vecinos")
+        or PUNTOS_VECINOS_POR_ESCENARIO_DEFECTO.get(esc_canonico)
+        or []
+    )
+    if not plantillas:
+        # Generar plantillas seguras en los bordes de los waypoints del escenario si se pidieron vecinos en otro escenario
+        wps = list((info_escenario.get("waypoints") or {}).items())
+        paletas_fb = (
+            ("#F4C99E", "#EC4899", "#1E3A8A", "#7C2D12"),
+            ("#E0AC69", "#0EA5E9", "#334155", "#111827"),
+            ("#F1C27D", "#10B981", "#1F2937", "#4A2C11"),
+            ("#FFDBAC", "#8B5CF6", "#0F172A", "#B45309"),
+            ("#D2996C", "#F97316", "#1E293B", "#292524"),
+            ("#F4C99E", "#EAB308", "#1E3A8A", "#5C3A21"),
+        )
+        preferidos = [c for k, c in wps if k not in ("centro",)] or [c for _, c in wps] or [[-2.4, 1.2, 0.0], [2.4, 1.2, 0.0]]
+        for idx_fb in range(6):
+            base_c = preferidos[idx_fb % len(preferidos)]
+            piel, cam, pant, pelo_c = paletas_fb[idx_fb % len(paletas_fb)]
+            dx_fb = (-0.55 if idx_fb % 2 == 0 else 0.55) * (1 + (idx_fb // 2) * 0.35)
+            plantillas.append(
+                {
+                    "nombre": f"vecino_{idx_fb + 1}",
+                    "posicion": [round(float(base_c[0]) + dx_fb, 2), round(float(base_c[1]), 2), float(base_c[2])],
+                    "rotacion_z": -45.0 if base_c[0] < 0 else 45.0,
+                    "accion": ("mirar_lados", "hablar", "saludar", "gesticular", "idle", "cruzar_brazos")[idx_fb % 6],
+                    "emocion": ("sorprendido", "neutral", "feliz", "sorprendido", "neutral", "sorprendido")[idx_fb % 6],
+                    "pelo": True,
+                    "accesorio": None,
+                    "materiales": {
+                        "mat_piel": piel,
+                        "mat_camiseta": cam,
+                        "mat_pantalon": pant,
+                        "mat_pelo": pelo_c,
+                    },
+                }
+            )
+
+    # Evitar solapar vecinos con los personajes principales de la escena
+    ocupados = [
+        p.get("posicion")
+        for p in (escena_cfg.get("personajes") or [])
+        if isinstance(p, dict) and isinstance(p.get("posicion"), (list, tuple)) and len(p.get("posicion")) >= 2
+    ]
+
+    def _despejar_posicion_vecino(cfg_v, semilla_idx):
+        copia = dict(cfg_v)
+        pos_v = list(copia.get("posicion", [0.0, 0.0, 0.0]))
+        if len(pos_v) >= 2:
+            for op in ocupados:
+                if math.hypot(float(pos_v[0]) - float(op[0]), float(pos_v[1]) - float(op[1])) < 0.72:
+                    salto_x = 0.85 if (semilla_idx % 2 == 0) else -0.85
+                    pos_v[0] = round(float(pos_v[0]) + salto_x, 2)
+                    pos_v[1] = round(float(pos_v[1]) + 0.45, 2)
+            copia["posicion"] = pos_v
+            ocupados.append(pos_v)
+        return copia
 
     if vecinos_raw is True:
         cantidad = min(4, len(plantillas))
-        return [dict(plantillas[i]) for i in range(cantidad)]
+        return [_despejar_posicion_vecino(plantillas[i], i) for i in range(cantidad)]
 
-    if isinstance(vecinos_raw, int):
-        cantidad = max(0, min(vecinos_raw, len(plantillas)))
-        return [dict(plantillas[i]) for i in range(cantidad)]
+    if isinstance(vecinos_raw, (int, float)):
+        cantidad = max(0, min(int(vecinos_raw), len(plantillas)))
+        return [_despejar_posicion_vecino(plantillas[i], i) for i in range(cantidad)]
 
+    resultado = []
     if isinstance(vecinos_raw, list):
-        for idx, item in enumerate(vecinos_raw):
-            base = dict(plantillas[idx % len(plantillas)]) if plantillas else {
-                "nombre": f"vecino_{idx + 1}",
-                "posicion": [(-2.8 if idx % 2 == 0 else 2.8), 1.5 + idx * 2.0, 0.0],
-                "rotacion_z": -60.0 if idx % 2 == 0 else 60.0,
-                "accion": "saludar",
-                "emocion": "feliz",
-            }
+        for idx, item in enumerate(vecinos_raw[:6]):
+            base = dict(plantillas[idx % len(plantillas)])
             if isinstance(item, dict):
                 mezclado = dict(base)
                 if "materiales" in base and "materiales" in item:
@@ -4217,7 +4307,7 @@ def resolver_vecinos_escena(escena_cfg, info_escenario):
                     mezclado["materiales"] = mats
                 else:
                     mezclado.update(item)
-                resultado.append(mezclado)
+                resultado.append(_despejar_posicion_vecino(mezclado, idx))
     return resultado
 
 
@@ -5195,21 +5285,24 @@ def configurar_camara_dinamica(
     return cam_obj
 
 
-# Perfil de alta calidad para GitHub Actions (CPU, repo público: ~4,5-5 h para ~55 s @ 24 fps)
-PERFIL_CI_MUESTRAS_TAA = 6
+# Perfil equilibrado para GitHub Actions (CPU llvmpipe, Shorts de ~1:40-1:55 con multitudes en <3,5-4 h, tope seguro <5 h)
+PERFIL_CI_MUESTRAS_TAA = 4
 PERFIL_CI_FPS = 24
-PERFIL_CI_RESOLUCION_PCT = 70
+PERFIL_CI_RESOLUCION_PCT = 58
 
 
 def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
     """
-    Configura EEVEE en alta calidad para Blender 5.3.1 (1080x1920, 24 FPS):
-    - En local: 100% resolución, 24 TAA samples, sombras máximas, Fast GI y Raytracing.
-    - En CI (CPU): 24 FPS, 70% resolución (756x1344), 6 TAA samples, sombras suaves (2x5),
-      oclusión ambiental ligera (Fast GI AO 1/4) y reflejos ligeros selectivos (RT Screen 1/4).
+    Configura EEVEE para Blender 5.3.1 (1080x1920, 24 FPS):
+    - En local: 100% resolución, 24 TAA samples, sombras máximas, Fast GI, Raytracing y overscan activos.
+    - En CI (CPU, GITHUB_ACTIONS=='true'): 24 FPS fluidos, 58% resolución (626x1114 -> reescalado
+      Lanczos a 1080x1920 en unir_clips.py), 4 TAA samples, iluminación de 3 puntos + sombras básicas
+      limpias (pool 512, 1x4, scale 0.5), y desactiva por defecto Raytracing (salvo BLENDER_RAYTRACING=1),
+      Fast GI y overscan para renderizar ~115 s con multitudes en ~2,5-3,6 h (siempre < 5 h).
     - Color Management en AgX con look alegre/saturado ('AgX - Punchy').
     """
     scene = bpy.context.scene
+    es_ci = os.environ.get("GITHUB_ACTIONS") == "true"
 
     motores = bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys()
     if "BLENDER_EEVEE_NEXT" in motores:
@@ -5219,7 +5312,6 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
 
     if hasattr(scene, "eevee"):
         eevee = scene.eevee
-        es_ci = os.environ.get("GITHUB_ACTIONS") == "true"
         muestras_defecto = PERFIL_CI_MUESTRAS_TAA if es_ci else 24
         try:
             muestras_taa = max(1, int(os.environ.get("BLENDER_TAA_SAMPLES", str(muestras_defecto))))
@@ -5232,26 +5324,25 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
         elif rt_env in ("1", "true", "yes"):
             usar_raytracing = True
         else:
-            usar_raytracing = True
+            # En CI desactivado por defecto para ahorrar CPU en llvmpipe; en local activo por defecto
+            usar_raytracing = not es_ci
 
         if hasattr(eevee, "taa_render_samples"):
             eevee.taa_render_samples = muestras_taa
         if hasattr(eevee, "use_shadows"):
             eevee.use_shadows = True
         if es_ci:
-            # Perfil CPU optimizado (4,5-5 h en Shorts de ~55 s): sombras suaves + AO 1/4 + reflejos ligeros
+            # Perfil CPU rápido y nítido para Shorts de ~115 s (<5 h con margen holgado en GitHub Actions)
             for attr, valor in (
-                ("shadow_pool_size", "1024"),
-                ("shadow_ray_count", 2),
-                ("shadow_step_count", 5),
-                ("shadow_resolution_scale", 0.8),
+                ("shadow_pool_size", "512"),
+                ("shadow_ray_count", 1),
+                ("shadow_step_count", 4),
+                ("shadow_resolution_scale", 0.5),
                 ("use_volumetric_lights", False),
                 ("use_volumetric_shadows", False),
-                ("use_fast_gi", True),
-                ("fast_gi_method", "AMBIENT_OCCLUSION_ONLY"),
-                ("fast_gi_resolution", "4"),
-                ("fast_gi_ray_count", 1),
-                ("fast_gi_step_count", 4),
+                ("use_fast_gi", False),
+                ("use_motion_blur", False),
+                ("use_bokeh_jittered", False),
                 ("ray_tracing_method", "SCREEN"),
             ):
                 if hasattr(eevee, attr):
@@ -5260,22 +5351,24 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
                     except Exception:
                         pass
 
-            rt_opts = getattr(eevee, "ray_tracing_options", None)
-            if rt_opts is not None:
-                for attr, valor in (
-                    ("resolution_scale", "4"),
-                    ("screen_trace_quality", 0.15),
-                    ("trace_max_roughness", 0.35),
-                    ("use_denoise", True),
-                    ("denoise_spatial", True),
-                    ("denoise_temporal", True),
-                    ("denoise_bilateral", False),
-                ):
-                    if hasattr(rt_opts, attr):
-                        try:
-                            setattr(rt_opts, attr, valor)
-                        except Exception:
-                            pass
+            # Si alguien reactiva explícitamente BLENDER_RAYTRACING=1 en CI, mantener opciones ligeras
+            if usar_raytracing:
+                rt_opts = getattr(eevee, "ray_tracing_options", None)
+                if rt_opts is not None:
+                    for attr, valor in (
+                        ("resolution_scale", "4"),
+                        ("screen_trace_quality", 0.15),
+                        ("trace_max_roughness", 0.35),
+                        ("use_denoise", True),
+                        ("denoise_spatial", True),
+                        ("denoise_temporal", True),
+                        ("denoise_bilateral", False),
+                    ):
+                        if hasattr(rt_opts, attr):
+                            try:
+                                setattr(rt_opts, attr, valor)
+                            except Exception:
+                                pass
         else:
             if hasattr(eevee, "shadow_pool_size"):
                 eevee.shadow_pool_size = "1024"
@@ -5288,8 +5381,8 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
         if hasattr(eevee, "use_raytracing"):
             eevee.use_raytracing = usar_raytracing
         if hasattr(eevee, "use_overscan"):
-            eevee.use_overscan = True
-        if hasattr(eevee, "overscan_size"):
+            eevee.use_overscan = not es_ci
+        if not es_ci and hasattr(eevee, "overscan_size"):
             eevee.overscan_size = 5.0
 
     # Color Management AgX vibrante y alegre
@@ -5314,13 +5407,21 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
         if hasattr(vs, "exposure"):
             vs.exposure = 0.12
 
-    es_ci = os.environ.get("GITHUB_ACTIONS") == "true"
-    fps = PERFIL_CI_FPS if es_ci else 24
+    try:
+        fps_ci_eff = max(12, int(os.environ.get("BLENDER_CI_FPS", str(PERFIL_CI_FPS))))
+    except ValueError:
+        fps_ci_eff = PERFIL_CI_FPS
+    try:
+        res_ci_eff = max(35, min(100, int(os.environ.get("BLENDER_CI_RES_PCT", str(PERFIL_CI_RESOLUCION_PCT)))))
+    except ValueError:
+        res_ci_eff = PERFIL_CI_RESOLUCION_PCT
+
+    fps = fps_ci_eff if es_ci else 24
     scene.render.fps = fps
     scene.render.fps_base = 1.0
     scene.render.resolution_x = 1080
     scene.render.resolution_y = 1920
-    scene.render.resolution_percentage = PERFIL_CI_RESOLUCION_PCT if es_ci else 100
+    scene.render.resolution_percentage = res_ci_eff if es_ci else 100
 
     scene.frame_start = 1
     if es_ci:
@@ -5526,7 +5627,7 @@ def renderizar_guion():
 
         # 4. Instanciar todos los personajes y mascotas antes de animar para que puedan referenciarse entre sí
         personajes_principales = list(escena_cfg.get("personajes") or [])
-        vecinos_extra = resolver_vecinos_escena(escena_cfg, info_esc)
+        vecinos_extra = resolver_vecinos_escena(escena_cfg, info_esc, esc_canonico=esc_canonico)
         todos_personajes = personajes_principales + vecinos_extra
 
         instancias_personajes = []
