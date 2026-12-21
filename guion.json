@@ -1,771 +1,719 @@
 [
   {
     "id": "escena_1",
-    "texto": "El hombre de la corona reunió a todos en su gran mansión.",
-    "escenario": "mansion",
-    "camara": "plano_general",
-    "enfoque": "leo",
+    "texto": "Un brillante diamante gigante apareció flotando misteriosamente sobre la arena dorada de la playa.",
+    "tipo_voz": "narrador",
+    "escenario": "playa",
+    "camara": "orilla_mar",
+    "enfoque": "diamante",
     "movimiento": "zoom_in",
-    "duracion": 3.541667,
+    "duracion": 5.25,
     "personajes": [
       {
-        "nombre": "leo",
+        "nombre": "lucas",
         "posicion": [
-          0.0,
-          -5.4,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "caminar_a",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
-        },
-        "prop_mano": "mochila",
-        "destino": "centro"
-      },
-      {
-        "nombre": "millonario",
-        "posicion": [
-          -0.85,
-          7.85,
-          3.35
-        ],
-        "rotacion_z": 180.0,
-        "accion": "saludar",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "corona",
-        "materiales": {
-          "mat_piel": "#FFDBAC",
-          "mat_camiseta": "#E60000",
-          "mat_pantalon": "#000000",
-          "mat_accesorio": "#FFD700"
-        },
-        "prop_mano": "caja_misteriosa"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "sofa",
-        "posicion": [
-          -0.95,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 90.0
-      }
-    ],
-    "audio": "voz_escena_1.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 0.681,
-        "texto": "El hombre de la"
-      },
-      {
-        "inicio": 0.696,
-        "fin": 1.815,
-        "texto": "corona reunió a todos"
-      },
-      {
-        "inicio": 1.83,
-        "fin": 2.749,
-        "texto": "en su gran mansión."
-      }
-    ]
-  },
-  {
-    "id": "escena_2",
-    "texto": "Las reglas eran simples, nadie debía tocar la caja misteriosa dorada.",
-    "escenario": "mansion",
-    "camara": "escalera",
-    "enfoque": "millonario",
-    "movimiento": "fijo",
-    "duracion": 4.583333,
-    "personajes": [
-      {
-        "nombre": "millonario",
-        "posicion": [
-          0.15,
-          0.65,
+          0.35,
+          4.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "hablar",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "corona",
-        "materiales": {
-          "mat_piel": "#FFDBAC",
-          "mat_camiseta": "#E60000",
-          "mat_pantalon": "#000000",
-          "mat_accesorio": "#FFD700"
-        },
-        "prop_mano": "caja_misteriosa"
-      },
-      {
-        "nombre": "leo",
-        "posicion": [
-          -1.2,
-          -1.8,
-          0.0
-        ],
-        "rotacion_z": 45.0,
-        "accion": "girar_hacia",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
-        },
-        "destino": "millonario"
-      }
-    ],
-    "audio": "voz_escena_2.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 1.247,
-        "texto": "Las reglas eran simples,"
-      },
-      {
-        "inicio": 1.47,
-        "fin": 2.461,
-        "texto": "nadie debía tocar la"
-      },
-      {
-        "inicio": 2.476,
-        "fin": 3.755,
-        "texto": "caja misteriosa dorada."
-      }
-    ]
-  },
-  {
-    "id": "escena_3",
-    "texto": "Todos los invitados querían ganar el gran premio y la corona.",
-    "escenario": "mansion",
-    "camara": "contraplano",
-    "enfoque": "leo",
-    "movimiento": "follow",
-    "duracion": 3.666667,
-    "personajes": [
-      {
-        "nombre": "leo",
-        "posicion": [
-          -1.2,
-          -1.8,
-          0.0
-        ],
-        "rotacion_z": 90.0,
-        "accion": "caminar_a",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
-        },
-        "destino": "sofa"
-      },
-      {
-        "nombre": "rival",
-        "posicion": [
-          2.35,
-          -1.4,
-          0.0
-        ],
-        "rotacion_z": 270.0,
-        "accion": "caminar_a",
-        "emocion": "enfadado",
-        "pelo": false,
-        "accesorio": "gorra",
-        "materiales": {
-          "mat_piel": "#D4A373",
-          "mat_camiseta": "#588157",
-          "mat_pantalon": "#3A5A40",
-          "mat_accesorio": "#BC6C25"
-        },
-        "destino": "fondo"
-      }
-    ],
-    "audio": "voz_escena_3.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 0.967,
-        "texto": "Todos los invitados"
-      },
-      {
-        "inicio": 0.982,
-        "fin": 1.899,
-        "texto": "querían ganar el gran"
-      },
-      {
-        "inicio": 1.914,
-        "fin": 2.865,
-        "texto": "premio y la corona."
-      }
-    ]
-  },
-  {
-    "id": "escena_4",
-    "texto": "Pasaron las horas y la tensión crecía dentro del enorme salón.",
-    "escenario": "mansion",
-    "camara": "salon_sofa",
-    "enfoque": "leo",
-    "movimiento": "zoom_out",
-    "duracion": 3.791667,
-    "personajes": [
-      {
-        "nombre": "leo",
-        "posicion": [
-          -0.95,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
-        }
-      }
-    ],
-    "audio": "voz_escena_4.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 0.957,
-        "texto": "Pasaron las horas y"
-      },
-      {
-        "inicio": 0.972,
-        "fin": 2.09,
-        "texto": "la tensión crecía dentro"
-      },
-      {
-        "inicio": 2.105,
-        "fin": 2.993,
-        "texto": "del enorme salón."
-      }
-    ]
-  },
-  {
-    "id": "escena_5",
-    "texto": "Mi rival no aguantó más y decidió correr hacia la caja.",
-    "escenario": "mansion",
-    "camara": "esquina_alta",
-    "enfoque": "rival",
-    "movimiento": "paneo_rapido",
-    "duracion": 3.5,
-    "personajes": [
-      {
-        "nombre": "rival",
-        "posicion": [
-          -0.85,
-          4.8,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "correr_a",
         "emocion": "sorprendido",
-        "pelo": false,
-        "accesorio": "gorra",
+        "pelo": true,
+        "accesorio": "gafas",
         "materiales": {
-          "mat_piel": "#D4A373",
-          "mat_camiseta": "#588157",
-          "mat_pantalon": "#3A5A40",
-          "mat_accesorio": "#BC6C25"
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
         },
-        "destino": "centro"
-      }
-    ],
-    "audio": "voz_escena_5.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 1.01,
-        "texto": "Mi rival no aguantó"
-      },
-      {
-        "inicio": 1.025,
-        "fin": 2.027,
-        "texto": "más y decidió correr"
-      },
-      {
-        "inicio": 2.042,
-        "fin": 2.707,
-        "texto": "hacia la caja."
-      }
-    ]
-  },
-  {
-    "id": "escena_6",
-    "texto": "Al tocarla, un destello de luz apareció en toda la habitación.",
-    "escenario": "mansion",
-    "camara": "primer_plano",
-    "enfoque": "rival",
-    "movimiento": "zoom_dramatico",
-    "duracion": 4.125,
-    "personajes": [
-      {
-        "nombre": "rival",
-        "posicion": [
-          0.15,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "saltar",
-        "emocion": "sorprendido",
-        "pelo": false,
-        "accesorio": "gorra",
-        "materiales": {
-          "mat_piel": "#D4A373",
-          "mat_camiseta": "#588157",
-          "mat_pantalon": "#3A5A40",
-          "mat_accesorio": "#BC6C25"
-        },
-        "prop_mano": "caja_misteriosa"
+        "prop_mano": "diamante"
       }
     ],
     "props_escena": [
       {
         "tipo": "diamante",
         "posicion": [
-          4.85,
+          0.15,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "audio": "voz_escena_1.mp3",
+    "voz_usada": "gemini-3.8-flash-tts:Puck",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 1.147,
+        "texto": "Un brillante diamante"
+      },
+      {
+        "inicio": 1.147,
+        "fin": 2.052,
+        "texto": "gigante apareció"
+      },
+      {
+        "inicio": 2.052,
+        "fin": 3.44,
+        "texto": "flotando misteriosamente"
+      },
+      {
+        "inicio": 3.44,
+        "fin": 4.526,
+        "texto": "sobre la arena dorada"
+      },
+      {
+        "inicio": 4.526,
+        "fin": 5.17,
+        "texto": "de la playa."
+      }
+    ]
+  },
+  {
+    "id": "escena_2",
+    "texto": "Este tesoro es mío y nadie me lo va a quitar.",
+    "tipo_voz": "personaje",
+    "escenario": "playa",
+    "camara": "primer_plano",
+    "enfoque": "lucas",
+    "movimiento": "fijo",
+    "duracion": 3.666667,
+    "personajes": [
+      {
+        "nombre": "lucas",
+        "posicion": [
+          0.15,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "celebrar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        },
+        "prop_mano": "diamante"
+      }
+    ],
+    "hablante": "lucas",
+    "audio": "voz_escena_2.mp3",
+    "voz_usada": "gemini-3.8-flash-tts:Fenrir",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 1.53,
+        "texto": "Este tesoro es mío"
+      },
+      {
+        "inicio": 1.53,
+        "fin": 2.55,
+        "texto": "y nadie me lo"
+      },
+      {
+        "inicio": 2.55,
+        "fin": 3.61,
+        "texto": "va a quitar."
+      }
+    ]
+  },
+  {
+    "id": "escena_3",
+    "texto": "Lucas salió corriendo con el objeto brillante cruzando la zona de sombrillas hacia el paseo.",
+    "tipo_voz": "narrador",
+    "escenario": "playa",
+    "camara": "chiringuito",
+    "enfoque": "lucas",
+    "movimiento": "follow",
+    "duracion": 4.291667,
+    "personajes": [
+      {
+        "nombre": "lucas",
+        "posicion": [
+          2.1,
+          1.35,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        },
+        "prop_mano": "diamante",
+        "destino": "entrada"
+      }
+    ],
+    "audio": "voz_escena_3.mp3",
+    "voz_usada": "gemini-3.8-flash-tts:Puck",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 1.026,
+        "texto": "Lucas salió corriendo"
+      },
+      {
+        "inicio": 1.026,
+        "fin": 2.105,
+        "texto": "con el objeto brillante"
+      },
+      {
+        "inicio": 2.105,
+        "fin": 2.969,
+        "texto": "cruzando la zona de"
+      },
+      {
+        "inicio": 2.969,
+        "fin": 3.886,
+        "texto": "sombrillas hacia el"
+      },
+      {
+        "inicio": 3.886,
+        "fin": 4.25,
+        "texto": "paseo."
+      }
+    ]
+  },
+  {
+    "id": "escena_4",
+    "texto": "Al llegar al parque, el alcalde apareció bloqueando el camino con una sonrisa sospechosa.",
+    "tipo_voz": "narrador",
+    "escenario": "parque",
+    "camara": "fuente",
+    "enfoque": "alcalde",
+    "movimiento": "zoom_dramatico",
+    "duracion": 4.541667,
+    "personajes": [
+      {
+        "nombre": "lucas",
+        "posicion": [
+          0.0,
+          -4.8,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "asustarse",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        },
+        "prop_mano": "diamante"
+      },
+      {
+        "nombre": "alcalde",
+        "posicion": [
+          0.0,
+          0.45,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "cruzar_brazos",
+        "emocion": "enfadado",
+        "pelo": false,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFBB88",
+          "mat_camiseta": "#990000",
+          "mat_pantalon": "#111111",
+          "mat_accesorio": "#FFCC00"
+        }
+      }
+    ],
+    "audio": "voz_escena_4.mp3",
+    "voz_usada": "gemini-3.8-flash-tts:Puck",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 0.993,
+        "texto": "Al llegar al parque,"
+      },
+      {
+        "inicio": 0.993,
+        "fin": 1.986,
+        "texto": "el alcalde apareció"
+      },
+      {
+        "inicio": 1.986,
+        "fin": 3.213,
+        "texto": "bloqueando el camino con"
+      },
+      {
+        "inicio": 3.213,
+        "fin": 4.48,
+        "texto": "una sonrisa sospechosa."
+      }
+    ]
+  },
+  {
+    "id": "escena_5",
+    "texto": "Entrégamelo ahora mismo o confiscaré todas tus cosas del inventario.",
+    "tipo_voz": "personaje",
+    "escenario": "parque",
+    "camara": "primer_plano",
+    "enfoque": "alcalde",
+    "movimiento": "zoom_in",
+    "duracion": 4.458333,
+    "personajes": [
+      {
+        "nombre": "alcalde",
+        "posicion": [
+          0.0,
+          0.45,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "senalar",
+        "emocion": "enfadado",
+        "pelo": false,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFBB88",
+          "mat_camiseta": "#990000",
+          "mat_pantalon": "#111111",
+          "mat_accesorio": "#FFCC00"
+        }
+      }
+    ],
+    "hablante": "alcalde",
+    "audio": "voz_escena_5.mp3",
+    "voz_usada": "gemini-3.8-flash-lite-tts:Fenrir",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 1.545,
+        "texto": "Entrégamelo ahora mismo"
+      },
+      {
+        "inicio": 1.545,
+        "fin": 2.942,
+        "texto": "o confiscaré todas tus"
+      },
+      {
+        "inicio": 2.942,
+        "fin": 4.38,
+        "texto": "cosas del inventario."
+      }
+    ]
+  },
+  {
+    "id": "escena_6",
+    "texto": "Para escapar del alcalde, Lucas se metió corriendo dentro de la tienda de antigüedades.",
+    "tipo_voz": "narrador",
+    "escenario": "tienda",
+    "camara": "plano_general",
+    "enfoque": "lucas",
+    "movimiento": "follow",
+    "duracion": 4.208333,
+    "personajes": [
+      {
+        "nombre": "lucas",
+        "posicion": [
+          0.45,
+          -7.8,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        },
+        "prop_mano": "diamante",
+        "destino": "mostrador"
+      }
+    ],
+    "audio": "voz_escena_6.mp3",
+    "voz_usada": "gemini-3.8-flash-lite-tts:Puck",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 0.778,
+        "texto": "Para escapar del"
+      },
+      {
+        "inicio": 0.778,
+        "fin": 1.888,
+        "texto": "alcalde, Lucas se metió"
+      },
+      {
+        "inicio": 1.888,
+        "fin": 2.944,
+        "texto": "corriendo dentro de la"
+      },
+      {
+        "inicio": 2.944,
+        "fin": 4.15,
+        "texto": "tienda de antigüedades."
+      }
+    ]
+  },
+  {
+    "id": "escena_7",
+    "texto": "No me atrapas ni aunque vueles.",
+    "tipo_voz": "personaje",
+    "escenario": "tienda",
+    "camara": "frontal_mostrador",
+    "enfoque": "lucas",
+    "movimiento": "fijo",
+    "duracion": 2.041667,
+    "personajes": [
+      {
+        "nombre": "lucas",
+        "posicion": [
+          1.5,
+          -1.55,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "gesticular",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        },
+        "prop_mano": "diamante"
+      }
+    ],
+    "hablante": "lucas",
+    "props_escena": [
+      {
+        "tipo": "caja_misteriosa",
+        "posicion": [
+          -1.95,
+          3.85,
+          0.0
+        ],
+        "rotacion_z": 45.0
+      }
+    ],
+    "audio": "voz_escena_7.mp3",
+    "voz_usada": "gemini-3.8-flash-lite-tts:Fenrir",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 0.975,
+        "texto": "No me atrapas ni"
+      },
+      {
+        "inicio": 0.975,
+        "fin": 1.99,
+        "texto": "aunque vueles."
+      }
+    ]
+  },
+  {
+    "id": "escena_8",
+    "texto": "Dentro de la tienda descubrió una puerta oculta detrás de la estantería principal.",
+    "tipo_voz": "narrador",
+    "escenario": "tienda",
+    "camara": "lateral_bajo",
+    "enfoque": "lucas",
+    "movimiento": "zoom_in",
+    "duracion": 4.0,
+    "personajes": [
+      {
+        "nombre": "lucas",
+        "posicion": [
+          -1.95,
+          3.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "mirar_lados",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        },
+        "prop_mano": "diamante"
+      }
+    ],
+    "audio": "voz_escena_8.mp3",
+    "voz_usada": "gemini-3.8-flash-lite-tts:Puck",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 0.891,
+        "texto": "Dentro de la tienda"
+      },
+      {
+        "inicio": 0.891,
+        "fin": 1.894,
+        "texto": "descubrió una puerta"
+      },
+      {
+        "inicio": 1.894,
+        "fin": 2.786,
+        "texto": "oculta detrás de la"
+      },
+      {
+        "inicio": 2.786,
+        "fin": 3.94,
+        "texto": "estantería principal."
+      }
+    ]
+  },
+  {
+    "id": "escena_9",
+    "texto": "Siguiendo el pasaje secreto, llegó directo a la lujosa mansión abandonada del pueblo.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "camara": "entrada",
+    "enfoque": "lucas",
+    "movimiento": "follow",
+    "duracion": 5.25,
+    "personajes": [
+      {
+        "nombre": "lucas",
+        "posicion": [
+          0.0,
+          -8.6,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "accion": "caminar_a",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        },
+        "prop_mano": "diamante",
+        "destino": "centro"
+      }
+    ],
+    "audio": "voz_escena_9.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.006,
+        "texto": "Siguiendo el pasaje"
+      },
+      {
+        "inicio": 1.021,
+        "fin": 2.368,
+        "texto": "secreto, llegó directo a"
+      },
+      {
+        "inicio": 2.383,
+        "fin": 3.26,
+        "texto": "la lujosa mansión"
+      },
+      {
+        "inicio": 3.275,
+        "fin": 4.387,
+        "texto": "abandonada del pueblo."
+      }
+    ]
+  },
+  {
+    "id": "escena_10",
+    "texto": "Al colocar el diamante sobre la chimenea, la mansión entera comenzó a flotar.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "camara": "salon_sofa",
+    "enfoque": "diamante",
+    "movimiento": "shake",
+    "duracion": 5.0,
+    "personajes": [
+      {
+        "nombre": "lucas",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "asustarse",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        }
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "diamante",
+        "posicion": [
+          8.4,
           1.15,
           0.0
         ],
         "rotacion_z": 0.0
       }
     ],
-    "audio": "voz_escena_6.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 0.696,
-        "texto": "Al tocarla,"
-      },
-      {
-        "inicio": 0.993,
-        "fin": 1.741,
-        "texto": "un destello de luz"
-      },
-      {
-        "inicio": 1.756,
-        "fin": 2.673,
-        "texto": "apareció en toda la"
-      },
-      {
-        "inicio": 2.688,
-        "fin": 3.3,
-        "texto": "habitación."
-      }
-    ]
-  },
-  {
-    "id": "escena_7",
-    "texto": "Pero la caja estaba completamente vacía y él perdió el juego.",
-    "escenario": "mansion",
-    "camara": "lateral_bajo",
-    "enfoque": "rival",
-    "movimiento": "fijo",
-    "duracion": 3.791667,
-    "personajes": [
-      {
-        "nombre": "rival",
-        "posicion": [
-          0.15,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 90.0,
-        "accion": "hablar",
-        "emocion": "enfadado",
-        "pelo": false,
-        "accesorio": "gorra",
-        "materiales": {
-          "mat_piel": "#D4A373",
-          "mat_camiseta": "#588157",
-          "mat_pantalon": "#3A5A40",
-          "mat_accesorio": "#BC6C25"
-        }
-      },
-      {
-        "nombre": "millonario",
-        "posicion": [
-          -0.85,
-          7.85,
-          3.35
-        ],
-        "rotacion_z": 180.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "pelo": false,
-        "accesorio": "corona",
-        "materiales": {
-          "mat_piel": "#FFDBAC",
-          "mat_camiseta": "#E60000",
-          "mat_pantalon": "#000000",
-          "mat_accesorio": "#FFD700"
-        }
-      }
-    ],
-    "audio": "voz_escena_7.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 0.904,
-        "texto": "Pero la caja estaba"
-      },
-      {
-        "inicio": 0.919,
-        "fin": 2.196,
-        "texto": "completamente vacía y él"
-      },
-      {
-        "inicio": 2.211,
-        "fin": 2.982,
-        "texto": "perdió el juego."
-      }
-    ]
-  },
-  {
-    "id": "escena_8",
-    "texto": "Yo me mantuve firme y tranquilo sin moverme ni un solo instante.",
-    "escenario": "mansion",
-    "camara": "medio",
-    "enfoque": "leo",
-    "movimiento": "fijo",
-    "duracion": 3.958333,
-    "personajes": [
-      {
-        "nombre": "leo",
-        "posicion": [
-          -0.95,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "saludar",
-        "emocion": "feliz",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
-        }
-      }
-    ],
-    "audio": "voz_escena_8.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 0.999,
-        "texto": "Yo me mantuve firme"
-      },
-      {
-        "inicio": 1.014,
-        "fin": 2.08,
-        "texto": "y tranquilo sin moverme"
-      },
-      {
-        "inicio": 2.095,
-        "fin": 3.141,
-        "texto": "ni un solo instante."
-      }
-    ]
-  },
-  {
-    "id": "escena_9",
-    "texto": "El dueño sonrió y se acercó lentamente hacia mi posición exacta.",
-    "escenario": "mansion",
-    "camara": "escalera",
-    "enfoque": "millonario",
-    "movimiento": "follow",
-    "duracion": 3.958333,
-    "personajes": [
-      {
-        "nombre": "millonario",
-        "posicion": [
-          -0.85,
-          7.85,
-          3.35
-        ],
-        "rotacion_z": 180.0,
-        "accion": "caminar_a",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "corona",
-        "materiales": {
-          "mat_piel": "#FFDBAC",
-          "mat_camiseta": "#E60000",
-          "mat_pantalon": "#000000",
-          "mat_accesorio": "#FFD700"
-        },
-        "destino": "centro"
-      },
-      {
-        "nombre": "leo",
-        "posicion": [
-          -0.95,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "girar_hacia",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
-        },
-        "destino": "millonario"
-      }
-    ],
-    "audio": "voz_escena_9.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 0.957,
-        "texto": "El dueño sonrió y"
-      },
-      {
-        "inicio": 0.972,
-        "fin": 1.91,
-        "texto": "se acercó lentamente"
-      },
-      {
-        "inicio": 1.925,
-        "fin": 2.63,
-        "texto": "hacia mi posición"
-      },
-      {
-        "inicio": 2.645,
-        "fin": 3.151,
-        "texto": "exacta."
-      }
-    ]
-  },
-  {
-    "id": "escena_10",
-    "texto": "Me entregó la corona dorada como ganador absoluto del gran reto.",
-    "escenario": "mansion",
-    "camara": "primer_plano",
-    "enfoque": "leo",
-    "movimiento": "zoom_dramatico",
-    "duracion": 3.916667,
-    "personajes": [
-      {
-        "nombre": "leo",
-        "posicion": [
-          -0.95,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "feliz",
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
-        }
-      },
-      {
-        "nombre": "millonario",
-        "posicion": [
-          0.15,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "saludar",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "corona",
-        "materiales": {
-          "mat_piel": "#FFDBAC",
-          "mat_camiseta": "#E60000",
-          "mat_pantalon": "#000000",
-          "mat_accesorio": "#FFD700"
-        }
-      }
-    ],
     "audio": "voz_escena_10.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
-        "inicio": 0.092,
-        "fin": 0.988,
-        "texto": "Me entregó la corona"
+        "inicio": 0.095,
+        "fin": 1.173,
+        "texto": "Al colocar el diamante"
       },
       {
-        "inicio": 1.003,
-        "fin": 1.91,
-        "texto": "dorada como ganador"
+        "inicio": 1.188,
+        "fin": 2.048,
+        "texto": "sobre la chimenea,"
       },
       {
-        "inicio": 1.925,
-        "fin": 3.109,
-        "texto": "absoluto del gran reto."
+        "inicio": 2.349,
+        "fin": 3.138,
+        "texto": "la mansión entera"
+      },
+      {
+        "inicio": 3.153,
+        "fin": 4.186,
+        "texto": "comenzó a flotar."
       }
     ]
   },
   {
     "id": "escena_11",
-    "texto": "Pero al ponérmela, el suelo de la mansión comenzó a temblar fuerte.",
+    "texto": "Ahora esta isla flotante es nuestra base secreta.",
+    "tipo_voz": "personaje",
     "escenario": "mansion",
-    "camara": "esquina_alta",
-    "enfoque": "leo",
-    "movimiento": "shake",
-    "duracion": 4.166667,
+    "camara": "primer_plano",
+    "enfoque": "lucas",
+    "movimiento": "fijo",
+    "duracion": 3.458333,
     "personajes": [
       {
-        "nombre": "leo",
+        "nombre": "lucas",
         "posicion": [
-          -0.95,
-          0.65,
+          0.15,
+          0.75,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "saltar",
-        "emocion": "sorprendido",
+        "accion": "celebrar",
+        "emocion": "feliz",
         "pelo": true,
-        "accesorio": null,
+        "accesorio": "gafas",
         "materiales": {
           "mat_piel": "#FFCC99",
           "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
         }
       }
     ],
+    "hablante": "lucas",
     "audio": "voz_escena_11.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
     "subtitulos": [
       {
-        "inicio": 0.092,
-        "fin": 0.887,
-        "texto": "Pero al ponérmela,"
+        "inicio": 0.097,
+        "fin": 1.366,
+        "texto": "Ahora esta isla flotante"
       },
       {
-        "inicio": 1.12,
-        "fin": 1.677,
-        "texto": "el suelo de la"
-      },
-      {
-        "inicio": 1.692,
-        "fin": 2.514,
-        "texto": "mansión comenzó a"
-      },
-      {
-        "inicio": 2.529,
-        "fin": 3.363,
-        "texto": "temblar fuerte."
+        "inicio": 1.381,
+        "fin": 2.626,
+        "texto": "es nuestra base secreta."
       }
     ]
   },
   {
     "id": "escena_12",
-    "texto": "Una puerta secreta se abrió revelando un tesoro infinito oculto.",
+    "texto": "Desde ese día, el alcalde tuvo que mirar hacia arriba para recuperar su tesoro.",
+    "tipo_voz": "narrador",
     "escenario": "mansion",
     "camara": "galeria_alta",
-    "enfoque": "millonario",
-    "movimiento": "zoom_in",
-    "duracion": 3.958333,
+    "enfoque": "lucas",
+    "movimiento": "zoom_out",
+    "duracion": 5.125,
     "personajes": [
       {
-        "nombre": "millonario",
+        "nombre": "lucas",
         "posicion": [
-          0.15,
-          0.65,
-          0.0
+          -1.15,
+          10.6,
+          3.85
         ],
         "rotacion_z": 180.0,
-        "accion": "hablar",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "corona",
-        "materiales": {
-          "mat_piel": "#FFDBAC",
-          "mat_camiseta": "#E60000",
-          "mat_pantalon": "#000000",
-          "mat_accesorio": "#FFD700"
-        },
-        "prop_mano": "diamante"
-      },
-      {
-        "nombre": "leo",
-        "posicion": [
-          -0.95,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "girar_hacia",
+        "accion": "saludar",
         "emocion": "feliz",
         "pelo": true,
-        "accesorio": null,
+        "accesorio": "gafas",
         "materiales": {
           "mat_piel": "#FFCC99",
           "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#222222",
-          "mat_pelo": "#4D2600"
-        },
-        "destino": "millonario"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "dinero",
-        "posicion": [
-          -0.85,
-          4.8,
-          0.0
-        ],
-        "rotacion_z": 0.0
+          "mat_pantalon": "#333333",
+          "mat_pelo": "#332211",
+          "mat_accesorio": "#FFCC00"
+        }
       }
     ],
     "audio": "voz_escena_12.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
-        "inicio": 0.092,
-        "fin": 1.094,
-        "texto": "Una puerta secreta se"
+        "inicio": 0.095,
+        "fin": 0.943,
+        "texto": "Desde ese día,"
       },
       {
-        "inicio": 1.109,
-        "fin": 1.899,
-        "texto": "abrió revelando un"
+        "inicio": 1.211,
+        "fin": 2.156,
+        "texto": "el alcalde tuvo que"
       },
       {
-        "inicio": 1.914,
-        "fin": 3.151,
-        "texto": "tesoro infinito oculto."
+        "inicio": 2.171,
+        "fin": 3.182,
+        "texto": "mirar hacia arriba para"
+      },
+      {
+        "inicio": 3.197,
+        "fin": 4.309,
+        "texto": "recuperar su tesoro."
       }
     ]
   }
