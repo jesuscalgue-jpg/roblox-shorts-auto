@@ -95,12 +95,12 @@ MODELOS_GUION_DEFAULT = (
     "gemini-4-hydrogen",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
-    "gemini-4-neon",
     "gemma-4-31b-it",
 )
 
-TIMEOUT_INTENTO_SEG = int(os.environ.get("GEMINI_TIMEOUT_SEC", "60"))
-MAX_TIEMPO_TOTAL_GUION_SEG = 210
+TIMEOUT_INTENTO_SEG = int(os.environ.get("GEMINI_TIMEOUT_SEC", "150"))
+ESPERA_REINTENTO_503_SEG = 25
+MAX_TIEMPO_TOTAL_GUION_SEG = 600
 
 CONSULTAS_YOUTUBE = [
     "historias de roblox shorts español",
@@ -1425,6 +1425,18 @@ def obtener_modelos_cascada() -> list[str]:
     return cascada
 
 
+def es_error_503(exc: Exception) -> bool:
+    texto = str(exc).lower()
+    patrones = (
+        "503",
+        "service_unavailable",
+        "unavailable",
+        "high demand",
+        "overloaded",
+    )
+    return any(p in texto for p in patrones)
+
+
 def es_error_saturacion_o_cuota(exc: Exception) -> bool:
     texto = str(exc).lower()
     patrones = (
@@ -1574,80 +1586,112 @@ REGLAS TÉCNICAS Y NARRATIVAS ESTRICTAS (`guion.json` para `generar_voces.py` y 
     errores_por_modelo: list[str] = []
     inicio_global = time.monotonic()
 
-    for idx, modelo in enumerate(modelos_cascada, start=1):
+    def _ejecutar_ronda(modelos: list[str], etiqueta_ronda: str) -> tuple[dict | None, list[str]]:
+        fallos_503: list[str] = []
+        for idx, modelo in enumerate(modelos, start=1):
+            transcurrido_global = time.monotonic() - inicio_global
+            if transcurrido_global >= MAX_TIEMPO_TOTAL_GUION_SEG:
+                print(
+                    f"Alcanzado presupuesto máximo de tiempo ({MAX_TIEMPO_TOTAL_GUION_SEG}s); "
+                    "abortando intentos restantes."
+                )
+                break
+
+            inicio_intento = time.monotonic()
+            try:
+                print(
+                    f"[{etiqueta_ronda} {idx}/{len(modelos)}] "
+                    f"Solicitando guion 3D al modelo '{modelo}'..."
+                )
+                interaction = client.interactions.create(
+                    model=modelo,
+                    system_instruction=system_instruction,
+                    input=prompt,
+                    response_format={
+                        "type": "text",
+                        "mime_type": "application/json",
+                        "schema": RESPONSE_SCHEMA,
+                    },
+                    timeout=TIMEOUT_INTENTO_SEG,
+                )
+
+                if not interaction.output_text:
+                    raise RuntimeError(f"'{modelo}' no devolvió texto en la respuesta.")
+
+                datos = extraer_json_respuesta(interaction.output_text)
+                escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []))
+
+                titulo = limpiar_titulo_short(str(datos.get("title", "")))
+                if not titulo:
+                    raise RuntimeError("El título generado está vacío.")
+
+                descripcion = str(datos.get("description", "")).strip()
+                if "#shorts" not in descripcion.lower():
+                    descripcion = f"{descripcion} #Shorts".strip()
+                tags = [str(t).strip().lstrip("#") for t in datos.get("tags", []) if str(t).strip()]
+                premisa = str(datos.get("premisa", "")).strip() or titulo
+
+                dur_modelo = time.monotonic() - inicio_intento
+                palabras_guion = len(guion_texto.split())
+                escenarios_usados = sorted({e["escenario"] for e in escenas})
+                print(
+                    f"Guion 3D generado con '{modelo}' en {dur_modelo:.1f}s: "
+                    f"{len(escenas)} escenas, {palabras_guion} palabras, "
+                    f"escenarios={escenarios_usados}."
+                )
+
+                return (
+                    {
+                        "escenas": escenas,
+                        "guion_texto": guion_texto,
+                        "premisa": premisa,
+                        "metadata": {
+                            "title": titulo,
+                            "description": descripcion,
+                            "tags": tags,
+                        },
+                    },
+                    fallos_503,
+                )
+            except Exception as exc:
+                dur_modelo = time.monotonic() - inicio_intento
+                detalle = str(exc).replace("\n", " ")[:240]
+                errores_por_modelo.append(f"{etiqueta_ronda}/{modelo}: {detalle}")
+                if es_error_503(exc):
+                    fallos_503.append(modelo)
+
+                if es_error_saturacion_o_cuota(exc):
+                    print(
+                        f"  Aviso: '{modelo}' saturado o sin cuota tras {dur_modelo:.1f}s ({detalle}). "
+                        "Saltando inmediatamente al siguiente modelo..."
+                    )
+                else:
+                    print(
+                        f"  Aviso: fallo o validación en '{modelo}' tras {dur_modelo:.1f}s ({detalle}). "
+                        "Probando siguiente modelo..."
+                    )
+        return None, fallos_503
+
+    resultado, modelos_503 = _ejecutar_ronda(modelos_cascada, "Ronda 1")
+    if resultado is not None:
+        return resultado
+
+    if len(modelos_503) == len(modelos_cascada) and modelos_503:
         transcurrido_global = time.monotonic() - inicio_global
-        if transcurrido_global >= MAX_TIEMPO_TOTAL_GUION_SEG:
+        if transcurrido_global + ESPERA_REINTENTO_503_SEG < MAX_TIEMPO_TOTAL_GUION_SEG:
             print(
-                f"Alcanzado presupuesto máximo de tiempo ({MAX_TIEMPO_TOTAL_GUION_SEG}s); "
-                "abortando intentos restantes."
+                f"Todos los modelos fallaron por 503 en la primera ronda. "
+                f"Esperando {ESPERA_REINTENTO_503_SEG}s antes de reintentar ({modelos_503})..."
             )
-            break
-
-        inicio_intento = time.monotonic()
-        try:
-            print(f"[{idx}/{len(modelos_cascada)}] Solicitando guion 3D al modelo '{modelo}'...")
-            interaction = client.interactions.create(
-                model=modelo,
-                system_instruction=system_instruction,
-                input=prompt,
-                response_format={
-                    "type": "text",
-                    "mime_type": "application/json",
-                    "schema": RESPONSE_SCHEMA,
-                },
-                timeout=TIMEOUT_INTENTO_SEG,
-            )
-
-            if not interaction.output_text:
-                raise RuntimeError(f"'{modelo}' no devolvió texto en la respuesta.")
-
-            datos = extraer_json_respuesta(interaction.output_text)
-            escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []))
-
-            titulo = limpiar_titulo_short(str(datos.get("title", "")))
-            if not titulo:
-                raise RuntimeError("El título generado está vacío.")
-
-            descripcion = str(datos.get("description", "")).strip()
-            if "#shorts" not in descripcion.lower():
-                descripcion = f"{descripcion} #Shorts".strip()
-            tags = [str(t).strip().lstrip("#") for t in datos.get("tags", []) if str(t).strip()]
-            premisa = str(datos.get("premisa", "")).strip() or titulo
-
-            dur_modelo = time.monotonic() - inicio_intento
-            palabras_guion = len(guion_texto.split())
-            escenarios_usados = sorted({e["escenario"] for e in escenas})
+            time.sleep(ESPERA_REINTENTO_503_SEG)
+            resultado_reintento, _ = _ejecutar_ronda(modelos_503, "Ronda 2")
+            if resultado_reintento is not None:
+                return resultado_reintento
+        else:
             print(
-                f"Guion 3D generado con '{modelo}' en {dur_modelo:.1f}s: "
-                f"{len(escenas)} escenas, {palabras_guion} palabras, "
-                f"escenarios={escenarios_usados}."
+                "Todos los modelos fallaron por 503, pero no queda presupuesto de tiempo "
+                f"para esperar {ESPERA_REINTENTO_503_SEG}s y ejecutar la segunda ronda."
             )
-
-            return {
-                "escenas": escenas,
-                "guion_texto": guion_texto,
-                "premisa": premisa,
-                "metadata": {
-                    "title": titulo,
-                    "description": descripcion,
-                    "tags": tags,
-                },
-            }
-        except Exception as exc:
-            dur_modelo = time.monotonic() - inicio_intento
-            detalle = str(exc).replace("\n", " ")[:240]
-            errores_por_modelo.append(f"{modelo}: {detalle}")
-
-            if es_error_saturacion_o_cuota(exc):
-                print(
-                    f"  Aviso: '{modelo}' saturado o sin cuota tras {dur_modelo:.1f}s ({detalle}). "
-                    "Saltando inmediatamente al siguiente modelo..."
-                )
-            else:
-                print(
-                    f"  Aviso: fallo o validación en '{modelo}' tras {dur_modelo:.1f}s ({detalle}). "
-                    "Probando siguiente modelo..."
-                )
 
     resumen_errores = " | ".join(errores_por_modelo)
     raise RuntimeError(
