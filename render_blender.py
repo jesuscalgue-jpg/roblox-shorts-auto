@@ -5288,14 +5288,14 @@ def configurar_camara_dinamica(
 # Perfil equilibrado para GitHub Actions (CPU llvmpipe, Shorts de ~1:40-1:55 con multitudes en <3,5-4 h, tope seguro <5 h)
 PERFIL_CI_MUESTRAS_TAA = 4
 PERFIL_CI_FPS = 24
-PERFIL_CI_RESOLUCION_PCT = 58
+PERFIL_CI_RESOLUCION_PCT = 60
 
 
 def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
     """
     Configura EEVEE para Blender 5.3.1 (1080x1920, 24 FPS):
     - En local: 100% resolución, 24 TAA samples, sombras máximas, Fast GI, Raytracing y overscan activos.
-    - En CI (CPU, GITHUB_ACTIONS=='true'): 24 FPS fluidos, 58% resolución (626x1114 -> reescalado
+    - En CI (CPU, GITHUB_ACTIONS=='true'): 24 FPS fluidos, 60% resolución (648x1152 -> reescalado
       Lanczos a 1080x1920 en unir_clips.py), 4 TAA samples, iluminación de 3 puntos + sombras básicas
       limpias (pool 512, 1x4, scale 0.5), y desactiva por defecto Raytracing (salvo BLENDER_RAYTRACING=1),
       Fast GI y overscan para renderizar ~115 s con multitudes en ~2,5-3,6 h (siempre < 5 h).
@@ -5421,7 +5421,16 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
     scene.render.fps_base = 1.0
     scene.render.resolution_x = 1080
     scene.render.resolution_y = 1920
-    scene.render.resolution_percentage = res_ci_eff if es_ci else 100
+    res_pct = res_ci_eff if es_ci else 100
+    # Salvaguarda: H.264/FFmpeg exige ancho y alto efectivos divisibles por 2
+    ancho_eff = (scene.render.resolution_x * res_pct) // 100
+    alto_eff = (scene.render.resolution_y * res_pct) // 100
+    if ancho_eff % 2 != 0 or alto_eff % 2 != 0:
+        scene.render.resolution_x = max(2, ancho_eff - (ancho_eff % 2))
+        scene.render.resolution_y = max(2, alto_eff - (alto_eff % 2))
+        scene.render.resolution_percentage = 100
+    else:
+        scene.render.resolution_percentage = res_pct
 
     scene.frame_start = 1
     if es_ci:
