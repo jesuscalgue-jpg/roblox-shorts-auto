@@ -1,45 +1,74 @@
 [
   {
     "id": "escena_1",
-    "texto": "Un brillante diamante gigante apareció flotando misteriosamente sobre la arena dorada de la playa.",
+    "texto": "En este pueblo está prohibido pisar el suelo del banco con zapatos.",
     "tipo_voz": "narrador",
-    "escenario": "playa",
-    "camara": "orilla_mar",
-    "enfoque": "diamante",
+    "escenario": "banco",
+    "camara": "plano_general",
+    "enfoque": "carlos",
     "movimiento": "zoom_in",
-    "duracion": 5.25,
+    "duracion": 3.333333,
     "personajes": [
       {
-        "nombre": "lucas",
+        "nombre": "carlos",
         "posicion": [
-          0.35,
-          4.65,
+          0.0,
+          -9.2,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "hablar",
         "emocion": "sorprendido",
         "pelo": true,
-        "accesorio": "gafas",
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
-        },
-        "prop_mano": "diamante"
-      }
-    ],
-    "props_escena": [
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
+      },
       {
-        "tipo": "diamante",
+        "nombre": "sofia",
         "posicion": [
-          0.15,
-          0.65,
+          0.0,
+          0.2,
           0.0
         ],
-        "rotacion_z": 0.0
+        "rotacion_z": 90.0,
+        "accion": "cruzar_brazos",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#E74C3C",
+          "mat_pantalon": "#7F8C8D",
+          "mat_pelo": "#553311",
+          "mat_accesorio": "#FFFFFF"
+        }
+      }
+    ],
+    "vecinos": [
+      {
+        "nombre": "vecino1",
+        "accion": "mirar_lados",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino2",
+        "accion": "asustarse",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino3",
+        "accion": "saludar",
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino4",
+        "accion": "cruzar_brazos",
+        "emocion": "neutral"
       }
     ],
     "audio": "voz_escena_1.mp3",
@@ -47,546 +76,712 @@
     "subtitulos": [
       {
         "inicio": 0.0,
-        "fin": 1.147,
-        "texto": "Un brillante diamante"
+        "fin": 0.923,
+        "texto": "En este pueblo está"
       },
       {
-        "inicio": 1.147,
-        "fin": 2.052,
-        "texto": "gigante apareció"
+        "inicio": 0.923,
+        "fin": 2.134,
+        "texto": "prohibido pisar el suelo"
       },
       {
-        "inicio": 2.052,
-        "fin": 3.44,
-        "texto": "flotando misteriosamente"
-      },
-      {
-        "inicio": 3.44,
-        "fin": 4.526,
-        "texto": "sobre la arena dorada"
-      },
-      {
-        "inicio": 4.526,
-        "fin": 5.17,
-        "texto": "de la playa."
+        "inicio": 2.134,
+        "fin": 3.27,
+        "texto": "del banco con zapatos."
       }
     ]
   },
   {
     "id": "escena_2",
-    "texto": "Este tesoro es mío y nadie me lo va a quitar.",
-    "tipo_voz": "personaje",
-    "escenario": "playa",
-    "camara": "primer_plano",
-    "enfoque": "lucas",
+    "texto": "Todos los vecinos deben entrar arrastrándose como gusanos.",
+    "tipo_voz": "narrador",
+    "escenario": "banco",
+    "camara": "entrada",
+    "enfoque": "sofia",
     "movimiento": "fijo",
-    "duracion": 3.666667,
+    "duracion": 3.416667,
     "personajes": [
       {
-        "nombre": "lucas",
+        "nombre": "sofia",
         "posicion": [
-          0.15,
-          0.65,
+          0.0,
+          -9.2,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "celebrar",
-        "emocion": "feliz",
+        "accion": "caminar",
+        "emocion": "neutral",
         "pelo": true,
         "accesorio": "gafas",
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
-        },
-        "prop_mano": "diamante"
-      }
-    ],
-    "hablante": "lucas",
-    "audio": "voz_escena_2.mp3",
-    "voz_usada": "gemini-3.8-flash-tts:Fenrir",
-    "subtitulos": [
-      {
-        "inicio": 0.0,
-        "fin": 1.53,
-        "texto": "Este tesoro es mío"
-      },
-      {
-        "inicio": 1.53,
-        "fin": 2.55,
-        "texto": "y nadie me lo"
-      },
-      {
-        "inicio": 2.55,
-        "fin": 3.61,
-        "texto": "va a quitar."
-      }
-    ]
-  },
-  {
-    "id": "escena_3",
-    "texto": "Lucas salió corriendo con el objeto brillante cruzando la zona de sombrillas hacia el paseo.",
-    "tipo_voz": "narrador",
-    "escenario": "playa",
-    "camara": "chiringuito",
-    "enfoque": "lucas",
-    "movimiento": "follow",
-    "duracion": 4.291667,
-    "personajes": [
-      {
-        "nombre": "lucas",
-        "posicion": [
-          2.1,
-          1.35,
-          0.0
-        ],
-        "rotacion_z": 90.0,
-        "accion": "correr_a",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": "gafas",
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
-        },
-        "prop_mano": "diamante",
-        "destino": "entrada"
-      }
-    ],
-    "audio": "voz_escena_3.mp3",
-    "voz_usada": "gemini-3.8-flash-tts:Puck",
-    "subtitulos": [
-      {
-        "inicio": 0.0,
-        "fin": 1.026,
-        "texto": "Lucas salió corriendo"
-      },
-      {
-        "inicio": 1.026,
-        "fin": 2.105,
-        "texto": "con el objeto brillante"
-      },
-      {
-        "inicio": 2.105,
-        "fin": 2.969,
-        "texto": "cruzando la zona de"
-      },
-      {
-        "inicio": 2.969,
-        "fin": 3.886,
-        "texto": "sombrillas hacia el"
-      },
-      {
-        "inicio": 3.886,
-        "fin": 4.25,
-        "texto": "paseo."
-      }
-    ]
-  },
-  {
-    "id": "escena_4",
-    "texto": "Al llegar al parque, el alcalde apareció bloqueando el camino con una sonrisa sospechosa.",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "camara": "fuente",
-    "enfoque": "alcalde",
-    "movimiento": "zoom_dramatico",
-    "duracion": 4.541667,
-    "personajes": [
-      {
-        "nombre": "lucas",
-        "posicion": [
-          0.0,
-          -4.8,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "asustarse",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": "gafas",
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
-        },
-        "prop_mano": "diamante"
-      },
-      {
-        "nombre": "alcalde",
-        "posicion": [
-          0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "cruzar_brazos",
-        "emocion": "enfadado",
-        "pelo": false,
-        "accesorio": "corona",
-        "materiales": {
-          "mat_piel": "#FFBB88",
-          "mat_camiseta": "#990000",
-          "mat_pantalon": "#111111",
-          "mat_accesorio": "#FFCC00"
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#E74C3C",
+          "mat_pantalon": "#7F8C8D",
+          "mat_pelo": "#553311",
+          "mat_accesorio": "#FFFFFF"
         }
-      }
-    ],
-    "audio": "voz_escena_4.mp3",
-    "voz_usada": "gemini-3.8-flash-tts:Puck",
-    "subtitulos": [
-      {
-        "inicio": 0.0,
-        "fin": 0.993,
-        "texto": "Al llegar al parque,"
       },
       {
-        "inicio": 0.993,
-        "fin": 1.986,
-        "texto": "el alcalde apareció"
-      },
-      {
-        "inicio": 1.986,
-        "fin": 3.213,
-        "texto": "bloqueando el camino con"
-      },
-      {
-        "inicio": 3.213,
-        "fin": 4.48,
-        "texto": "una sonrisa sospechosa."
-      }
-    ]
-  },
-  {
-    "id": "escena_5",
-    "texto": "Entrégamelo ahora mismo o confiscaré todas tus cosas del inventario.",
-    "tipo_voz": "personaje",
-    "escenario": "parque",
-    "camara": "primer_plano",
-    "enfoque": "alcalde",
-    "movimiento": "zoom_in",
-    "duracion": 4.458333,
-    "personajes": [
-      {
-        "nombre": "alcalde",
+        "nombre": "carlos",
         "posicion": [
           0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "senalar",
-        "emocion": "enfadado",
-        "pelo": false,
-        "accesorio": "corona",
-        "materiales": {
-          "mat_piel": "#FFBB88",
-          "mat_camiseta": "#990000",
-          "mat_pantalon": "#111111",
-          "mat_accesorio": "#FFCC00"
-        }
-      }
-    ],
-    "hablante": "alcalde",
-    "audio": "voz_escena_5.mp3",
-    "voz_usada": "gemini-3.8-flash-lite-tts:Fenrir",
-    "subtitulos": [
-      {
-        "inicio": 0.0,
-        "fin": 1.545,
-        "texto": "Entrégamelo ahora mismo"
-      },
-      {
-        "inicio": 1.545,
-        "fin": 2.942,
-        "texto": "o confiscaré todas tus"
-      },
-      {
-        "inicio": 2.942,
-        "fin": 4.38,
-        "texto": "cosas del inventario."
-      }
-    ]
-  },
-  {
-    "id": "escena_6",
-    "texto": "Para escapar del alcalde, Lucas se metió corriendo dentro de la tienda de antigüedades.",
-    "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "camara": "plano_general",
-    "enfoque": "lucas",
-    "movimiento": "follow",
-    "duracion": 4.208333,
-    "personajes": [
-      {
-        "nombre": "lucas",
-        "posicion": [
-          0.45,
-          -7.8,
-          0.0
-        ],
-        "rotacion_z": 90.0,
-        "accion": "correr_a",
-        "emocion": "sorprendido",
-        "pelo": true,
-        "accesorio": "gafas",
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
-        },
-        "prop_mano": "diamante",
-        "destino": "mostrador"
-      }
-    ],
-    "audio": "voz_escena_6.mp3",
-    "voz_usada": "gemini-3.8-flash-lite-tts:Puck",
-    "subtitulos": [
-      {
-        "inicio": 0.0,
-        "fin": 0.778,
-        "texto": "Para escapar del"
-      },
-      {
-        "inicio": 0.778,
-        "fin": 1.888,
-        "texto": "alcalde, Lucas se metió"
-      },
-      {
-        "inicio": 1.888,
-        "fin": 2.944,
-        "texto": "corriendo dentro de la"
-      },
-      {
-        "inicio": 2.944,
-        "fin": 4.15,
-        "texto": "tienda de antigüedades."
-      }
-    ]
-  },
-  {
-    "id": "escena_7",
-    "texto": "No me atrapas ni aunque vueles.",
-    "tipo_voz": "personaje",
-    "escenario": "tienda",
-    "camara": "frontal_mostrador",
-    "enfoque": "lucas",
-    "movimiento": "fijo",
-    "duracion": 2.041667,
-    "personajes": [
-      {
-        "nombre": "lucas",
-        "posicion": [
-          1.5,
-          -1.55,
+          0.2,
           0.0
         ],
         "rotacion_z": 180.0,
         "accion": "gesticular",
         "emocion": "feliz",
         "pelo": true,
-        "accesorio": "gafas",
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
-        },
-        "prop_mano": "diamante"
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
       }
     ],
-    "hablante": "lucas",
-    "props_escena": [
+    "vecinos": [
       {
-        "tipo": "caja_misteriosa",
+        "nombre": "vecino1",
+        "accion": "gesticular",
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino2",
+        "accion": "hablar",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino3",
+        "accion": "mirar_lados",
+        "emocion": "sorprendido"
+      }
+    ],
+    "audio": "voz_escena_2.mp3",
+    "voz_usada": "gemini-3.8-flash-tts:Puck",
+    "subtitulos": [
+      {
+        "inicio": 0.0,
+        "fin": 1.306,
+        "texto": "Todos los vecinos deben"
+      },
+      {
+        "inicio": 1.306,
+        "fin": 2.546,
+        "texto": "entrar arrastrándose"
+      },
+      {
+        "inicio": 2.546,
+        "fin": 3.37,
+        "texto": "como gusanos."
+      }
+    ]
+  },
+  {
+    "id": "escena_3",
+    "texto": "¡Menos mal que traje mis rodilleras especiales!",
+    "tipo_voz": "personaje",
+    "escenario": "banco",
+    "camara": "primer_plano",
+    "enfoque": "carlos",
+    "movimiento": "zoom_in",
+    "duracion": 2.833333,
+    "personajes": [
+      {
+        "nombre": "carlos",
         "posicion": [
-          -1.95,
-          3.85,
+          0.0,
+          0.2,
           0.0
         ],
-        "rotacion_z": 45.0
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        },
+        "prop_mano": "mochila"
       }
     ],
-    "audio": "voz_escena_7.mp3",
+    "hablante": "carlos",
+    "audio": "voz_escena_3.mp3",
     "voz_usada": "gemini-3.8-flash-lite-tts:Fenrir",
     "subtitulos": [
       {
         "inicio": 0.0,
-        "fin": 0.975,
-        "texto": "No me atrapas ni"
+        "fin": 1.128,
+        "texto": "¡Menos mal que traje"
       },
       {
-        "inicio": 0.975,
+        "inicio": 1.128,
         "fin": 1.99,
-        "texto": "aunque vueles."
+        "texto": "mis rodilleras"
+      },
+      {
+        "inicio": 1.99,
+        "fin": 2.76,
+        "texto": "especiales!"
       }
     ]
   },
   {
-    "id": "escena_8",
-    "texto": "Dentro de la tienda descubrió una puerta oculta detrás de la estantería principal.",
+    "id": "escena_4",
+    "texto": "Incluso la abuela cumple la regla con mucho estilo.",
     "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "camara": "lateral_bajo",
-    "enfoque": "lucas",
-    "movimiento": "zoom_in",
-    "duracion": 4.0,
+    "escenario": "banco",
+    "camara": "general",
+    "enfoque": "abuela",
+    "movimiento": "follow",
+    "duracion": 3.416667,
     "personajes": [
       {
-        "nombre": "lucas",
+        "nombre": "abuela",
         "posicion": [
-          -1.95,
-          3.85,
+          -2.65,
+          -0.8,
           0.0
         ],
-        "rotacion_z": 0.0,
-        "accion": "mirar_lados",
-        "emocion": "sorprendido",
+        "rotacion_z": 45.0,
+        "accion": "caminar_a",
+        "emocion": "feliz",
         "pelo": true,
         "accesorio": "gafas",
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
+          "mat_piel": "#F5CBA7",
+          "mat_camiseta": "#9B59B6",
+          "mat_pantalon": "#8E44AD",
+          "mat_pelo": "#BDC3C7",
+          "mat_accesorio": "#E74C3C"
         },
-        "prop_mano": "diamante"
-      }
-    ],
-    "audio": "voz_escena_8.mp3",
-    "voz_usada": "gemini-3.8-flash-lite-tts:Puck",
-    "subtitulos": [
-      {
-        "inicio": 0.0,
-        "fin": 0.891,
-        "texto": "Dentro de la tienda"
+        "prop_mano": "mochila",
+        "destino": "mostrador"
       },
       {
-        "inicio": 0.891,
-        "fin": 1.894,
-        "texto": "descubrió una puerta"
-      },
-      {
-        "inicio": 1.894,
-        "fin": 2.786,
-        "texto": "oculta detrás de la"
-      },
-      {
-        "inicio": 2.786,
-        "fin": 3.94,
-        "texto": "estantería principal."
-      }
-    ]
-  },
-  {
-    "id": "escena_9",
-    "texto": "Siguiendo el pasaje secreto, llegó directo a la lujosa mansión abandonada del pueblo.",
-    "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "camara": "entrada",
-    "enfoque": "lucas",
-    "movimiento": "follow",
-    "duracion": 5.25,
-    "personajes": [
-      {
-        "nombre": "lucas",
+        "nombre": "carlos",
         "posicion": [
           0.0,
-          -8.6,
+          0.2,
           0.0
         ],
         "rotacion_z": 90.0,
-        "accion": "caminar_a",
-        "emocion": "neutral",
+        "accion": "senalar",
+        "emocion": "sorprendido",
         "pelo": true,
-        "accesorio": "gafas",
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
-        },
-        "prop_mano": "diamante",
-        "destino": "centro"
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
       }
     ],
-    "audio": "voz_escena_9.mp3",
+    "mascotas": [
+      {
+        "nombre": "firulais",
+        "posicion": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "mover_cola"
+      }
+    ],
+    "vecinos": [
+      {
+        "nombre": "vecino1",
+        "accion": "saludar",
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino2",
+        "accion": "caminar",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino3",
+        "accion": "celebrar",
+        "emocion": "feliz"
+      }
+    ],
+    "audio": "voz_escena_4.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.006,
-        "texto": "Siguiendo el pasaje"
+        "fin": 1.251,
+        "texto": "Incluso la abuela cumple"
       },
       {
-        "inicio": 1.021,
-        "fin": 2.368,
-        "texto": "secreto, llegó directo a"
+        "inicio": 1.266,
+        "fin": 2.122,
+        "texto": "la regla con mucho"
       },
       {
-        "inicio": 2.383,
-        "fin": 3.26,
-        "texto": "la lujosa mansión"
-      },
-      {
-        "inicio": 3.275,
-        "fin": 4.387,
-        "texto": "abandonada del pueblo."
+        "inicio": 2.137,
+        "fin": 2.59,
+        "texto": "estilo."
       }
     ]
   },
   {
-    "id": "escena_10",
-    "texto": "Al colocar el diamante sobre la chimenea, la mansión entera comenzó a flotar.",
+    "id": "escena_5",
+    "texto": "Pero el cajero principal odia esa norma absurda.",
     "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "camara": "salon_sofa",
-    "enfoque": "diamante",
-    "movimiento": "shake",
-    "duracion": 5.0,
+    "escenario": "banco",
+    "camara": "frontal_mostrador",
+    "enfoque": "cajero",
+    "movimiento": "zoom_dramatico",
+    "duracion": 3.416667,
     "personajes": [
       {
-        "nombre": "lucas",
+        "nombre": "cajero",
         "posicion": [
-          0.15,
-          0.75,
+          -3.35,
+          5.15,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "cruzar_brazos",
+        "emocion": "enfadado",
+        "pelo": true,
+        "accesorio": "auriculares",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#27AE60",
+          "mat_pantalon": "#16A085",
+          "mat_pelo": "#111111",
+          "mat_accesorio": "#F1C40F"
+        }
+      }
+    ],
+    "audio": "voz_escena_5.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.196,
+        "texto": "Pero el cajero principal"
+      },
+      {
+        "inicio": 1.211,
+        "fin": 2.579,
+        "texto": "odia esa norma absurda."
+      }
+    ]
+  },
+  {
+    "id": "escena_6",
+    "texto": "¡Hoy voy a caminar de pie pase lo que pase!",
+    "tipo_voz": "personaje",
+    "escenario": "banco",
+    "camara": "contraplano",
+    "enfoque": "cajero",
+    "movimiento": "shake",
+    "duracion": 3.0,
+    "personajes": [
+      {
+        "nombre": "cajero",
+        "posicion": [
+          -3.35,
+          5.15,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "enfadado",
+        "pelo": true,
+        "accesorio": "auriculares",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#27AE60",
+          "mat_pantalon": "#16A085",
+          "mat_pelo": "#111111",
+          "mat_accesorio": "#F1C40F"
+        },
+        "prop_mano": "dinero"
+      },
+      {
+        "nombre": "carlos",
+        "posicion": [
+          0.0,
+          0.2,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "asustarse",
         "emocion": "sorprendido",
         "pelo": true,
-        "accesorio": "gafas",
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
         }
       }
     ],
-    "props_escena": [
+    "hablante": "cajero",
+    "vecinos": [
       {
-        "tipo": "diamante",
+        "nombre": "vecino1",
+        "accion": "asustarse",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino2",
+        "accion": "mirar_lados",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino3",
+        "accion": "gesticular",
+        "emocion": "enfadado"
+      },
+      {
+        "nombre": "vecino4",
+        "accion": "cruzar_brazos",
+        "emocion": "neutral"
+      }
+    ],
+    "audio": "voz_escena_6.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.097,
+        "fin": 0.942,
+        "texto": "¡Hoy voy a caminar"
+      },
+      {
+        "inicio": 0.957,
+        "fin": 1.544,
+        "texto": "de pie pase lo"
+      },
+      {
+        "inicio": 1.559,
+        "fin": 2.146,
+        "texto": "que pase!"
+      }
+    ]
+  },
+  {
+    "id": "escena_7",
+    "texto": "El cajero dio un paso en falso frente a todos.",
+    "tipo_voz": "narrador",
+    "escenario": "banco",
+    "camara": "esquina_alta",
+    "enfoque": "cajero",
+    "movimiento": "zoom_out",
+    "duracion": 3.25,
+    "personajes": [
+      {
+        "nombre": "cajero",
         "posicion": [
-          8.4,
-          1.15,
+          -3.15,
+          2.15,
           0.0
         ],
-        "rotacion_z": 0.0
+        "rotacion_z": 90.0,
+        "accion": "caminar_a",
+        "emocion": "enfadado",
+        "pelo": true,
+        "accesorio": "auriculares",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#27AE60",
+          "mat_pantalon": "#16A085",
+          "mat_pelo": "#111111",
+          "mat_accesorio": "#F1C40F"
+        },
+        "destino": "centro"
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "firulais",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "quieto"
+      }
+    ],
+    "audio": "voz_escena_7.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.883,
+        "texto": "El cajero dio un"
+      },
+      {
+        "inicio": 0.898,
+        "fin": 1.865,
+        "texto": "paso en falso frente"
+      },
+      {
+        "inicio": 1.88,
+        "fin": 2.434,
+        "texto": "a todos."
+      }
+    ]
+  },
+  {
+    "id": "escena_8",
+    "texto": "¡Se activó la alarma secreta de seguridad del banco!",
+    "tipo_voz": "narrador",
+    "escenario": "banco",
+    "camara": "boveda",
+    "enfoque": "carlos",
+    "movimiento": "shake",
+    "duracion": 3.541667,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "asustarse",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
+      },
+      {
+        "nombre": "sofia",
+        "posicion": [
+          0.0,
+          8.2,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#E74C3C",
+          "mat_pantalon": "#7F8C8D",
+          "mat_pelo": "#553311",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "destino": "entrada"
+      }
+    ],
+    "vecinos": [
+      {
+        "nombre": "vecino1",
+        "accion": "asustarse",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino2",
+        "accion": "caminar",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino3",
+        "accion": "mirar_lados",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino4",
+        "accion": "hablar",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino5",
+        "accion": "caminar",
+        "emocion": "sorprendido"
+      }
+    ],
+    "audio": "voz_escena_8.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.084,
+        "texto": "¡Se activó la alarma"
+      },
+      {
+        "inicio": 1.099,
+        "fin": 2.245,
+        "texto": "secreta de seguridad del"
+      },
+      {
+        "inicio": 2.26,
+        "fin": 2.679,
+        "texto": "banco!"
+      }
+    ]
+  },
+  {
+    "id": "escena_9",
+    "texto": "¡Corran todos hacia la gran calle principal!",
+    "tipo_voz": "personaje",
+    "escenario": "gran_calle",
+    "camara": "plano_general",
+    "enfoque": "sofia",
+    "movimiento": "follow",
+    "duracion": 2.875,
+    "personajes": [
+      {
+        "nombre": "sofia",
+        "posicion": [
+          0.0,
+          -4.2,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#E74C3C",
+          "mat_pantalon": "#7F8C8D",
+          "mat_pelo": "#553311",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "destino": "centro"
+      },
+      {
+        "nombre": "carlos",
+        "posicion": [
+          0.0,
+          14.5,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        },
+        "destino": "centro"
+      }
+    ],
+    "hablante": "sofia",
+    "vecinos": [
+      {
+        "nombre": "vecino1",
+        "accion": "caminar",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino2",
+        "accion": "asustarse",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino3",
+        "accion": "saludar",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino4",
+        "accion": "mirar_lados",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino5",
+        "accion": "gesticular",
+        "emocion": "enfadado"
+      }
+    ],
+    "audio": "voz_escena_9.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.006,
+        "texto": "¡Corran todos hacia la"
+      },
+      {
+        "inicio": 1.021,
+        "fin": 2.043,
+        "texto": "gran calle principal!"
+      }
+    ]
+  },
+  {
+    "id": "escena_10",
+    "texto": "La persecución cruzó velozmente enfrente de la tienda.",
+    "tipo_voz": "narrador",
+    "escenario": "tienda",
+    "camara": "general",
+    "enfoque": "carlos",
+    "movimiento": "paneo_rapido",
+    "duracion": 3.625,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          0.45,
+          -7.8,
+          0.0
+        ],
+        "rotacion_z": 45.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        },
+        "destino": "mostrador"
+      },
+      {
+        "nombre": "tenderos",
+        "posicion": [
+          1.5,
+          1.45,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "asustarse",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#F1C40F",
+          "mat_pantalon": "#34495E",
+          "mat_pelo": "#442211"
+        }
       }
     ],
     "audio": "voz_escena_10.mp3",
@@ -594,41 +789,781 @@
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.173,
-        "texto": "Al colocar el diamante"
+        "fin": 1.162,
+        "texto": "La persecución cruzó"
       },
       {
-        "inicio": 1.188,
-        "fin": 2.048,
-        "texto": "sobre la chimenea,"
+        "inicio": 1.177,
+        "fin": 2.211,
+        "texto": "velozmente enfrente de"
       },
       {
-        "inicio": 2.349,
-        "fin": 3.138,
-        "texto": "la mansión entera"
-      },
-      {
-        "inicio": 3.153,
-        "fin": 4.186,
-        "texto": "comenzó a flotar."
+        "inicio": 2.226,
+        "fin": 2.769,
+        "texto": "la tienda."
       }
     ]
   },
   {
     "id": "escena_11",
-    "texto": "Ahora esta isla flotante es nuestra base secreta.",
+    "texto": "¡Nadie puede escapar de las reglas del alcalde!",
     "tipo_voz": "personaje",
-    "escenario": "mansion",
-    "camara": "primer_plano",
-    "enfoque": "lucas",
-    "movimiento": "fijo",
-    "duracion": 3.458333,
+    "escenario": "tienda",
+    "camara": "contraplano",
+    "enfoque": "tenderos",
+    "movimiento": "zoom_dramatico",
+    "duracion": 3.125,
     "personajes": [
       {
-        "nombre": "lucas",
+        "nombre": "tenderos",
+        "posicion": [
+          1.5,
+          1.45,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "enfadado",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#F1C40F",
+          "mat_pantalon": "#34495E",
+          "mat_pelo": "#442211"
+        }
+      }
+    ],
+    "hablante": "tenderos",
+    "audio": "voz_escena_11.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.097,
+        "fin": 1.165,
+        "texto": "¡Nadie puede escapar de"
+      },
+      {
+        "inicio": 1.18,
+        "fin": 2.291,
+        "texto": "las reglas del alcalde!"
+      }
+    ]
+  },
+  {
+    "id": "escena_12",
+    "texto": "El alboroto llegó directo hasta el parque central.",
+    "tipo_voz": "narrador",
+    "escenario": "parque",
+    "camara": "fuente",
+    "enfoque": "carlos",
+    "movimiento": "follow",
+    "duracion": 3.375,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          0.0,
+          0.45,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        },
+        "destino": "banco_izq"
+      },
+      {
+        "nombre": "sofia",
+        "posicion": [
+          0.0,
+          -4.8,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#E74C3C",
+          "mat_pantalon": "#7F8C8D",
+          "mat_pelo": "#553311",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "destino": "centro"
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "firulais",
+        "posicion": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "caminar"
+      }
+    ],
+    "vecinos": [
+      {
+        "nombre": "vecino1",
+        "accion": "asustarse",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino2",
+        "accion": "mirar_lados",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino3",
+        "accion": "gesticular",
+        "emocion": "enfadado"
+      },
+      {
+        "nombre": "vecino4",
+        "accion": "caminar",
+        "emocion": "sorprendido"
+      }
+    ],
+    "audio": "voz_escena_12.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.984,
+        "texto": "El alboroto llegó"
+      },
+      {
+        "inicio": 0.999,
+        "fin": 1.966,
+        "texto": "directo hasta el parque"
+      },
+      {
+        "inicio": 1.981,
+        "fin": 2.523,
+        "texto": "central."
+      }
+    ]
+  },
+  {
+    "id": "escena_13",
+    "texto": "El perrito del alcalde bloqueaba el único camino disponible.",
+    "tipo_voz": "narrador",
+    "escenario": "parque",
+    "camara": "esquina_alta",
+    "enfoque": "firulais",
+    "movimiento": "zoom_in",
+    "duracion": 3.833333,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          -2.35,
+          1.2,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "firulais",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "quieto"
+      }
+    ],
+    "vecinos": [
+      {
+        "nombre": "vecino_1",
+        "accion": "mirar_lados",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino_2",
+        "accion": "hablar",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino_3",
+        "accion": "gesticular",
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino_4",
+        "accion": "saludar",
+        "emocion": "sorprendido"
+      }
+    ],
+    "audio": "voz_escena_13.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.151,
+        "texto": "El perrito del alcalde"
+      },
+      {
+        "inicio": 1.166,
+        "fin": 1.977,
+        "texto": "bloqueaba el único"
+      },
+      {
+        "inicio": 1.992,
+        "fin": 3.014,
+        "texto": "camino disponible."
+      }
+    ]
+  },
+  {
+    "id": "escena_14",
+    "texto": "¡Guau! ¡Aquí nadie pasa sin una galleta!",
+    "tipo_voz": "personaje",
+    "escenario": "parque",
+    "camara": "primer_plano",
+    "enfoque": "firulais",
+    "movimiento": "zoom_in",
+    "duracion": 3.708333,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          -2.35,
+          1.2,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "accion": "pensar",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
+      }
+    ],
+    "hablante": "firulais",
+    "mascotas": [
+      {
+        "nombre": "firulais",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "mover_cola"
+      }
+    ],
+    "vecinos": [
+      {
+        "nombre": "vecino_1",
+        "accion": "mirar_lados",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino_2",
+        "accion": "hablar",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino_3",
+        "accion": "gesticular",
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino_4",
+        "accion": "saludar",
+        "emocion": "sorprendido"
+      }
+    ],
+    "audio": "voz_escena_14.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.117,
+        "fin": 0.485,
+        "texto": "¡Guau!"
+      },
+      {
+        "inicio": 1.306,
+        "fin": 2.217,
+        "texto": "¡Aquí nadie pasa sin"
+      },
+      {
+        "inicio": 2.232,
+        "fin": 2.852,
+        "texto": "una galleta!"
+      }
+    ]
+  },
+  {
+    "id": "escena_15",
+    "texto": "De repente apareció el mismísimo alcalde en su lujosa mansión.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "camara": "plano_general",
+    "enfoque": "alcalde",
+    "movimiento": "zoom_dramatico",
+    "duracion": 3.958333,
+    "personajes": [
+      {
+        "nombre": "alcalde",
+        "posicion": [
+          0.0,
+          -8.6,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "caminar_a",
+        "emocion": "enfadado",
+        "pelo": true,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E67E22",
+          "mat_pantalon": "#D35400",
+          "mat_pelo": "#FFFFFF",
+          "mat_accesorio": "#F1C40F"
+        },
+        "prop_mano": "llave",
+        "destino": "centro"
+      },
+      {
+        "nombre": "carlos",
+        "posicion": [
+          -1.15,
+          6.6,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "asustarse",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
+      }
+    ],
+    "audio": "voz_escena_15.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.084,
+        "texto": "De repente apareció el"
+      },
+      {
+        "inicio": 1.099,
+        "fin": 2.211,
+        "texto": "mismísimo alcalde en su"
+      },
+      {
+        "inicio": 2.226,
+        "fin": 3.115,
+        "texto": "lujosa mansión."
+      }
+    ]
+  },
+  {
+    "id": "escena_16",
+    "texto": "¡Nadie arruina las normas financieras de mi banco!",
+    "tipo_voz": "personaje",
+    "escenario": "mansion",
+    "camara": "contraplano",
+    "enfoque": "alcalde",
+    "movimiento": "shake",
+    "duracion": 3.291667,
+    "personajes": [
+      {
+        "nombre": "alcalde",
         "posicion": [
           0.15,
           0.75,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "enfadado",
+        "pelo": true,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E67E22",
+          "mat_pantalon": "#D35400",
+          "mat_pelo": "#FFFFFF",
+          "mat_accesorio": "#F1C40F"
+        },
+        "prop_mano": "llave"
+      }
+    ],
+    "hablante": "alcalde",
+    "audio": "voz_escena_16.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.117,
+        "fin": 0.917,
+        "texto": "¡Nadie arruina las"
+      },
+      {
+        "inicio": 0.932,
+        "fin": 1.932,
+        "texto": "normas financieras de mi"
+      },
+      {
+        "inicio": 1.947,
+        "fin": 2.456,
+        "texto": "banco!"
+      }
+    ]
+  },
+  {
+    "id": "escena_17",
+    "texto": "Nos acorralaron contra la gran escalera dorada de la entrada.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "camara": "escalera",
+    "enfoque": "carlos",
+    "movimiento": "zoom_out",
+    "duracion": 3.833333,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          3.25,
+          3.85,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "accion": "asustarse",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
+      },
+      {
+        "nombre": "sofia",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "cruzar_brazos",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#E74C3C",
+          "mat_pantalon": "#7F8C8D",
+          "mat_pelo": "#553311",
+          "mat_accesorio": "#FFFFFF"
+        }
+      }
+    ],
+    "audio": "voz_escena_17.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.162,
+        "texto": "Nos acorralaron contra"
+      },
+      {
+        "inicio": 1.177,
+        "fin": 2.301,
+        "texto": "la gran escalera dorada"
+      },
+      {
+        "inicio": 2.316,
+        "fin": 3.014,
+        "texto": "de la entrada."
+      }
+    ]
+  },
+  {
+    "id": "escena_18",
+    "texto": "¡Es el fin del camino para ustedes dos!",
+    "tipo_voz": "personaje",
+    "escenario": "mansion",
+    "camara": "primer_plano",
+    "enfoque": "alcalde",
+    "movimiento": "zoom_in",
+    "duracion": 2.791667,
+    "personajes": [
+      {
+        "nombre": "alcalde",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E67E22",
+          "mat_pantalon": "#D35400",
+          "mat_pelo": "#FFFFFF",
+          "mat_accesorio": "#F1C40F"
+        }
+      }
+    ],
+    "hablante": "alcalde",
+    "audio": "voz_escena_18.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.15,
+        "fin": 0.694,
+        "texto": "¡Es el fin del"
+      },
+      {
+        "inicio": 0.709,
+        "fin": 1.954,
+        "texto": "camino para ustedes dos!"
+      }
+    ]
+  },
+  {
+    "id": "escena_19",
+    "texto": "Pero Carlos notó un extraño interruptor debajo del cuadro.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "camara": "salon_sofa",
+    "enfoque": "carlos",
+    "movimiento": "zoom_in",
+    "duracion": 3.75,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          -1.15,
+          10.6,
+          3.85
+        ],
+        "rotacion_z": 0.0,
+        "accion": "senalar",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
+      }
+    ],
+    "audio": "voz_escena_19.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.028,
+        "texto": "Pero Carlos notó un"
+      },
+      {
+        "inicio": 1.043,
+        "fin": 1.977,
+        "texto": "extraño interruptor"
+      },
+      {
+        "inicio": 1.992,
+        "fin": 2.914,
+        "texto": "debajo del cuadro."
+      }
+    ]
+  },
+  {
+    "id": "escena_20",
+    "texto": "¡Esperen, el banco no usa billetes porque es un juego!",
+    "tipo_voz": "personaje",
+    "escenario": "mansion",
+    "camara": "medio",
+    "enfoque": "carlos",
+    "movimiento": "zoom_out",
+    "duracion": 3.708333,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          -1.15,
+          10.6,
+          3.85
+        ],
+        "rotacion_z": 90.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        },
+        "prop_mano": "llave"
+      }
+    ],
+    "hablante": "carlos",
+    "audio": "voz_escena_20.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.1,
+        "fin": 1.313,
+        "texto": "¡Esperen, el banco no"
+      },
+      {
+        "inicio": 1.328,
+        "fin": 2.306,
+        "texto": "usa billetes porque es"
+      },
+      {
+        "inicio": 2.321,
+        "fin": 2.897,
+        "texto": "un juego!"
+      }
+    ]
+  },
+  {
+    "id": "escena_21",
+    "texto": "Al presionar el botón, la pared secreta se abrió por completo.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "camara": "contraplano",
+    "enfoque": "alcalde",
+    "movimiento": "zoom_dramatico",
+    "duracion": 4.208333,
+    "personajes": [
+      {
+        "nombre": "alcalde",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "asustarse",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E67E22",
+          "mat_pantalon": "#D35400",
+          "mat_pelo": "#FFFFFF",
+          "mat_accesorio": "#F1C40F"
+        }
+      }
+    ],
+    "audio": "voz_escena_21.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.166,
+        "texto": "Al presionar el botón,"
+      },
+      {
+        "inicio": 1.456,
+        "fin": 2.368,
+        "texto": "la pared secreta se"
+      },
+      {
+        "inicio": 2.383,
+        "fin": 3.371,
+        "texto": "abrió por completo."
+      }
+    ]
+  },
+  {
+    "id": "escena_22",
+    "texto": "¡La cámara secreta contenía millones de monedas de oro falso!",
+    "tipo_voz": "narrador",
+    "escenario": "banco",
+    "camara": "boveda",
+    "enfoque": "carlos",
+    "movimiento": "zoom_in",
+    "duracion": 4.0,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "celebrar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        },
+        "prop_mano": "dinero"
+      },
+      {
+        "nombre": "sofia",
+        "posicion": [
+          0.0,
+          8.2,
           0.0
         ],
         "rotacion_z": 0.0,
@@ -637,83 +1572,238 @@
         "pelo": true,
         "accesorio": "gafas",
         "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#E74C3C",
+          "mat_pantalon": "#7F8C8D",
+          "mat_pelo": "#553311",
+          "mat_accesorio": "#FFFFFF"
         }
       }
     ],
-    "hablante": "lucas",
-    "audio": "voz_escena_11.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
+    "vecinos": [
       {
-        "inicio": 0.097,
-        "fin": 1.366,
-        "texto": "Ahora esta isla flotante"
+        "nombre": "vecino1",
+        "accion": "celebrar",
+        "emocion": "feliz"
       },
       {
-        "inicio": 1.381,
-        "fin": 2.626,
-        "texto": "es nuestra base secreta."
-      }
-    ]
-  },
-  {
-    "id": "escena_12",
-    "texto": "Desde ese día, el alcalde tuvo que mirar hacia arriba para recuperar su tesoro.",
-    "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "camara": "galeria_alta",
-    "enfoque": "lucas",
-    "movimiento": "zoom_out",
-    "duracion": 5.125,
-    "personajes": [
-      {
-        "nombre": "lucas",
-        "posicion": [
-          -1.15,
-          10.6,
-          3.85
-        ],
-        "rotacion_z": 180.0,
+        "nombre": "vecino2",
         "accion": "saludar",
-        "emocion": "feliz",
-        "pelo": true,
-        "accesorio": "gafas",
-        "materiales": {
-          "mat_piel": "#FFCC99",
-          "mat_camiseta": "#3366CC",
-          "mat_pantalon": "#333333",
-          "mat_pelo": "#332211",
-          "mat_accesorio": "#FFCC00"
-        }
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino3",
+        "accion": "gesticular",
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino4",
+        "accion": "mirar_lados",
+        "emocion": "sorprendido"
       }
     ],
-    "audio": "voz_escena_12.mp3",
+    "audio": "voz_escena_22.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.943,
-        "texto": "Desde ese día,"
+        "fin": 0.984,
+        "texto": "¡La cámara secreta"
       },
       {
-        "inicio": 1.211,
-        "fin": 2.156,
-        "texto": "el alcalde tuvo que"
+        "inicio": 0.999,
+        "fin": 1.943,
+        "texto": "contenía millones de"
       },
       {
-        "inicio": 2.171,
-        "fin": 3.182,
-        "texto": "mirar hacia arriba para"
+        "inicio": 1.958,
+        "fin": 3.148,
+        "texto": "monedas de oro falso!"
+      }
+    ]
+  },
+  {
+    "id": "escena_23",
+    "texto": "¡Ahora el banco es de todos los vecinos!",
+    "tipo_voz": "personaje",
+    "escenario": "banco",
+    "camara": "contraplano",
+    "enfoque": "sofia",
+    "movimiento": "zoom_in",
+    "duracion": 2.916667,
+    "personajes": [
+      {
+        "nombre": "sofia",
+        "posicion": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": "gafas",
+        "materiales": {
+          "mat_piel": "#D1A373",
+          "mat_camiseta": "#E74C3C",
+          "mat_pantalon": "#7F8C8D",
+          "mat_pelo": "#553311",
+          "mat_accesorio": "#FFFFFF"
+        }
+      }
+    ],
+    "hablante": "sofia",
+    "audio": "voz_escena_23.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.15,
+        "fin": 0.939,
+        "texto": "¡Ahora el banco es"
       },
       {
-        "inicio": 3.197,
-        "fin": 4.309,
-        "texto": "recuperar su tesoro."
+        "inicio": 0.954,
+        "fin": 2.065,
+        "texto": "de todos los vecinos!"
+      }
+    ]
+  },
+  {
+    "id": "escena_24",
+    "texto": "Y el alcalde terminó encerrado en su propia celda.",
+    "tipo_voz": "narrador",
+    "escenario": "prision",
+    "camara": "patio",
+    "enfoque": "alcalde",
+    "movimiento": "zoom_out",
+    "duracion": 3.416667,
+    "personajes": [
+      {
+        "nombre": "alcalde",
+        "posicion": [
+          -4.2,
+          0.8,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "asustarse",
+        "emocion": "enfadado",
+        "pelo": true,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E67E22",
+          "mat_pantalon": "#D35400",
+          "mat_pelo": "#FFFFFF",
+          "mat_accesorio": "#F1C40F"
+        }
+      }
+    ],
+    "mascotas": [
+      {
+        "nombre": "firulais",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "escala": 1.0,
+        "color_pelaje": "#8B4513",
+        "color_collar": "#FF0000",
+        "animacion": "mover_cola"
+      }
+    ],
+    "audio": "voz_escena_24.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.118,
+        "texto": "Y el alcalde terminó"
+      },
+      {
+        "inicio": 1.133,
+        "fin": 2.1,
+        "texto": "encerrado en su propia"
+      },
+      {
+        "inicio": 2.115,
+        "fin": 2.579,
+        "texto": "celda."
+      }
+    ]
+  },
+  {
+    "id": "escena_25",
+    "texto": "Dale like y suscríbete antes de que te multen.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "primer_plano",
+    "enfoque": "carlos",
+    "movimiento": "zoom_in",
+    "duracion": 3.375,
+    "personajes": [
+      {
+        "nombre": "carlos",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "saludar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#3498DB",
+          "mat_pantalon": "#2C3E50",
+          "mat_pelo": "#332211"
+        }
+      }
+    ],
+    "vecinos": [
+      {
+        "nombre": "vecino_1",
+        "accion": "mirar_lados",
+        "emocion": "sorprendido"
+      },
+      {
+        "nombre": "vecino_2",
+        "accion": "hablar",
+        "emocion": "neutral"
+      },
+      {
+        "nombre": "vecino_3",
+        "accion": "gesticular",
+        "emocion": "feliz"
+      },
+      {
+        "nombre": "vecino_4",
+        "accion": "saludar",
+        "emocion": "sorprendido"
+      }
+    ],
+    "audio": "voz_escena_25.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.397,
+        "texto": "Dale like y suscríbete"
+      },
+      {
+        "inicio": 1.412,
+        "fin": 2.033,
+        "texto": "antes de que te"
+      },
+      {
+        "inicio": 2.048,
+        "fin": 2.523,
+        "texto": "multen."
       }
     ]
   }
