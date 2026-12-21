@@ -72,7 +72,7 @@ ANIMACIONES_PERRO_VALIDAS = ("quieto", "caminar", "mover_cola")
 # Límites seguros (x_min, x_max, y_min, y_max) en el suelo (z=0.0) por escenario
 LIMITES_SUELO_ESCENARIO = LIMITES_SUELO_POR_ESCENARIO
 
-MIN_ESCENAS = 20
+MIN_ESCENAS = 18
 MAX_ESCENAS = 30
 OBJETIVO_MIN_ESCENAS = 22
 OBJETIVO_MAX_ESCENAS = 28
@@ -1524,13 +1524,19 @@ def generar_contenido_con_groq(
         f"[Fallback Groq] Solicitando guion 3D al modelo '{GROQ_MODEL_FALLBACK}' "
         f"(timeout {GROQ_TIMEOUT_SEG}s)..."
     )
+    system_groq = (
+        f"{system_instruction} "
+        "Responde únicamente con un objeto JSON válido que cumpla exactamente el esquema solicitado, "
+        "sin texto extra ni bloques de código markdown."
+    )
     payload = {
         "model": GROQ_MODEL_FALLBACK,
         "messages": [
-            {"role": "system", "content": system_instruction},
+            {"role": "system", "content": system_groq},
             {"role": "user", "content": prompt},
         ],
-        "response_format": {"type": "json_object"},
+        "max_completion_tokens": 8192,
+        "reasoning_effort": "low",
     }
     headers = {
         "Authorization": f"Bearer {groq_api_key}",
@@ -1544,6 +1550,10 @@ def generar_contenido_con_groq(
     )
     if not respuesta.ok:
         cuerpo_err = respuesta.text.replace("\n", " ")[:240]
+        if respuesta.status_code in (400, 404):
+            print(
+                f"  Aviso: Groq '{GROQ_MODEL_FALLBACK}' devolvió HTTP {respuesta.status_code}: {cuerpo_err}"
+            )
         raise RuntimeError(f"Groq HTTP {respuesta.status_code}: {cuerpo_err}")
 
     cuerpo = respuesta.json()
