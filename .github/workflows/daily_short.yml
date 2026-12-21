@@ -98,7 +98,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python generar_guion.py
 
-      - name: 2. Generar voces y subtítulos con edge-tts y sincronizar duraciones por escena
+      - name: 2. Generar voces y subtítulos con Gemini TTS (fallback edge-tts) y sincronizar duraciones
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python generar_voces.py --guion guion.json
 
       - name: 3. Renderizar escenas 3D en Blender (headless)

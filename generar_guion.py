@@ -48,6 +48,15 @@ MOVIMIENTOS_VALIDOS = (
 )
 ACCIONES_PERSONAJE_VALIDAS = (
     "hablar",
+    "gesticular",
+    "senalar",
+    "senalar_lado",
+    "asustarse",
+    "celebrar",
+    "pensar",
+    "cruzar_brazos",
+    "mirar_lados",
+    "idle",
     "caminar",
     "saludar",
     "saltar",
@@ -248,8 +257,23 @@ RESPONSE_SCHEMA = {
                     "texto": {
                         "type": "string",
                         "description": (
-                            "Narración o diálogo hablado en español durante esta escena "
-                            "(entre 8 y 15 palabras, sin emojis, sin corchetes ni acotaciones)."
+                            "Narración rápida en tercera persona (8 a 14 palabras) o frase corta, graciosa "
+                            "o dramática dicha directamente por un personaje (3 a 10 palabras), en español "
+                            "natural, sin emojis, sin corchetes, sin comillas ni prefijos tipo 'Juan:'."
+                        ),
+                    },
+                    "tipo_voz": {
+                        "type": "string",
+                        "enum": ["narrador", "personaje"],
+                        "description": (
+                            "'narrador' para narración rápida en tercera persona (voz Puck) o 'personaje' "
+                            "para una frase corta hablada/gritada por un personaje (voz Fenrir)."
+                        ),
+                    },
+                    "hablante": {
+                        "type": "string",
+                        "description": (
+                            "Opcional: nombre exacto del personaje que habla cuando tipo_voz es 'personaje'."
                         ),
                     },
                     "escenario": {
@@ -318,7 +342,9 @@ RESPONSE_SCHEMA = {
                                 "accion": {
                                     "type": "string",
                                     "description": (
-                                        "hablar, caminar, saludar, saltar, patear, caminar_a, correr_a, girar_hacia o perseguir."
+                                        "hablar, gesticular, senalar, senalar_lado, asustarse, celebrar, pensar, "
+                                        "cruzar_brazos, mirar_lados, idle, saludar, saltar, patear, caminar, "
+                                        "caminar_a, correr_a, girar_hacia o perseguir."
                                     ),
                                 },
                                 "destino": {
@@ -459,6 +485,7 @@ RESPONSE_SCHEMA = {
                 },
                 "required": [
                     "texto",
+                    "tipo_voz",
                     "escenario",
                     "camara",
                     "enfoque",
@@ -719,6 +746,26 @@ def normalizar_accion_personaje(acc_raw: object) -> str:
         "mirar_hacia": "girar_hacia",
         "huir": "correr_a",
         "chutar": "patear",
+        "sorprenderse": "asustarse",
+        "susto": "asustarse",
+        "espantarse": "asustarse",
+        "alegrarse": "celebrar",
+        "festejar": "celebrar",
+        "dudar": "pensar",
+        "reflexionar": "pensar",
+        "enfadarse": "cruzar_brazos",
+        "serio": "cruzar_brazos",
+        "brazos_cruzados": "cruzar_brazos",
+        "buscar": "mirar_lados",
+        "sospechar": "mirar_lados",
+        "mirar_alrededor": "mirar_lados",
+        "apuntar": "senalar",
+        "señalar": "senalar",
+        "apuntar_lado": "senalar_lado",
+        "señalar_lado": "senalar_lado",
+        "quieto": "idle",
+        "esperar": "idle",
+        "respirar": "idle",
     }
     norm = alias_acc.get(clave, clave)
     return norm if norm in ACCIONES_PERSONAJE_VALIDAS else "hablar"
@@ -981,16 +1028,30 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                     else:
                         p_dict["destino"] = candidatos_wp[0] if candidatos_wp else "fondo"
 
+        # Sanitizar tipo de voz y hablante (intercalado narrador / personaje)
+        tipo_voz_raw = str(raw.get("tipo_voz") or "narrador").strip().lower()
+        tipo_voz = "personaje" if tipo_voz_raw in ("personaje", "dialogo", "diálogo", "character") else "narrador"
+        hablante_raw = re.sub(r"\s+", "_", str(raw.get("hablante") or "").strip().lower())
+        hablante = ""
+        if tipo_voz == "personaje":
+            if hablante_raw in nombres_validos_enfoque:
+                hablante = hablante_raw
+            elif hablante_raw and hablante_raw not in ("narrador", "none", "null"):
+                hablante = hablante_raw
+            elif personajes_out:
+                hablante = personajes_out[0]["nombre"]
+
         # Estimación preliminar de duración (generar_voces.py la ajustará al milisegundo real del TTS)
         palabras_escena = max(1, len(texto.split()))
         duracion_estimada = round(max(1.8, palabras_escena / 3.2 + 0.15), 2)
 
         enfoque_raw = re.sub(r"\s+", "_", str(raw.get("enfoque") or "").strip().lower())
-        enfoque_final = enfoque_raw if enfoque_raw in nombres_validos_enfoque else personajes_out[0]["nombre"]
+        enfoque_final = enfoque_raw if enfoque_raw in nombres_validos_enfoque else (hablante or personajes_out[0]["nombre"])
 
         escena_obj: dict = {
             "id": f"escena_{len(escenas_limpias) + 1}",
             "texto": texto,
+            "tipo_voz": tipo_voz,
             "escenario": escenario,
             "camara": camara,
             "enfoque": enfoque_final,
@@ -998,6 +1059,8 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
             "duracion": duracion_estimada,
             "personajes": personajes_out,
         }
+        if hablante:
+            escena_obj["hablante"] = hablante
 
         # Sanitizar secuencia multicámara opcional ('planos_camara')
         planos_in = raw.get("planos_camara")
@@ -1122,9 +1185,12 @@ def obtener_modelos_cascada() -> list[str]:
             return personalizados
 
     modelo_preferido = os.environ.get("GEMINI_MODEL", "").strip()
+    modelo_fallback = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
     cascada: list[str] = []
     if modelo_preferido:
         cascada.append(modelo_preferido)
+    if modelo_fallback and modelo_fallback not in cascada:
+        cascada.append(modelo_fallback)
     for modelo in MODELOS_GUION_DEFAULT:
         if modelo not in cascada:
             cascada.append(modelo)
@@ -1140,6 +1206,9 @@ def es_error_saturacion_o_cuota(exc: Exception) -> bool:
         "unavailable",
         "high demand",
         "resource_exhausted",
+        "quota",
+        "daily limit",
+        "limit exceeded",
         "overloaded",
         "rate limit",
         "too many requests",
@@ -1223,10 +1292,15 @@ ENFOQUE CREATIVO PARA HOY (asegura máxima variedad entre vídeos):
 - Mascota: {nota_mascota}
 
 REGLAS TÉCNICAS ESTRICTAS DEL MOTOR 3D (`guion.json` para `render_blender.py`):
-1. DURACIÓN OBJETIVO (35 a 55 segundos):
+1. DURACIÓN OBJETIVO (35 a 55 segundos) Y RITMO NARRADOR + DIÁLOGOS:
    - Genera entre **12 y 15 escenas** dinámicas.
-   - La suma del campo `texto` de todas las escenas DEBE tener **entre 130 y 158 palabras en total** (8 a 13 palabras por escena). Con `edge-tts` a ritmo ágil (+18%), esto produce exactamente un Short de ~38 a 50 segundos.
-   - `texto` contiene ÚNICAMENTE lo que dice la voz en off / diálogo en español natural: sin emojis, sin nombres con dos puntos ("Juan:"), sin corchetes ni acotaciones.
+   - **INTERCALA** narración rápida en tercera persona (`tipo_voz: "narrador"`) con **3 a 5 frases cortas, graciosas o dramáticas dichas directamente por los personajes** (`tipo_voz: "personaje"` + `hablante: "<nombre_del_personaje>"`).
+   - Ejemplo de ritmo ideal:
+     * Escena A (`tipo_voz: "narrador"`): "Un ladrón entra corriendo al banco..."
+     * Escena B (`tipo_voz: "personaje"`, `hablante: "ladron"`): "¡Todo el dinero para mí!"
+   - La suma del campo `texto` de todas las escenas DEBE tener **entre 120 y 158 palabras en total** (8 a 14 palabras en escenas de narrador; 3 a 10 palabras en escenas de personaje). Con Gemini TTS ágil (o respaldo `edge-tts`), esto produce un Short de ~38 a 50 segundos.
+   - `texto` contiene ÚNICAMENTE lo que se dice en español natural: sin emojis, sin nombres con dos puntos ("Juan:"), sin comillas, sin corchetes ni acotaciones.
+   - En las escenas de `tipo_voz: "personaje"`, usa `enfoque` en el personaje que habla (preferiblemente `primer_plano` o `medio` con emoción expresiva y `accion` como `hablar`, `gesticular`, `asustarse`, `celebrar` o `senalar`).
 
 2. LOS 12 ESCENARIOS PERMITIDOS, SUS WAYPOINTS TRANSITABLES Y SUS ÁNGULOS DE CÁMARA:
 {guia_escenarios}
@@ -1239,11 +1313,25 @@ REGLAS TÉCNICAS ESTRICTAS DEL MOTOR 3D (`guion.json` para `render_blender.py`):
 
 4. LOCOMOCIÓN REAL POR WAYPOINTS, ACCESORIOS Y PROPS 3D:
    - Sitúa a cada personaje indicando un `waypoint` válido del escenario (ej. `"entrada"`, `"centro"`, `"mostrador"`, `"boveda"`, `"celdas"`, `"chiringuito"`, `"escalera"`) o `posicion: [x, y, 0.0]`.
-   - `accion`: combina acciones expresivas (`hablar`, `saludar`, `saltar`, `patear`) con **desplazamientos reales** indicando `destino`:
-     * `caminar_a` + `destino` (waypoint del escenario, ej. `"mostrador"`, `"fuente"`, `"escalera"`).
-     * `correr_a` + `destino` (carrera rápida a 24 FPS hacia un waypoint, ideal con cámara `follow`).
-     * `girar_hacia` + `destino` (nombre de otro personaje, `"camara"` o un waypoint).
-     * `perseguir` + `destino` (nombre de otro personaje o mascota en movimiento).
+   - `accion`: da mucha vida y variedad a los personajes según lo que ocurre en cada frase (**EVITA repetir la misma pose en escenas consecutivas** para el mismo personaje):
+     * Gestos y actuaciones expresivas:
+       - `hablar`: hablar con gestos naturales de manos y cabeza.
+       - `gesticular`: explicar o discutir con energía (movimientos amplios de brazos y cabeza).
+       - `senalar`: señalar hacia delante (acusar, mostrar algo o dar indicaciones).
+       - `senalar_lado`: señalar hacia un lateral (mostrar una puerta, pista u otro personaje).
+       - `asustarse`: respingo, paso atrás y brazos arriba defensivos (sustos, sorpresas o peligro).
+       - `celebrar`: pequeños saltos alegres con brazos arriba en V (victoria, humor o buena noticia).
+       - `pensar`: mano a la barbilla/cabeza con inclinación de duda (misterio, plan o reflexión).
+       - `cruzar_brazos`: brazos cruzados con postura firme (enfado, sospecha o actitud seria).
+       - `mirar_lados`: girar cabeza y torso buscando o desconfiando.
+       - `saludar`: saludar agitando la mano (presentaciones o despedidas).
+       - `idle`: respiración y balanceo suave para personajes secundarios que escuchan o esperan sin quedarse rígidos.
+       - `saltar` / `patear`: salto vertical/con destino o disparo al balón en `campo_futbol`.
+     * **Desplazamientos reales** indicando `destino`:
+       - `caminar_a` + `destino` (waypoint del escenario, ej. `"mostrador"`, `"fuente"`, `"escalera"`).
+       - `correr_a` + `destino` (carrera rápida a 24 FPS hacia un waypoint, ideal con cámara `follow`).
+       - `girar_hacia` + `destino` (nombre de otro personaje, `"camara"` o un waypoint).
+       - `perseguir` + `destino` (nombre de otro personaje o mascota en movimiento).
    - `accesorio`: mantén consistente para cada personaje uno de: `"ninguno"`, `"gorra"`, `"gafas"`, `"corona"` o `"auriculares"`.
    - `prop_mano` (opcional, para llevar objetos en la mano o mochila a la espalda) y `props_escena` (0 a 2 objetos colocados en waypoints del escenario): usa SOLO estos 17 props válidos: `{', '.join(PROPS_VALIDOS)}` (si usas `cartel_texto`, añade `texto_cartel` o `texto` corto como `"¡AYUDA!"` o `"VIP"`).
    - Mantén el mismo `nombre` en minúsculas sin espacios y los mismos colores HEX (`#RRGGBB`) de `materiales` para cada personaje durante todo el vídeo.

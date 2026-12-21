@@ -2617,7 +2617,8 @@ def animar_expresion_facial(partes, emocion, accion, frame_inicio, frame_fin, in
     y local -X hacia +Z (z' = -local_x * sin(theta)).
     """
     emocion_norm = (emocion or "neutral").strip().lower()
-    es_hablar = (accion or "").strip().lower() == "hablar"
+    accion_norm = (accion or "").strip().lower()
+    es_hablar = accion_norm in ("hablar", "gesticular", "senalar", "senalar_lado")
 
     ojo_izq = partes.get("ojo_izq")
     ojo_der = partes.get("ojo_der")
@@ -2870,19 +2871,32 @@ def _resolver_destino_personaje(cfg_p, esc_canonico, objetivos_enfoque, pos_actu
     return Vector((float(wp_coords[0]), float(wp_coords[1]), float(wp_coords[2]))), None
 
 
-def _aplicar_pose_brazos(brazo_izq, brazo_der, lado_prop, rx_izq, rx_der, ry_izq=0.0, ry_der=0.0, osc=0.0):
+def _aplicar_pose_brazos(
+    brazo_izq,
+    brazo_der,
+    lado_prop,
+    rx_izq,
+    rx_der,
+    ry_izq=0.0,
+    ry_der=0.0,
+    rz_izq=0.0,
+    rz_der=0.0,
+    osc=0.0,
+):
     """Aplica rotación de brazos manteniendo firme y visible el brazo que sostiene un prop."""
     if lado_prop == "der":
         rx_der = math.radians(-62.0) + osc * 0.18
         ry_der = math.radians(6.0)
+        rz_der = 0.0
     elif lado_prop == "izq":
         rx_izq = math.radians(-62.0) + osc * 0.18
         ry_izq = math.radians(-6.0)
+        rz_izq = 0.0
 
     if brazo_izq:
-        brazo_izq.rotation_euler = (rx_izq, ry_izq, 0.0)
+        brazo_izq.rotation_euler = (rx_izq, ry_izq, rz_izq)
     if brazo_der:
-        brazo_der.rotation_euler = (rx_der, ry_der, 0.0)
+        brazo_der.rotation_euler = (rx_der, ry_der, rz_der)
 
 
 def animar_personaje(
@@ -2899,6 +2913,8 @@ def animar_personaje(
     Inserta keyframes corporales a 24 FPS para:
     - Locomoción por waypoints: 'caminar_a', 'correr_a', 'girar_hacia', 'perseguir' y 'saltar' (con o sin destino).
     - Acciones expresivas clásicas: 'hablar', 'caminar', 'saludar', 'patear'.
+    - Gestos y poses expresivas: 'gesticular', 'senalar', 'senalar_lado', 'asustarse',
+      'celebrar', 'pensar', 'cruzar_brazos', 'mirar_lados' y 'idle' (fallback suave).
     Adapta automáticamente la postura del brazo si el personaje sostiene un prop en la mano.
     """
     dir_proyecto = os.path.dirname(os.path.abspath(__file__))
@@ -2933,13 +2949,29 @@ def animar_personaje(
         parar_antes_actor=(accion_norm in ("caminar_a", "correr_a", "caminar", "correr")),
     )
 
-    # Si piden 'caminar' con un destino explícito, usar locomoción completa hacia el waypoint
+    # Normalizar alias de acciones para máxima compatibilidad
     if accion_norm == "caminar" and pos_destino is not None:
         accion_norm = "caminar_a"
     elif accion_norm == "correr":
         accion_norm = "correr_a"
     elif accion_norm in ("girar", "mirar_a", "mirar_hacia"):
         accion_norm = "girar_hacia"
+    elif accion_norm in ("sorprenderse", "susto", "espantarse"):
+        accion_norm = "asustarse"
+    elif accion_norm in ("alegrarse", "festejar"):
+        accion_norm = "celebrar"
+    elif accion_norm in ("dudar", "reflexionar"):
+        accion_norm = "pensar"
+    elif accion_norm in ("enfadarse", "serio", "brazos_cruzados"):
+        accion_norm = "cruzar_brazos"
+    elif accion_norm in ("buscar", "sospechar", "mirar_alrededor"):
+        accion_norm = "mirar_lados"
+    elif accion_norm in ("apuntar", "señalar"):
+        accion_norm = "senalar"
+    elif accion_norm in ("apuntar_lado", "señalar_lado"):
+        accion_norm = "senalar_lado"
+    elif accion_norm in ("quieto", "esperar", "respirar", ""):
+        accion_norm = "idle"
 
     # Postura base inicial si sostiene prop en acciones estáticas
     if lado_prop:
@@ -3336,6 +3368,417 @@ def animar_personaje(
             if brazo_izq and brazo_der:
                 brazo_izq.rotation_euler = (ang_brazos, math.radians(-14.0), 0.0)
                 brazo_der.rotation_euler = (-ang_brazos * 0.7, math.radians(14.0), 0.0)
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    elif accion_norm == "gesticular":
+        # Hablar con mayor energía: amplios gestos alternos de brazos, cabeza expresiva y balanceo suave
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            onda_i = math.sin(t * 0.34)
+            onda_d = math.cos(t * 0.29)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(8.0) * math.sin(t * 0.38),
+                    math.radians(6.5) * math.cos(t * 0.24),
+                    math.radians(12.0) * math.sin(t * 0.22),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            gesto_izq = math.radians(-58.0 - 34.0 * (0.5 + 0.5 * onda_i))
+            gesto_der = math.radians(-52.0 - 36.0 * (0.5 + 0.5 * onda_d))
+            rz_i = math.radians(-12.0 - 10.0 * onda_i)
+            rz_d = math.radians(12.0 + 10.0 * onda_d)
+            _aplicar_pose_brazos(
+                brazo_izq, brazo_der, lado_prop,
+                gesto_izq, gesto_der,
+                rz_izq=rz_i, rz_der=rz_d,
+                osc=onda_i,
+            )
+            if brazo_izq and brazo_der:
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            torso.location.z = z_torso_base + 0.018 * abs(math.sin(t * 0.28))
+            torso.rotation_euler = (
+                math.radians(3.0) * math.sin(t * 0.20),
+                math.radians(2.0) * math.cos(t * 0.16),
+                math.radians(6.5) * math.sin(t * 0.20),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    elif accion_norm == "senalar":
+        # Señala hacia delante con un brazo extendido (cambia de brazo si sostiene un prop)
+        t_subida = min(frame_inicio + 8, frame_fin)
+        senala_con_izq = lado_prop == "der"
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            if f <= t_subida:
+                u = t / float(max(1, t_subida - frame_inicio))
+                k = u * u * (3.0 - 2.0 * u)
+            else:
+                k = 1.0
+            pulso = math.sin((f - frame_inicio) * 0.30)
+
+            rx_sen = math.radians(-92.0 * k + 5.0 * pulso * k)
+            rz_sen = math.radians((-6.0 if senala_con_izq else 6.0) * k)
+            rx_otro = math.radians(-12.0 + 4.0 * math.sin(t * 0.18))
+            rz_otro = math.radians(-5.0 if not senala_con_izq else 5.0)
+
+            if senala_con_izq:
+                _aplicar_pose_brazos(
+                    brazo_izq, brazo_der, lado_prop,
+                    rx_sen, rx_otro,
+                    rz_izq=rz_sen, rz_der=rz_otro,
+                    osc=pulso,
+                )
+            else:
+                _aplicar_pose_brazos(
+                    brazo_izq, brazo_der, lado_prop,
+                    rx_otro, rx_sen,
+                    rz_izq=rz_otro, rz_der=rz_sen,
+                    osc=pulso,
+                )
+            if brazo_izq and brazo_der:
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(3.5 * pulso * k),
+                    0.0,
+                    math.radians((-6.0 if senala_con_izq else 6.0) * k),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            torso.location.z = z_torso_base + 0.010 * math.sin(t * 0.18)
+            torso.rotation_euler = (
+                math.radians(5.5 * k),
+                0.0,
+                math.radians((-8.0 if senala_con_izq else 8.0) * k),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    elif accion_norm == "senalar_lado":
+        # Señala hacia un lateral girando ligeramente el torso y la cabeza en esa dirección
+        t_subida = min(frame_inicio + 9, frame_fin)
+        senala_con_izq = lado_prop == "der"
+        signo_lado = -1.0 if senala_con_izq else 1.0
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            if f <= t_subida:
+                u = t / float(max(1, t_subida - frame_inicio))
+                k = u * u * (3.0 - 2.0 * u)
+            else:
+                k = 1.0
+            pulso = math.sin(t * 0.28)
+
+            rx_sen = math.radians(-88.0 * k + 4.0 * pulso * k)
+            rz_sen = math.radians(signo_lado * (62.0 * k + 5.0 * pulso * k))
+            rx_otro = math.radians(-16.0 + 4.0 * math.cos(t * 0.16))
+
+            if senala_con_izq:
+                _aplicar_pose_brazos(
+                    brazo_izq, brazo_der, lado_prop,
+                    rx_sen, rx_otro,
+                    rz_izq=rz_sen, rz_der=math.radians(4.0),
+                    osc=pulso,
+                )
+            else:
+                _aplicar_pose_brazos(
+                    brazo_izq, brazo_der, lado_prop,
+                    rx_otro, rx_sen,
+                    rz_izq=math.radians(-4.0), rz_der=rz_sen,
+                    osc=pulso,
+                )
+            if brazo_izq and brazo_der:
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(2.5 * pulso * k),
+                    math.radians(signo_lado * 4.0 * k),
+                    math.radians(signo_lado * 28.0 * k),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            torso.location.z = z_torso_base + 0.010 * math.sin(t * 0.18)
+            torso.rotation_euler = (
+                math.radians(2.5 * k),
+                0.0,
+                math.radians(signo_lado * 18.0 * k),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    elif accion_norm == "asustarse":
+        # Respingo rápido, paso atrás, torso inclinado atrás y brazos en alto defensivos con leve temblor
+        f_pico = min(frame_inicio + 7, frame_fin)
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            if f <= f_pico:
+                u = t / float(max(1, f_pico - frame_inicio))
+                env = u * u * (3.0 - 2.0 * u)
+                salto_susto = 0.24 * math.sin(u * math.pi)
+                temblor = 0.0
+            else:
+                u_post = (f - f_pico) / float(max(1, frame_fin - f_pico))
+                env = max(0.55, 1.0 - 0.35 * u_post)
+                salto_susto = 0.0
+                temblor = math.sin(t * 1.45)
+
+            root.location = pos_inicial - dir_frente * (0.26 * env)
+            root.keyframe_insert(data_path="location", frame=f)
+
+            torso.location.z = z_torso_base + salto_susto + 0.010 * temblor
+            torso.rotation_euler = (
+                math.radians(-14.0 * env),
+                math.radians(2.5 * temblor),
+                math.radians(3.0 * temblor),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            rx_brazo = math.radians(-136.0 * env + 8.0 * temblor)
+            rz_abertura = math.radians(26.0 * env)
+            _aplicar_pose_brazos(
+                brazo_izq, brazo_der, lado_prop,
+                rx_brazo, rx_brazo,
+                rz_izq=-rz_abertura, rz_der=rz_abertura,
+                osc=temblor,
+            )
+            if brazo_izq and brazo_der:
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(-10.0 * env),
+                    math.radians(3.0 * temblor),
+                    math.radians(5.0 * temblor),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if pierna_izq and pierna_der:
+                pierna_izq.rotation_euler = (math.radians(-10.0 * env), 0.0, 0.0)
+                pierna_der.rotation_euler = (math.radians(10.0 * env), 0.0, 0.0)
+                pierna_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                pierna_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    elif accion_norm == "celebrar":
+        # Saltitos alegres con brazos arriba en V bombeando al ritmo de la celebración
+        ciclo = max(12, int(fps * 0.55))
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            u = (t % ciclo) / float(ciclo)
+            bote = max(0.0, math.sin(u * math.pi))
+            onda = math.sin(t * 0.36)
+
+            torso.location.z = z_torso_base + 0.24 * bote
+            torso.rotation_euler = (
+                math.radians(-4.0 * bote),
+                math.radians(3.5 * onda),
+                math.radians(8.0 * onda),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            rx_i = math.radians(-156.0 + 18.0 * math.sin(t * 0.45))
+            rx_d = math.radians(-156.0 + 18.0 * math.cos(t * 0.45))
+            _aplicar_pose_brazos(
+                brazo_izq, brazo_der, lado_prop,
+                rx_i, rx_d,
+                rz_izq=math.radians(-24.0), rz_der=math.radians(24.0),
+                osc=onda,
+            )
+            if brazo_izq and brazo_der:
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(-6.0 * bote + 4.0 * math.sin(t * 0.30)),
+                    math.radians(5.0 * onda),
+                    math.radians(-6.0 * onda),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if pierna_izq and pierna_der:
+                ang_p = math.radians(14.0) * bote
+                pierna_izq.rotation_euler = (ang_p, 0.0, 0.0)
+                pierna_der.rotation_euler = (-ang_p * 0.6, 0.0, 0.0)
+                pierna_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                pierna_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    elif accion_norm == "pensar":
+        # Una mano cerca de la barbilla/cabeza, cabeza inclinada con duda y leve balanceo
+        t_subida = min(frame_inicio + 10, frame_fin)
+        piensa_con_izq = lado_prop == "der"
+        signo_p = -1.0 if piensa_con_izq else 1.0
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            if f <= t_subida:
+                u = t / float(max(1, t_subida - frame_inicio))
+                k = u * u * (3.0 - 2.0 * u)
+            else:
+                k = 1.0
+            suave = math.sin(t * 0.16)
+
+            rx_mano = math.radians(-128.0 * k + 3.5 * suave * k)
+            # Mano hacia el centro de la cara (barbilla/sien)
+            rz_mano = math.radians(-signo_p * 30.0 * k)
+            rx_otro = math.radians(-42.0 * k)
+            rz_otro = math.radians(signo_p * 26.0 * k)
+
+            if piensa_con_izq:
+                _aplicar_pose_brazos(
+                    brazo_izq, brazo_der, lado_prop,
+                    rx_mano, rx_otro,
+                    rz_izq=rz_mano, rz_der=rz_otro,
+                    osc=suave * 0.4,
+                )
+            else:
+                _aplicar_pose_brazos(
+                    brazo_izq, brazo_der, lado_prop,
+                    rx_otro, rx_mano,
+                    rz_izq=rz_otro, rz_der=rz_mano,
+                    osc=suave * 0.4,
+                )
+            if brazo_izq and brazo_der:
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(6.0 * k + 3.0 * suave),
+                    math.radians(signo_p * 13.0 * k),
+                    math.radians(-signo_p * 8.0 * k + 5.0 * math.cos(t * 0.12)),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            torso.location.z = z_torso_base + 0.010 * math.sin(t * 0.14)
+            torso.rotation_euler = (
+                math.radians(2.0 * k),
+                math.radians(signo_p * 2.5 * k),
+                math.radians(2.5 * math.sin(t * 0.12)),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    elif accion_norm == "cruzar_brazos":
+        # Postura firme/seria o de enfado: ambos brazos cruzados sobre el pecho y respiración contenida
+        t_subida = min(frame_inicio + 9, frame_fin)
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            if f <= t_subida:
+                u = t / float(max(1, t_subida - frame_inicio))
+                k = u * u * (3.0 - 2.0 * u)
+            else:
+                k = 1.0
+            resp = math.sin(t * 0.22)
+
+            rx_c = math.radians(-62.0 * k + 2.0 * resp * k)
+            _aplicar_pose_brazos(
+                brazo_izq, brazo_der, lado_prop,
+                rx_c, rx_c,
+                rz_izq=math.radians(50.0 * k),
+                rz_der=math.radians(-50.0 * k),
+                osc=resp * 0.2,
+            )
+            if brazo_izq and brazo_der:
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(5.0 * k + 2.0 * resp),
+                    0.0,
+                    math.radians(6.0 * math.sin(t * 0.20) * k),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            torso.location.z = z_torso_base + 0.012 * resp
+            torso.rotation_euler = (
+                math.radians(-3.5 * k),
+                0.0,
+                math.radians(2.0 * math.sin(t * 0.14)),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    elif accion_norm == "mirar_lados":
+        # Gira cabeza y ligeramente el torso a izquierda y derecha buscando o sospechando
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            barrido = math.sin(t * 0.18)
+            curioso = math.sin(t * 0.36)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(4.0 + 3.5 * curioso),
+                    math.radians(4.0 * barrido),
+                    math.radians(40.0 * barrido),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            torso.location.z = z_torso_base + 0.012 * math.sin(t * 0.16)
+            torso.rotation_euler = (
+                math.radians(3.0),
+                math.radians(1.5 * barrido),
+                math.radians(14.0 * barrido),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            _aplicar_pose_brazos(
+                brazo_izq, brazo_der, lado_prop,
+                math.radians(-22.0 + 6.0 * barrido),
+                math.radians(-22.0 - 6.0 * barrido),
+                rz_izq=math.radians(-6.0),
+                rz_der=math.radians(6.0),
+                osc=barrido * 0.3,
+            )
+            if brazo_izq and brazo_der:
+                brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
+                brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
+
+    else:
+        # 'idle' (respiración y balanceo natural) — también actúa como fallback seguro
+        for f in range(frame_inicio, frame_fin + 1, 2):
+            t = f - frame_inicio
+            resp = math.sin(t * 0.16)
+            sway = math.sin(t * 0.10)
+
+            torso.location.z = z_torso_base + 0.016 * resp
+            torso.rotation_euler = (
+                math.radians(1.6 * resp),
+                math.radians(1.8 * sway),
+                math.radians(2.2 * sway),
+            )
+            torso.keyframe_insert(data_path="location", frame=f)
+            torso.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            if cabeza:
+                cabeza.rotation_euler = (
+                    math.radians(2.4 * math.sin(t * 0.14 + 0.6)),
+                    math.radians(2.2 * sway),
+                    math.radians(4.5 * math.sin(t * 0.09 + 0.4)),
+                )
+                cabeza.keyframe_insert(data_path="rotation_euler", frame=f)
+
+            _aplicar_pose_brazos(
+                brazo_izq, brazo_der, lado_prop,
+                math.radians(-6.0 + 4.5 * resp),
+                math.radians(-6.0 - 4.5 * resp),
+                rz_izq=math.radians(-3.5),
+                rz_der=math.radians(3.5),
+                osc=resp * 0.25,
+            )
+            if brazo_izq and brazo_der:
                 brazo_izq.keyframe_insert(data_path="rotation_euler", frame=f)
                 brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
 

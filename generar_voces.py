@@ -1,11 +1,17 @@
 """
 generar_voces.py
-Genera los audios de narración/diálogo de cada escena de guion.json con edge-tts
-usando una voz ligeramente más rápida y aguda (rate="+18%", pitch="+15Hz"), captura
-los eventos de tiempo WordBoundary con SubMaker para generar subtítulos (.srt y .ass)
-exactamente sincronizados con la voz, mide la duración real de cada pista con ffprobe
-y actualiza "duracion" (cuantizado a múltiplos exactos de 1/24 s para Blender a 24 FPS),
-"audio" y "subtitulos" en guion.json.
+Genera los audios de narración y diálogo de cada escena de guion.json usando
+Gemini TTS (gemini-3.8-flash-tts) con voces distintas para narrador (Puck) y
+personajes (Fenrir), con fallback automático en cascada:
+  1. GEMINI_TTS_MODEL (por defecto: gemini-3.8-flash-tts)
+  2. GEMINI_TTS_FALLBACK_MODEL (por defecto: gemini-3.8-flash-lite-tts)
+  3. edge-tts (es-MX-JorgeNeural narrador / es-ES-AlvaroNeural personaje,
+     pitch=+35Hz, rate=+12%)
+
+Convierte cada audio a MP3 en output/voz_escena_N.mp3, mide la duración real con
+ffprobe, genera subtítulos (.srt y .ass) sincronizados y actualiza "duracion"
+(cuantizado a múltiplos exactos de 1/24 s para Blender a 24 FPS), "audio",
+"voz_usada" y "subtitulos" en guion.json.
 
 Ejecución:
     python generar_voces.py --guion guion.json
@@ -13,6 +19,7 @@ Ejecución:
 
 import argparse
 import asyncio
+import base64
 import glob
 import inspect
 import json
@@ -26,12 +33,41 @@ from pathlib import Path
 
 import edge_tts
 
+try:
+    from google import genai
+    from google.genai import types as genai_types
+except ImportError:
+    genai = None  # type: ignore[assignment]
+    genai_types = None  # type: ignore[assignment]
+
 # =====================================================================
-# CONFIGURACIÓN DE VOZ EN OFF Y SUBTÍTULOS (fácilmente ajustable)
+# CONFIGURACIÓN DE GEMINI TTS, FALLBACK EDGE-TTS Y SUBTÍTULOS
 # =====================================================================
-VOZ_TTS = os.environ.get("EDGE_TTS_VOICE", "es-MX-JorgeNeural")
-VELOCIDAD_TTS = os.environ.get("EDGE_TTS_RATE", "+18%")
-TONO_TTS = os.environ.get("EDGE_TTS_PITCH", "+15Hz")
+GEMINI_TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts").strip()
+GEMINI_TTS_FALLBACK_MODEL = os.environ.get(
+    "GEMINI_TTS_FALLBACK_MODEL", "gemini-3.8-flash-lite-tts"
+).strip()
+GEMINI_TTS_VOICE_NARRADOR = os.environ.get("GEMINI_TTS_VOICE_NARRADOR", "Puck").strip()
+GEMINI_TTS_VOICE_PERSONAJE = os.environ.get("GEMINI_TTS_VOICE_PERSONAJE", "Fenrir").strip()
+GEMINI_TTS_TIMEOUT_SEG = int(os.environ.get("GEMINI_TTS_TIMEOUT_SEC", "60"))
+
+GEMINI_STYLE_NARRADOR = os.environ.get(
+    "GEMINI_TTS_STYLE_NARRADOR",
+    "in Spanish, agile, expressive, enthusiastic, slightly higher-pitched and faster narrator voice, ideal for viral YouTube Shorts like 'En este pueblo...'",
+).strip()
+GEMINI_STYLE_PERSONAJE = os.environ.get(
+    "GEMINI_TTS_STYLE_PERSONAJE",
+    "in Spanish, expressive, energetic, slightly faster and slightly higher-pitched character acting voice, vivid funny or dramatic delivery for viral YouTube Shorts",
+).strip()
+
+# Fallback automático edge-tts (mantiene compatibilidad con EDGE_TTS_VOICE)
+VOZ_TTS = os.environ.get("EDGE_TTS_VOICE", "es-MX-JorgeNeural").strip()
+EDGE_TTS_VOICE_NARRADOR = os.environ.get("EDGE_TTS_VOICE_NARRADOR", VOZ_TTS).strip()
+EDGE_TTS_VOICE_PERSONAJE = os.environ.get(
+    "EDGE_TTS_VOICE_PERSONAJE", "es-ES-AlvaroNeural"
+).strip()
+VELOCIDAD_TTS = os.environ.get("EDGE_TTS_RATE", "+12%").strip()
+TONO_TTS = os.environ.get("EDGE_TTS_PITCH", "+35Hz").strip()
 
 FPS_BLENDER = 24
 PAUSA_EXTRA_ESCENA_SEG = 0.08
@@ -99,8 +135,160 @@ def limpiar_texto_tts(texto: str) -> str:
     texto = re.sub(r"\[[^\]]*\]", "", texto)
     texto = re.sub(r"\([^)]*\)", "", texto)
     texto = re.sub(r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]", "", texto)
-    texto = texto.replace("*", "").replace('"', "")
+    texto = texto.replace("*", "").replace('"', "").replace("“", "").replace("”", "")
     return " ".join(texto.split()).strip()
+
+
+def obtener_tipo_voz_escena(escena: dict) -> str:
+    """Devuelve 'personaje' o 'narrador' según el campo tipo_voz (o hablante)."""
+    tipo = str(escena.get("tipo_voz") or "").strip().lower()
+    if tipo in ("personaje", "dialogo", "diálogo", "character"):
+        return "personaje"
+    if tipo in ("narrador", "narracion", "narración", "narrator"):
+        return "narrador"
+    hablante = str(escena.get("hablante") or "").strip().lower()
+    if hablante and hablante not in ("narrador", "none", "null"):
+        return "personaje"
+    return "narrador"
+
+
+def obtener_modelos_gemini_tts() -> list[str]:
+    """Devuelve la cascada ordenada sin duplicados de modelos Gemini TTS."""
+    modelos: list[str] = []
+    for candidato in (GEMINI_TTS_MODEL, GEMINI_TTS_FALLBACK_MODEL):
+        if candidato and candidato not in modelos:
+            modelos.append(candidato)
+    return modelos
+
+
+def es_error_cuota_o_auth_gemini(exc: Exception) -> bool:
+    """Detecta errores de cuota, límite diario, clave inválida o modelo no disponible."""
+    texto = str(exc).lower()
+    patrones = (
+        "429",
+        "resource_exhausted",
+        "rate limit",
+        "too many requests",
+        "quota",
+        "daily limit",
+        "401",
+        "403",
+        "404",
+        "api key",
+        "permission_denied",
+        "unauthenticated",
+        "not found",
+        "not supported",
+    )
+    return any(p in texto for p in patrones)
+
+
+def convertir_wav_a_mp3(ffmpeg_bin: str, ruta_wav: Path, ruta_mp3: Path) -> None:
+    """Convierte el audio WAV devuelto por Gemini TTS al formato MP3 que espera el pipeline."""
+    resultado = subprocess.run(
+        [
+            ffmpeg_bin,
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            str(ruta_wav),
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-codec:a",
+            "libmp3lame",
+            "-b:a",
+            "128k",
+            str(ruta_mp3),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if resultado.returncode != 0:
+        raise RuntimeError(
+            f"ffmpeg falló al convertir '{ruta_wav.name}' a MP3: {(resultado.stderr or '').strip()}"
+        )
+    if not ruta_mp3.is_file() or ruta_mp3.stat().st_size == 0:
+        raise RuntimeError(f"El MP3 convertido '{ruta_mp3.name}' quedó vacío.")
+
+
+def _extraer_audio_base64_interaccion(interaction: object) -> bytes:
+    """Extrae el audio binario (WAV) desde interaction.output_audio o los steps."""
+    out_audio = getattr(interaction, "output_audio", None)
+    data_b64 = getattr(out_audio, "data", None) if out_audio is not None else None
+    if data_b64:
+        return base64.b64decode(data_b64) if isinstance(data_b64, str) else bytes(data_b64)
+
+    for step in getattr(interaction, "steps", None) or []:
+        if getattr(step, "type", None) != "model_output":
+            continue
+        for item in getattr(step, "content", None) or []:
+            if getattr(item, "type", None) == "audio" and getattr(item, "data", None):
+                raw = item.data
+                return base64.b64decode(raw) if isinstance(raw, str) else bytes(raw)
+
+    raise RuntimeError("La respuesta de Gemini TTS no incluyó datos de audio.")
+
+
+def _sintetizar_escena_gemini(
+    client: object,
+    modelo: str,
+    texto: str,
+    tipo_voz: str,
+    ffmpeg_bin: str,
+    ruta_salida: Path,
+) -> str:
+    """
+    Sintetiza una escena con Gemini TTS (Interactions API v1beta) y convierte a MP3.
+    Devuelve la etiqueta del proveedor/voz usada.
+    """
+    voz = GEMINI_TTS_VOICE_PERSONAJE if tipo_voz == "personaje" else GEMINI_TTS_VOICE_NARRADOR
+    estilo = GEMINI_STYLE_PERSONAJE if tipo_voz == "personaje" else GEMINI_STYLE_NARRADOR
+
+    interaction = client.interactions.create(  # type: ignore[union-attr]
+        model=modelo,
+        input=[
+            {
+                "type": "user_input",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": texto,
+                        "annotations": [
+                            {
+                                "type": "speech_metadata",
+                                "style": estilo,
+                            }
+                        ],
+                    }
+                ],
+            }
+        ],
+        response_format={"type": "audio"},
+        generation_config={
+            "speech_config": [
+                {"voice": voz},
+            ]
+        },
+        timeout=GEMINI_TTS_TIMEOUT_SEG,
+    )
+
+    audio_bytes = _extraer_audio_base64_interaccion(interaction)
+    if not audio_bytes:
+        raise RuntimeError(f"Gemini TTS ({modelo}) devolvió un audio vacío.")
+
+    ruta_wav_tmp = ruta_salida.with_suffix(".wav.tmp")
+    try:
+        ruta_wav_tmp.write_bytes(audio_bytes)
+        convertir_wav_a_mp3(ffmpeg_bin, ruta_wav_tmp, ruta_salida)
+    finally:
+        if ruta_wav_tmp.exists():
+            ruta_wav_tmp.unlink()
+
+    return f"{modelo}:{voz}"
 
 
 def _normalizar_token_comparacion(token: str) -> str:
@@ -311,7 +499,11 @@ def renderizar_ass(bloques: list[dict]) -> str:
     return ASS_CABECERA + "\n".join(eventos) + ("\n" if eventos else "")
 
 
-async def _sintetizar_escena_async(texto: str, ruta_salida: Path) -> list[dict]:
+async def _sintetizar_escena_edge_async(
+    texto: str,
+    ruta_salida: Path,
+    voz: str,
+) -> list[dict]:
     """
     Sintetiza el audio MP3 de una escena con edge-tts (aplicando rate y pitch)
     y captura simultáneamente los eventos WordBoundary mediante SubMaker.
@@ -323,7 +515,7 @@ async def _sintetizar_escena_async(texto: str, ruta_salida: Path) -> list[dict]:
         try:
             comunicador = edge_tts.Communicate(
                 text=texto,
-                voice=VOZ_TTS,
+                voice=voz,
                 rate=VELOCIDAD_TTS,
                 pitch=TONO_TTS,
                 **kwargs_extra,
@@ -429,7 +621,12 @@ def cuantizar_duracion_a_frames_blender(segundos: float) -> tuple[float, int]:
     return round(frames / float(FPS_BLENDER), 6), frames
 
 
-async def procesar_voces_guion(ruta_guion: Path, output_dir: Path, ffprobe_bin: str) -> None:
+async def procesar_voces_guion(
+    ruta_guion: Path,
+    output_dir: Path,
+    ffprobe_bin: str,
+    ffmpeg_bin: str,
+) -> None:
     if not ruta_guion.is_file():
         raise FileNotFoundError(f"No se encontró el archivo de guion: {ruta_guion}")
 
@@ -440,14 +637,40 @@ async def procesar_voces_guion(ruta_guion: Path, output_dir: Path, ffprobe_bin: 
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Limpiar voces y subtítulos previos para no mezclar ejecuciones distintas
-    for patron in ("voz_escena_*.mp3", "voz_escena_*.srt", "subtitulos.srt", "subtitulos.ass"):
+    for patron in ("voz_escena_*.mp3", "voz_escena_*.srt", "voz_escena_*.wav.tmp", "subtitulos.srt", "subtitulos.ass"):
         for viejo in output_dir.glob(patron):
             viejo.unlink()
 
-    print(
-        f"[TTS] Generando voces y subtítulos para {len(escenas)} escenas "
-        f"(voice={VOZ_TTS}, rate={VELOCIDAD_TTS}, pitch={TONO_TTS}, boundary=WordBoundary)..."
-    )
+    gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    modelos_gemini = obtener_modelos_gemini_tts()
+    client_gemini: object | None = None
+    modelos_deshabilitados: set[str] = set()
+
+    if gemini_api_key and genai is not None:
+        http_opts: dict = {"api_version": "v1beta"}
+        if genai_types is not None and hasattr(genai_types, "HttpOptions"):
+            http_opts_obj = genai_types.HttpOptions(
+                api_version="v1beta",
+                timeout=GEMINI_TTS_TIMEOUT_SEG * 1000,
+                retry_options=genai_types.HttpRetryOptions(attempts=1),
+            )
+            client_gemini = genai.Client(api_key=gemini_api_key, http_options=http_opts_obj)
+        else:
+            client_gemini = genai.Client(api_key=gemini_api_key, http_options=http_opts)
+        print(
+            f"[TTS] Generando voces y subtítulos para {len(escenas)} escenas "
+            f"(Gemini TTS cascada={modelos_gemini}, narrador={GEMINI_TTS_VOICE_NARRADOR}, "
+            f"personaje={GEMINI_TTS_VOICE_PERSONAJE} | fallback edge-tts: "
+            f"narrador={EDGE_TTS_VOICE_NARRADOR}, personaje={EDGE_TTS_VOICE_PERSONAJE}, "
+            f"rate={VELOCIDAD_TTS}, pitch={TONO_TTS})..."
+        )
+    else:
+        motivo = "falta GEMINI_API_KEY" if not gemini_api_key else "paquete google-genai no instalado"
+        print(
+            f"[TTS] {motivo}; usando fallback automático edge-tts para {len(escenas)} escenas "
+            f"(narrador={EDGE_TTS_VOICE_NARRADOR}, personaje={EDGE_TTS_VOICE_PERSONAJE}, "
+            f"rate={VELOCIDAD_TTS}, pitch={TONO_TTS})..."
+        )
 
     duracion_total = 0.0
     frames_totales = 0
@@ -459,12 +682,57 @@ async def procesar_voces_guion(ruta_guion: Path, output_dir: Path, ffprobe_bin: 
 
         texto_raw = str(escena.get("texto") or escena.get("narracion") or escena.get("dialogo") or "")
         texto = limpiar_texto_tts(texto_raw)
+        tipo_voz = obtener_tipo_voz_escena(escena)
         offset_escena = duracion_total
 
         if texto:
             nombre_audio = f"voz_escena_{idx}.mp3"
             ruta_audio = output_dir / nombre_audio
-            eventos_palabra = await _sintetizar_escena_async(texto, ruta_audio)
+            eventos_palabra: list[dict] = []
+            voz_usada = ""
+
+            # 1 y 2. Cascada de modelos Gemini TTS (flash -> flash-lite)
+            if client_gemini is not None:
+                for modelo in modelos_gemini:
+                    if modelo in modelos_deshabilitados:
+                        continue
+                    try:
+                        voz_usada = _sintetizar_escena_gemini(
+                            client=client_gemini,
+                            modelo=modelo,
+                            texto=texto,
+                            tipo_voz=tipo_voz,
+                            ffmpeg_bin=ffmpeg_bin,
+                            ruta_salida=ruta_audio,
+                        )
+                        break
+                    except Exception as exc:
+                        detalle = str(exc).replace("\n", " ")[:200]
+                        if es_error_cuota_o_auth_gemini(exc):
+                            modelos_deshabilitados.add(modelo)
+                            print(
+                                f"  [AVISO] Gemini TTS '{modelo}' agotó cuota o falló ({detalle}). "
+                                "Se desactiva para el resto de escenas y se usa el siguiente respaldo."
+                            )
+                        else:
+                            print(
+                                f"  [AVISO] Fallo en escena {idx} con '{modelo}' ({detalle}). "
+                                "Probando siguiente respaldo..."
+                            )
+
+            # 3. Fallback final a edge-tts si Gemini no estaba disponible o falló
+            if not voz_usada:
+                voz_edge = (
+                    EDGE_TTS_VOICE_PERSONAJE
+                    if tipo_voz == "personaje"
+                    else EDGE_TTS_VOICE_NARRADOR
+                )
+                eventos_palabra = await _sintetizar_escena_edge_async(
+                    texto=texto,
+                    ruta_salida=ruta_audio,
+                    voz=voz_edge,
+                )
+                voz_usada = f"edge-tts:{voz_edge}"
 
             dur_voz = obtener_duracion_audio(ffprobe_bin, ruta_audio)
             dur_sincronizada, frames = cuantizar_duracion_a_frames_blender(
@@ -483,6 +751,7 @@ async def procesar_voces_guion(ruta_guion: Path, output_dir: Path, ffprobe_bin: 
 
             escena["duracion"] = dur_sincronizada
             escena["audio"] = nombre_audio
+            escena["voz_usada"] = voz_usada
             escena["subtitulos"] = bloques_escena
 
             for b in bloques_escena:
@@ -501,9 +770,10 @@ async def procesar_voces_guion(ruta_guion: Path, output_dir: Path, ffprobe_bin: 
                     )
 
             print(
-                f"  [{idx}/{len(escenas)}] {nombre_audio}: voz={dur_voz:.2f}s "
-                f"-> escena Blender={dur_sincronizada:.3f}s ({frames} frames @ {FPS_BLENDER}fps, "
-                f"{len(eventos_palabra)} palabras -> {len(bloques_escena)} subtítulos)"
+                f"  [{idx}/{len(escenas)}] {nombre_audio} [{tipo_voz} | {voz_usada}]: "
+                f"voz={dur_voz:.2f}s -> escena Blender={dur_sincronizada:.3f}s "
+                f"({frames} frames @ {FPS_BLENDER}fps, "
+                f"{len(eventos_palabra)} marcas -> {len(bloques_escena)} subtítulos)"
             )
         else:
             dur_base = max(DURACION_MINIMA_ESCENA_SEG, float(escena.get("duracion", 1.8)))
@@ -538,27 +808,36 @@ async def procesar_voces_guion(ruta_guion: Path, output_dir: Path, ffprobe_bin: 
 def main() -> None:
     dir_proyecto = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(
-        description="Genera narración y subtítulos edge-tts por escena y sincroniza duraciones en guion.json."
+        description="Genera narración y diálogo con Gemini TTS (fallback edge-tts), subtítulos y duraciones en guion.json."
     )
     parser.add_argument(
         "--guion",
         default="guion.json",
         help="Ruta al archivo JSON del guion (por defecto: guion.json).",
     )
+    parser.add_argument(
+        "--output-dir",
+        default=None,
+        help="Directorio opcional de salida para audios y subtítulos (por defecto: output/).",
+    )
     args = parser.parse_args()
 
     ffprobe_bin = encontrar_binario_multimedia("ffprobe")
-    if not ffprobe_bin:
+    ffmpeg_bin = encontrar_binario_multimedia("ffmpeg")
+    if not ffprobe_bin or not ffmpeg_bin:
         raise RuntimeError(
-            "No se encontró 'ffprobe' en el PATH del sistema. Instala FFmpeg antes de ejecutar este script."
+            "No se encontró 'ffmpeg' o 'ffprobe' en el PATH del sistema. Instala FFmpeg antes de ejecutar este script."
         )
 
     ruta_guion = Path(args.guion)
     if not ruta_guion.is_absolute():
         ruta_guion = dir_proyecto / ruta_guion
 
-    output_dir = dir_proyecto / "output"
-    asyncio.run(procesar_voces_guion(ruta_guion, output_dir, ffprobe_bin))
+    output_dir = Path(args.output_dir) if args.output_dir else (dir_proyecto / "output")
+    if not output_dir.is_absolute():
+        output_dir = dir_proyecto / output_dir
+
+    asyncio.run(procesar_voces_guion(ruta_guion, output_dir, ffprobe_bin, ffmpeg_bin))
 
 
 if __name__ == "__main__":
