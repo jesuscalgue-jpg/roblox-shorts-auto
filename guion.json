@@ -1,236 +1,334 @@
 [
   {
     "id": "escena_1",
-    "texto": "Me encerraron por un error absurdo en la prision mas segura de todo Roblox.",
-    "escenario": "prision",
-    "camara": "pasillo_celdas",
+    "texto": "El hombre de la corona reunió a todos en su gran mansión.",
+    "escenario": "mansion",
+    "camara": "plano_general",
     "enfoque": "leo",
     "movimiento": "zoom_in",
-    "duracion": 4.291667,
+    "duracion": 3.541667,
     "personajes": [
       {
         "nombre": "leo",
         "posicion": [
-          -4.45,
-          1.25,
+          0.0,
+          -5.4,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "enfadado",
-        "pelo": false,
-        "accesorio": "gorra",
+        "accion": "caminar_a",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
           "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
+          "mat_pelo": "#4D2600"
         },
-        "prop_mano": "mochila"
+        "prop_mano": "mochila",
+        "destino": "centro"
+      },
+      {
+        "nombre": "millonario",
+        "posicion": [
+          -0.85,
+          7.85,
+          3.35
+        ],
+        "rotacion_z": 180.0,
+        "accion": "saludar",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E60000",
+          "mat_pantalon": "#000000",
+          "mat_accesorio": "#FFD700"
+        },
+        "prop_mano": "caja_misteriosa"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "sofa",
+        "posicion": [
+          -0.95,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 90.0
       }
     ],
     "audio": "voz_escena_1.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.967,
-        "texto": "Me encerraron por un"
+        "fin": 0.681,
+        "texto": "El hombre de la"
       },
       {
-        "inicio": 0.982,
-        "fin": 1.709,
-        "texto": "error absurdo en la"
+        "inicio": 0.696,
+        "fin": 1.815,
+        "texto": "corona reunió a todos"
       },
       {
-        "inicio": 1.724,
-        "fin": 2.652,
-        "texto": "prision mas segura de"
-      },
-      {
-        "inicio": 2.667,
-        "fin": 3.48,
-        "texto": "todo Roblox."
+        "inicio": 1.83,
+        "fin": 2.749,
+        "texto": "en su gran mansión."
       }
     ]
   },
   {
     "id": "escena_2",
-    "texto": "Las puertas de acero estan cerradas y nadie parece escuchar mis gritos de auxilio.",
-    "escenario": "prision",
-    "camara": "contraplano",
-    "enfoque": "leo",
+    "texto": "Las reglas eran simples, nadie debía tocar la caja misteriosa dorada.",
+    "escenario": "mansion",
+    "camara": "escalera",
+    "enfoque": "millonario",
     "movimiento": "fijo",
-    "duracion": 4.625,
+    "duracion": 4.583333,
     "personajes": [
+      {
+        "nombre": "millonario",
+        "posicion": [
+          0.15,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E60000",
+          "mat_pantalon": "#000000",
+          "mat_accesorio": "#FFD700"
+        },
+        "prop_mano": "caja_misteriosa"
+      },
       {
         "nombre": "leo",
         "posicion": [
-          -2.1,
-          1.1,
+          -1.2,
+          -1.8,
           0.0
         ],
-        "rotacion_z": 90.0,
-        "accion": "saludar",
+        "rotacion_z": 45.0,
+        "accion": "girar_hacia",
         "emocion": "neutral",
-        "pelo": false,
-        "accesorio": "gorra",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
           "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
+          "mat_pelo": "#4D2600"
         },
-        "prop_mano": "cartel_texto",
-        "texto_cartel": "AYUDA"
+        "destino": "millonario"
       }
     ],
     "audio": "voz_escena_2.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.935,
-        "texto": "Las puertas de acero"
+        "fin": 1.247,
+        "texto": "Las reglas eran simples,"
       },
       {
-        "inicio": 0.95,
-        "fin": 1.984,
-        "texto": "estan cerradas y nadie"
+        "inicio": 1.47,
+        "fin": 2.461,
+        "texto": "nadie debía tocar la"
       },
       {
-        "inicio": 1.999,
-        "fin": 2.916,
-        "texto": "parece escuchar mis"
-      },
-      {
-        "inicio": 2.931,
-        "fin": 3.819,
-        "texto": "gritos de auxilio."
+        "inicio": 2.476,
+        "fin": 3.755,
+        "texto": "caja misteriosa dorada."
       }
     ]
   },
   {
     "id": "escena_3",
-    "texto": "El guardia de seguridad vigila cada movimiento desde la garita principal del comedor.",
-    "escenario": "prision",
-    "camara": "comedor",
-    "enfoque": "guardia",
-    "movimiento": "paneo_rapido",
-    "duracion": 4.75,
+    "texto": "Todos los invitados querían ganar el gran premio y la corona.",
+    "escenario": "mansion",
+    "camara": "contraplano",
+    "enfoque": "leo",
+    "movimiento": "follow",
+    "duracion": 3.666667,
     "personajes": [
       {
-        "nombre": "guardia",
+        "nombre": "leo",
         "posicion": [
-          2.45,
-          -4.55,
+          -1.2,
+          -1.8,
           0.0
         ],
-        "rotacion_z": 180.0,
-        "accion": "hablar",
+        "rotacion_z": 90.0,
+        "accion": "caminar_a",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#222222",
+          "mat_pelo": "#4D2600"
+        },
+        "destino": "sofa"
+      },
+      {
+        "nombre": "rival",
+        "posicion": [
+          2.35,
+          -1.4,
+          0.0
+        ],
+        "rotacion_z": 270.0,
+        "accion": "caminar_a",
         "emocion": "enfadado",
         "pelo": false,
-        "accesorio": "gafas",
+        "accesorio": "gorra",
         "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#112233",
-          "mat_pantalon": "#112233",
-          "mat_accesorio": "#FFCC00"
+          "mat_piel": "#D4A373",
+          "mat_camiseta": "#588157",
+          "mat_pantalon": "#3A5A40",
+          "mat_accesorio": "#BC6C25"
         },
-        "prop_mano": "linterna"
+        "destino": "fondo"
       }
     ],
     "audio": "voz_escena_3.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.094,
-        "texto": "El guardia de seguridad"
+        "fin": 0.967,
+        "texto": "Todos los invitados"
       },
       {
-        "inicio": 1.109,
-        "fin": 2.196,
-        "texto": "vigila cada movimiento"
+        "inicio": 0.982,
+        "fin": 1.899,
+        "texto": "querían ganar el gran"
       },
       {
-        "inicio": 2.211,
-        "fin": 2.853,
-        "texto": "desde la garita"
-      },
-      {
-        "inicio": 2.868,
-        "fin": 3.967,
-        "texto": "principal del comedor."
+        "inicio": 1.914,
+        "fin": 2.865,
+        "texto": "premio y la corona."
       }
     ]
   },
   {
     "id": "escena_4",
-    "texto": "Necesito un plan brillante antes de que termine el turno de vigilancia nocturna.",
-    "escenario": "prision",
-    "camara": "frontal_mostrador",
+    "texto": "Pasaron las horas y la tensión crecía dentro del enorme salón.",
+    "escenario": "mansion",
+    "camara": "salon_sofa",
     "enfoque": "leo",
-    "movimiento": "zoom_dramatico",
-    "duracion": 4.583333,
+    "movimiento": "zoom_out",
+    "duracion": 3.791667,
     "personajes": [
       {
         "nombre": "leo",
         "posicion": [
-          0.0,
-          0.8,
+          -0.95,
+          0.65,
           0.0
         ],
-        "rotacion_z": 45.0,
-        "accion": "caminar_a",
-        "emocion": "sorprendido",
-        "pelo": false,
-        "accesorio": "gorra",
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
           "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
-        },
-        "prop_mano": "portatil",
-        "destino": "comedor"
+          "mat_pelo": "#4D2600"
+        }
       }
     ],
     "audio": "voz_escena_4.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.925,
-        "texto": "Necesito un plan"
+        "fin": 0.957,
+        "texto": "Pasaron las horas y"
       },
       {
-        "inicio": 0.94,
-        "fin": 1.878,
-        "texto": "brillante antes de que"
+        "inicio": 0.972,
+        "fin": 2.09,
+        "texto": "la tensión crecía dentro"
       },
       {
-        "inicio": 1.893,
-        "fin": 2.715,
-        "texto": "termine el turno de"
-      },
-      {
-        "inicio": 2.73,
-        "fin": 3.787,
-        "texto": "vigilancia nocturna."
+        "inicio": 2.105,
+        "fin": 2.993,
+        "texto": "del enorme salón."
       }
     ]
   },
   {
     "id": "escena_5",
-    "texto": "De repente las alarmas del patio central empiezan a sonar sin parar.",
-    "escenario": "prision",
-    "camara": "patio",
-    "enfoque": "max",
-    "movimiento": "shake",
-    "duracion": 4.166667,
+    "texto": "Mi rival no aguantó más y decidió correr hacia la caja.",
+    "escenario": "mansion",
+    "camara": "esquina_alta",
+    "enfoque": "rival",
+    "movimiento": "paneo_rapido",
+    "duracion": 3.5,
     "personajes": [
       {
-        "nombre": "leo",
+        "nombre": "rival",
         "posicion": [
-          0.0,
-          12.8,
+          -0.85,
+          4.8,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "correr_a",
+        "emocion": "sorprendido",
+        "pelo": false,
+        "accesorio": "gorra",
+        "materiales": {
+          "mat_piel": "#D4A373",
+          "mat_camiseta": "#588157",
+          "mat_pantalon": "#3A5A40",
+          "mat_accesorio": "#BC6C25"
+        },
+        "destino": "centro"
+      }
+    ],
+    "audio": "voz_escena_5.mp3",
+    "subtitulos": [
+      {
+        "inicio": 0.092,
+        "fin": 1.01,
+        "texto": "Mi rival no aguantó"
+      },
+      {
+        "inicio": 1.025,
+        "fin": 2.027,
+        "texto": "más y decidió correr"
+      },
+      {
+        "inicio": 2.042,
+        "fin": 2.707,
+        "texto": "hacia la caja."
+      }
+    ]
+  },
+  {
+    "id": "escena_6",
+    "texto": "Al tocarla, un destello de luz apareció en toda la habitación.",
+    "escenario": "mansion",
+    "camara": "primer_plano",
+    "enfoque": "rival",
+    "movimiento": "zoom_dramatico",
+    "duracion": 4.125,
+    "personajes": [
+      {
+        "nombre": "rival",
+        "posicion": [
+          0.15,
+          0.65,
           0.0
         ],
         "rotacion_z": 180.0,
@@ -239,542 +337,435 @@
         "pelo": false,
         "accesorio": "gorra",
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
-          "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
-        }
-      }
-    ],
-    "mascotas": [
-      {
-        "nombre": "max",
-        "posicion": [
-          2.0,
-          1.0,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "escala": 1.2,
-        "color_pelaje": "#8B4513",
-        "color_collar": "#FF0000",
-        "animacion": "mover_cola"
-      }
-    ],
-    "audio": "voz_escena_5.mp3",
-    "subtitulos": [
-      {
-        "inicio": 0.092,
-        "fin": 1.158,
-        "texto": "De repente las alarmas"
-      },
-      {
-        "inicio": 1.173,
-        "fin": 1.963,
-        "texto": "del patio central"
-      },
-      {
-        "inicio": 1.978,
-        "fin": 2.948,
-        "texto": "empiezan a sonar sin"
-      },
-      {
-        "inicio": 2.963,
-        "fin": 3.353,
-        "texto": "parar."
-      }
-    ]
-  },
-  {
-    "id": "escena_6",
-    "texto": "Mi perro fiel aparece corriendo entre los guardias con algo brillante en la boca.",
-    "escenario": "prision",
-    "camara": "patio",
-    "enfoque": "max",
-    "movimiento": "follow",
-    "duracion": 4.333333,
-    "personajes": [
-      {
-        "nombre": "leo",
-        "posicion": [
-          0.0,
-          12.8,
-          0.0
-        ],
-        "rotacion_z": 90.0,
-        "accion": "girar_hacia",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "gorra",
-        "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
-          "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
+          "mat_piel": "#D4A373",
+          "mat_camiseta": "#588157",
+          "mat_pantalon": "#3A5A40",
+          "mat_accesorio": "#BC6C25"
         },
-        "destino": "max"
+        "prop_mano": "caja_misteriosa"
       }
     ],
-    "planos_camara": [
+    "props_escena": [
       {
-        "camara": "patio",
-        "t": 0.0,
-        "transicion": "corte",
-        "enfoque": "max",
-        "movimiento": "follow"
-      },
-      {
-        "camara": "primer_plano",
-        "t": 0.5,
-        "transicion": "suave",
-        "enfoque": "max",
-        "movimiento": "zoom_in"
-      }
-    ],
-    "mascotas": [
-      {
-        "nombre": "max",
+        "tipo": "diamante",
         "posicion": [
-          -1.0,
-          0.0,
+          4.85,
+          1.15,
           0.0
         ],
-        "rotacion_z": 45.0,
-        "escala": 1.2,
-        "color_pelaje": "#8B4513",
-        "color_collar": "#FF0000",
-        "animacion": "caminar"
+        "rotacion_z": 0.0
       }
     ],
     "audio": "voz_escena_6.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.084,
-        "texto": "Mi perro fiel aparece"
+        "fin": 0.696,
+        "texto": "Al tocarla,"
       },
       {
-        "inicio": 1.099,
-        "fin": 1.825,
-        "texto": "corriendo entre los"
+        "inicio": 0.993,
+        "fin": 1.741,
+        "texto": "un destello de luz"
       },
       {
-        "inicio": 1.84,
-        "fin": 2.567,
-        "texto": "guardias con algo"
+        "inicio": 1.756,
+        "fin": 2.673,
+        "texto": "apareció en toda la"
       },
       {
-        "inicio": 2.582,
-        "fin": 3.543,
-        "texto": "brillante en la boca."
+        "inicio": 2.688,
+        "fin": 3.3,
+        "texto": "habitación."
       }
     ]
   },
   {
     "id": "escena_7",
-    "texto": "Trae exactamente la llave maestra que abre la puerta principal de la prision.",
-    "escenario": "prision",
-    "camara": "frontal_mostrador",
-    "enfoque": "llave",
-    "movimiento": "zoom_in",
-    "duracion": 4.458333,
+    "texto": "Pero la caja estaba completamente vacía y él perdió el juego.",
+    "escenario": "mansion",
+    "camara": "lateral_bajo",
+    "enfoque": "rival",
+    "movimiento": "fijo",
+    "duracion": 3.791667,
     "personajes": [
       {
-        "nombre": "leo",
+        "nombre": "rival",
         "posicion": [
-          2.45,
-          -4.55,
+          0.15,
+          0.65,
           0.0
         ],
-        "rotacion_z": 0.0,
+        "rotacion_z": 90.0,
         "accion": "hablar",
-        "emocion": "feliz",
+        "emocion": "enfadado",
         "pelo": false,
         "accesorio": "gorra",
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
-          "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
-        },
-        "prop_mano": "llave"
-      }
-    ],
-    "props_escena": [
+          "mat_piel": "#D4A373",
+          "mat_camiseta": "#588157",
+          "mat_pantalon": "#3A5A40",
+          "mat_accesorio": "#BC6C25"
+        }
+      },
       {
-        "tipo": "llave",
+        "nombre": "millonario",
         "posicion": [
-          2.45,
-          -4.55,
-          0.0
+          -0.85,
+          7.85,
+          3.35
         ],
-        "rotacion_z": 90.0
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "pelo": false,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E60000",
+          "mat_pantalon": "#000000",
+          "mat_accesorio": "#FFD700"
+        }
       }
     ],
     "audio": "voz_escena_7.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.105,
-        "texto": "Trae exactamente la"
+        "fin": 0.904,
+        "texto": "Pero la caja estaba"
       },
       {
-        "inicio": 1.12,
-        "fin": 2.143,
-        "texto": "llave maestra que abre"
+        "inicio": 0.919,
+        "fin": 2.196,
+        "texto": "completamente vacía y él"
       },
       {
-        "inicio": 2.158,
-        "fin": 3.086,
-        "texto": "la puerta principal de"
-      },
-      {
-        "inicio": 3.101,
-        "fin": 3.66,
-        "texto": "la prision."
+        "inicio": 2.211,
+        "fin": 2.982,
+        "texto": "perdió el juego."
       }
     ]
   },
   {
     "id": "escena_8",
-    "texto": "Los guardias intentan alcanzarme pero ya es demasiado tarde para detenernos ahora.",
-    "escenario": "prision",
-    "camara": "entrada",
-    "enfoque": "guardia",
-    "movimiento": "shake",
-    "duracion": 4.791667,
+    "texto": "Yo me mantuve firme y tranquilo sin moverme ni un solo instante.",
+    "escenario": "mansion",
+    "camara": "medio",
+    "enfoque": "leo",
+    "movimiento": "fijo",
+    "duracion": 3.958333,
     "personajes": [
-      {
-        "nombre": "guardia",
-        "posicion": [
-          0.0,
-          -5.2,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "perseguir",
-        "emocion": "enfadado",
-        "pelo": false,
-        "accesorio": "gafas",
-        "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#112233",
-          "mat_pantalon": "#112233",
-          "mat_accesorio": "#FFCC00"
-        },
-        "destino": "leo"
-      },
       {
         "nombre": "leo",
         "posicion": [
-          0.0,
-          0.8,
+          -0.95,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "correr_a",
+        "accion": "saludar",
         "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "gorra",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
           "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
-        },
-        "prop_mano": "llave",
-        "destino": "entrada"
+          "mat_pelo": "#4D2600"
+        }
       }
     ],
     "audio": "voz_escena_8.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.052,
-        "texto": "Los guardias intentan"
+        "fin": 0.999,
+        "texto": "Yo me mantuve firme"
       },
       {
-        "inicio": 1.067,
-        "fin": 2.101,
-        "texto": "alcanzarme pero ya es"
+        "inicio": 1.014,
+        "fin": 2.08,
+        "texto": "y tranquilo sin moverme"
       },
       {
-        "inicio": 2.116,
-        "fin": 3.022,
-        "texto": "demasiado tarde para"
-      },
-      {
-        "inicio": 3.037,
-        "fin": 4.01,
-        "texto": "detenernos ahora."
+        "inicio": 2.095,
+        "fin": 3.141,
+        "texto": "ni un solo instante."
       }
     ]
   },
   {
     "id": "escena_9",
-    "texto": "Abrimos la compuerta principal y salimos corriendo hacia la libertad del pueblo.",
-    "escenario": "pueblo",
-    "camara": "entrada",
-    "enfoque": "leo",
+    "texto": "El dueño sonrió y se acercó lentamente hacia mi posición exacta.",
+    "escenario": "mansion",
+    "camara": "escalera",
+    "enfoque": "millonario",
     "movimiento": "follow",
-    "duracion": 4.375,
+    "duracion": 3.958333,
     "personajes": [
+      {
+        "nombre": "millonario",
+        "posicion": [
+          -0.85,
+          7.85,
+          3.35
+        ],
+        "rotacion_z": 180.0,
+        "accion": "caminar_a",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E60000",
+          "mat_pantalon": "#000000",
+          "mat_accesorio": "#FFD700"
+        },
+        "destino": "centro"
+      },
       {
         "nombre": "leo",
         "posicion": [
-          -1.6,
-          -0.45,
+          -0.95,
+          0.65,
           0.0
         ],
-        "rotacion_z": 90.0,
-        "accion": "correr_a",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "gorra",
+        "rotacion_z": 0.0,
+        "accion": "girar_hacia",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
           "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
+          "mat_pelo": "#4D2600"
         },
-        "destino": "centro"
-      }
-    ],
-    "mascotas": [
-      {
-        "nombre": "max",
-        "posicion": [
-          1.0,
-          1.0,
-          0.0
-        ],
-        "rotacion_z": 90.0,
-        "escala": 1.2,
-        "color_pelaje": "#8B4513",
-        "color_collar": "#FF0000",
-        "animacion": "caminar"
+        "destino": "millonario"
       }
     ],
     "audio": "voz_escena_9.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.999,
-        "texto": "Abrimos la compuerta"
+        "fin": 0.957,
+        "texto": "El dueño sonrió y"
       },
       {
-        "inicio": 1.014,
+        "inicio": 0.972,
         "fin": 1.91,
-        "texto": "principal y salimos"
+        "texto": "se acercó lentamente"
       },
       {
         "inicio": 1.925,
-        "fin": 2.588,
-        "texto": "corriendo hacia la"
+        "fin": 2.63,
+        "texto": "hacia mi posición"
       },
       {
-        "inicio": 2.603,
-        "fin": 3.565,
-        "texto": "libertad del pueblo."
+        "inicio": 2.645,
+        "fin": 3.151,
+        "texto": "exacta."
       }
     ]
   },
   {
     "id": "escena_10",
-    "texto": "Cruzamos la gran calle principal mientras todos los vecinos aplauden nuestra hazaña.",
-    "escenario": "gran_calle",
-    "camara": "acera",
+    "texto": "Me entregó la corona dorada como ganador absoluto del gran reto.",
+    "escenario": "mansion",
+    "camara": "primer_plano",
     "enfoque": "leo",
-    "movimiento": "paneo_rapido",
-    "duracion": 4.666667,
+    "movimiento": "zoom_dramatico",
+    "duracion": 3.916667,
     "personajes": [
       {
         "nombre": "leo",
         "posicion": [
-          0.0,
-          1.2,
+          -0.95,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
+          "mat_pantalon": "#222222",
+          "mat_pelo": "#4D2600"
+        }
+      },
+      {
+        "nombre": "millonario",
+        "posicion": [
+          0.15,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "saludar",
         "emocion": "feliz",
         "pelo": false,
-        "accesorio": "gorra",
+        "accesorio": "corona",
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
-          "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E60000",
+          "mat_pantalon": "#000000",
+          "mat_accesorio": "#FFD700"
         }
-      }
-    ],
-    "vecinos": [
-      {
-        "nombre": "vecino1",
-        "accion": "saludar",
-        "emocion": "feliz"
-      },
-      {
-        "nombre": "vecino2",
-        "accion": "hablar",
-        "emocion": "sorprendido"
       }
     ],
     "audio": "voz_escena_10.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.084,
-        "texto": "Cruzamos la gran calle"
+        "fin": 0.988,
+        "texto": "Me entregó la corona"
       },
       {
-        "inicio": 1.099,
-        "fin": 2.228,
-        "texto": "principal mientras todos"
+        "inicio": 1.003,
+        "fin": 1.91,
+        "texto": "dorada como ganador"
       },
       {
-        "inicio": 2.243,
-        "fin": 3.149,
-        "texto": "los vecinos aplauden"
-      },
-      {
-        "inicio": 3.164,
-        "fin": 3.872,
-        "texto": "nuestra hazaña."
+        "inicio": 1.925,
+        "fin": 3.109,
+        "texto": "absoluto del gran reto."
       }
     ]
   },
   {
     "id": "escena_11",
-    "texto": "Entramos al banco central para celebrar con una pizza gigante y sin deudas.",
-    "escenario": "banco",
-    "camara": "boveda",
+    "texto": "Pero al ponérmela, el suelo de la mansión comenzó a temblar fuerte.",
+    "escenario": "mansion",
+    "camara": "esquina_alta",
     "enfoque": "leo",
-    "movimiento": "zoom_in",
-    "duracion": 4.666667,
+    "movimiento": "shake",
+    "duracion": 4.166667,
     "personajes": [
       {
         "nombre": "leo",
         "posicion": [
-          0.15,
-          8.35,
+          -0.95,
+          0.65,
           0.0
         ],
-        "rotacion_z": 180.0,
-        "accion": "hablar",
-        "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "gorra",
+        "rotacion_z": 0.0,
+        "accion": "saltar",
+        "emocion": "sorprendido",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
           "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
-        },
-        "prop_mano": "pizza"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "pizza",
-        "posicion": [
-          -2.45,
-          2.4,
-          0.0
-        ],
-        "rotacion_z": 0.0
+          "mat_pelo": "#4D2600"
+        }
       }
     ],
     "audio": "voz_escena_11.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 0.914,
-        "texto": "Entramos al banco"
+        "fin": 0.887,
+        "texto": "Pero al ponérmela,"
       },
       {
-        "inicio": 0.929,
-        "fin": 1.952,
-        "texto": "central para celebrar"
+        "inicio": 1.12,
+        "fin": 1.677,
+        "texto": "el suelo de la"
       },
       {
-        "inicio": 1.967,
-        "fin": 3.054,
-        "texto": "con una pizza gigante"
+        "inicio": 1.692,
+        "fin": 2.514,
+        "texto": "mansión comenzó a"
       },
       {
-        "inicio": 3.069,
-        "fin": 3.861,
-        "texto": "y sin deudas."
+        "inicio": 2.529,
+        "fin": 3.363,
+        "texto": "temblar fuerte."
       }
     ]
   },
   {
     "id": "escena_12",
-    "texto": "Mi perro se convierte en el héroe oficial de todo Roblox gracias a su astucia.",
-    "escenario": "banco",
-    "camara": "primer_plano",
-    "enfoque": "max",
-    "movimiento": "zoom_dramatico",
-    "duracion": 4.458333,
+    "texto": "Una puerta secreta se abrió revelando un tesoro infinito oculto.",
+    "escenario": "mansion",
+    "camara": "galeria_alta",
+    "enfoque": "millonario",
+    "movimiento": "zoom_in",
+    "duracion": 3.958333,
     "personajes": [
+      {
+        "nombre": "millonario",
+        "posicion": [
+          0.15,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "feliz",
+        "pelo": false,
+        "accesorio": "corona",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#E60000",
+          "mat_pantalon": "#000000",
+          "mat_accesorio": "#FFD700"
+        },
+        "prop_mano": "diamante"
+      },
       {
         "nombre": "leo",
         "posicion": [
-          0.0,
-          0.4,
+          -0.95,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "saludar",
+        "accion": "girar_hacia",
         "emocion": "feliz",
-        "pelo": false,
-        "accesorio": "gorra",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#FFD1B3",
-          "mat_camiseta": "#336699",
+          "mat_piel": "#FFCC99",
+          "mat_camiseta": "#3366CC",
           "mat_pantalon": "#222222",
-          "mat_accesorio": "#CC3333"
+          "mat_pelo": "#4D2600"
         },
-        "prop_mano": "trofeo"
+        "destino": "millonario"
       }
     ],
-    "mascotas": [
+    "props_escena": [
       {
-        "nombre": "max",
+        "tipo": "dinero",
         "posicion": [
-          0.0,
-          0.0,
+          -0.85,
+          4.8,
           0.0
         ],
-        "rotacion_z": 0.0,
-        "escala": 1.2,
-        "color_pelaje": "#8B4513",
-        "color_collar": "#FF0000",
-        "animacion": "mover_cola"
+        "rotacion_z": 0.0
       }
     ],
     "audio": "voz_escena_12.mp3",
     "subtitulos": [
       {
         "inicio": 0.092,
-        "fin": 1.041,
-        "texto": "Mi perro se convierte"
+        "fin": 1.094,
+        "texto": "Una puerta secreta se"
       },
       {
-        "inicio": 1.056,
-        "fin": 1.836,
-        "texto": "en el héroe oficial"
+        "inicio": 1.109,
+        "fin": 1.899,
+        "texto": "abrió revelando un"
       },
       {
-        "inicio": 1.851,
-        "fin": 2.98,
-        "texto": "de todo Roblox gracias"
-      },
-      {
-        "inicio": 2.995,
-        "fin": 3.639,
-        "texto": "a su astucia."
+        "inicio": 1.914,
+        "fin": 3.151,
+        "texto": "tesoro infinito oculto."
       }
     ]
   }
