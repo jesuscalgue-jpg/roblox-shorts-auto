@@ -6,6 +6,7 @@ import random
 import re
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import requests
@@ -104,6 +105,10 @@ MAX_TIEMPO_TOTAL_GUION_SEG = 600
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL_FALLBACK = "openai/gpt-oss-120b"
+GROQ_MODELS_FALLBACK = (
+    GROQ_MODEL_FALLBACK,
+    "llama-3.3-70b-versatile",
+)
 GROQ_TIMEOUT_SEG = 120
 
 CONSULTAS_YOUTUBE = [
@@ -1519,54 +1524,125 @@ def generar_contenido_con_groq(
     system_instruction: str,
     prompt: str,
 ) -> dict:
-    inicio_intento = time.monotonic()
-    print(
-        f"[Fallback Groq] Solicitando guion 3D al modelo '{GROQ_MODEL_FALLBACK}' "
-        f"(timeout {GROQ_TIMEOUT_SEG}s)..."
-    )
     system_groq = (
         f"{system_instruction} "
         "Responde únicamente con un objeto JSON válido que cumpla exactamente el esquema solicitado, "
         "sin texto extra ni bloques de código markdown."
     )
-    payload = {
-        "model": GROQ_MODEL_FALLBACK,
-        "messages": [
-            {"role": "system", "content": system_groq},
-            {"role": "user", "content": prompt},
-        ],
-        "max_completion_tokens": 8192,
-        "reasoning_effort": "low",
-    }
     headers = {
         "Authorization": f"Bearer {groq_api_key}",
         "Content-Type": "application/json",
     }
-    respuesta = requests.post(
-        GROQ_API_URL,
-        headers=headers,
-        json=payload,
-        timeout=GROQ_TIMEOUT_SEG,
-    )
-    if not respuesta.ok:
-        cuerpo_err = respuesta.text.replace("\n", " ")[:240]
-        if respuesta.status_code in (400, 404):
+    errores_groq: list[str] = []
+
+    for idx, modelo_groq in enumerate(GROQ_MODELS_FALLBACK, start=1):
+        inicio_intento = time.monotonic()
+        texto_crudo = ""
+        procesando_respuesta = False
+        try:
             print(
-                f"  Aviso: Groq '{GROQ_MODEL_FALLBACK}' devolvió HTTP {respuesta.status_code}: {cuerpo_err}"
+                f"[Fallback Groq {idx}/{len(GROQ_MODELS_FALLBACK)}] "
+                f"Solicitando guion 3D al modelo '{modelo_groq}' "
+                f"(timeout {GROQ_TIMEOUT_SEG}s)..."
             )
-        raise RuntimeError(f"Groq HTTP {respuesta.status_code}: {cuerpo_err}")
+            payload: dict = {
+                "model": modelo_groq,
+                "messages": [
+                    {"role": "system", "content": system_groq},
+                    {"role": "user", "content": prompt},
+                ],
+                "max_completion_tokens": 8192,
+            }
+            if "gpt-oss" in modelo_groq:
+                payload["reasoning_effort"] = "low"
 
-    cuerpo = respuesta.json()
-    choices = cuerpo.get("choices") or []
-    if not choices or not isinstance(choices[0], dict):
-        raise RuntimeError("Groq no devolvió choices en la respuesta.")
-    mensaje = choices[0].get("message") or {}
-    texto_crudo = str(mensaje.get("content") or "").strip()
-    if not texto_crudo:
-        raise RuntimeError(f"'{GROQ_MODEL_FALLBACK}' en Groq no devolvió contenido en la respuesta.")
+            respuesta = requests.post(
+                GROQ_API_URL,
+                headers=headers,
+                json=payload,
+                timeout=GROQ_TIMEOUT_SEG,
+            )
+            if not respuesta.ok:
+                cuerpo_err = sanitizar_mensaje_sensible(
+                    respuesta.text.replace("\n", " ")[:240],
+                    groq_api_key,
+                )
+                if respuesta.status_code in (400, 404):
+                    print(
+                        f"  Aviso: Groq '{modelo_groq}' devolvió HTTP {respuesta.status_code}: {cuerpo_err}"
+                    )
+                raise RuntimeError(f"Groq HTTP {respuesta.status_code}: {cuerpo_err}")
 
-    dur_modelo = time.monotonic() - inicio_intento
-    return _procesar_respuesta_guion(texto_crudo, GROQ_MODEL_FALLBACK, dur_modelo)
+            cuerpo = respuesta.json()
+            if not isinstance(cuerpo, dict):
+                raise RuntimeError(
+                    f"Respuesta JSON de Groq '{modelo_groq}' no es un objeto dict "
+                    f"(tipo recibido: {type(cuerpo).__name__})."
+                )
+
+            choices = cuerpo.get("choices")
+            if not isinstance(choices, list) or len(choices) == 0 or not isinstance(choices[0], dict):
+                claves_cuerpo = list(cuerpo.keys())
+                tipo_choices = type(choices).__name__
+                raise RuntimeError(
+                    f"Groq '{modelo_groq}' no devolvió 'choices' como lista no vacía "
+                    f"(tipo={tipo_choices}, claves={claves_cuerpo})."
+                )
+
+            choice0 = choices[0]
+            mensaje = choice0.get("message")
+            if not isinstance(mensaje, dict):
+                raise RuntimeError(
+                    f"Groq '{modelo_groq}' no devolvió 'message' como dict "
+                    f"(claves_cuerpo={list(cuerpo.keys())}, claves_choice0={list(choice0.keys())})."
+                )
+
+            contenido_raw = mensaje.get("content")
+            if not isinstance(contenido_raw, str) or not contenido_raw.strip():
+                raise RuntimeError(
+                    f"'{modelo_groq}' en Groq no devolvió 'message.content' como string no vacío "
+                    f"(tipo_content={type(contenido_raw).__name__}, "
+                    f"claves_cuerpo={list(cuerpo.keys())}, "
+                    f"claves_choice0={list(choice0.keys())}, "
+                    f"claves_message={list(mensaje.keys())}, "
+                    f"finish_reason={choice0.get('finish_reason')})."
+                )
+
+            texto_crudo = contenido_raw.strip()
+            dur_modelo = time.monotonic() - inicio_intento
+            procesando_respuesta = True
+            return _procesar_respuesta_guion(texto_crudo, modelo_groq, dur_modelo)
+        except Exception as exc:
+            dur_modelo = time.monotonic() - inicio_intento
+            detalle = sanitizar_mensaje_sensible(
+                str(exc).replace("\n", " ")[:240],
+                groq_api_key,
+            )
+            errores_groq.append(f"{modelo_groq}: {detalle}")
+            if procesando_respuesta:
+                tb_corto = sanitizar_mensaje_sensible(
+                    traceback.format_exc(limit=5).strip(),
+                    groq_api_key,
+                )
+                muestra_cruda = sanitizar_mensaje_sensible(
+                    texto_crudo[:300],
+                    groq_api_key,
+                )
+                print(
+                    f"  Aviso: error procesando respuesta de Groq '{modelo_groq}' "
+                    f"tras {dur_modelo:.1f}s ({detalle})."
+                )
+                print(f"  Traceback:\n{tb_corto}")
+                print(f"  Primeros 300 chars de respuesta cruda: {muestra_cruda!r}")
+            else:
+                print(
+                    f"  Aviso: Groq '{modelo_groq}' falló tras {dur_modelo:.1f}s ({detalle})."
+                )
+
+    raise RuntimeError(
+        f"Todos los modelos de fallback en Groq fallaron ({list(GROQ_MODELS_FALLBACK)}): "
+        + " | ".join(errores_groq)
+    )
 
 
 def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]) -> dict:
@@ -1763,9 +1839,12 @@ REGLAS TÉCNICAS Y NARRATIVAS ESTRICTAS (`guion.json` para `generar_voces.py` y 
         try:
             return generar_contenido_con_groq(groq_api_key, system_instruction, prompt)
         except Exception as exc:
-            detalle = str(exc).replace("\n", " ")[:240]
-            errores_por_modelo.append(f"Groq/{GROQ_MODEL_FALLBACK}: {detalle}")
-            print(f"  Aviso: fallback de Groq '{GROQ_MODEL_FALLBACK}' falló ({detalle}).")
+            detalle = sanitizar_mensaje_sensible(
+                str(exc).replace("\n", " ")[:240],
+                groq_api_key,
+            )
+            errores_por_modelo.append(f"Groq: {detalle}")
+            print(f"  Aviso: fallback de Groq falló ({detalle}).")
 
     resumen_errores = " | ".join(errores_por_modelo)
     raise RuntimeError(
