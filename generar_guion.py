@@ -1665,14 +1665,6 @@ def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]
     incluir_mascota_sugerencia = random.random() < 0.55
     modelos_cascada = obtener_modelos_cascada()
 
-    client = genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(
-            timeout=TIMEOUT_INTENTO_SEG * 1000,
-            retry_options=types.HttpRetryOptions(attempts=1),
-        ),
-    )
-
     bloque_tendencias = "\n".join(f"- {item}" for item in tendencias)
     recientes = historial[-MAX_HISTORIAL_EN_PROMPT:]
     if recientes:
@@ -1762,12 +1754,43 @@ REGLAS TÉCNICAS Y NARRATIVAS ESTRICTAS (`guion.json` para `generar_voces.py` y 
    - `tags`: entre 10 y 15 etiquetas en español sin `#`.
    - `premisa`: 1 frase resumiendo la regla del pueblo + conflicto + giro final."""
 
+    errores_por_modelo: list[str] = []
+    groq_api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if groq_api_key:
+        print(
+            f"Proveedor principal: Groq ({list(GROQ_MODELS_FALLBACK)}) "
+            f"(formato de hoy: '{formato_hoy['nombre']}')."
+        )
+        try:
+            return generar_contenido_con_groq(groq_api_key, system_instruction, prompt)
+        except Exception as exc:
+            detalle = sanitizar_mensaje_sensible(
+                str(exc).replace("\n", " ")[:240],
+                groq_api_key,
+            )
+            errores_por_modelo.append(f"Groq: {detalle}")
+            print(
+                f"  Aviso: Groq falló ({detalle}). "
+                "Pasando a respaldo secundario de Google/Gemini..."
+            )
+    else:
+        print(
+            "GROQ_API_KEY no definida; usando cascada de Google/Gemini "
+            f"(formato de hoy: '{formato_hoy['nombre']}')."
+        )
+
     print(
-        f"Modelos configurados en cascada: {modelos_cascada} "
-        f"(formato de hoy: '{formato_hoy['nombre']}', timeout {TIMEOUT_INTENTO_SEG}s/modelo)."
+        f"Modelos Google/Gemini configurados en cascada: {modelos_cascada} "
+        f"(timeout {TIMEOUT_INTENTO_SEG}s/modelo)."
     )
 
-    errores_por_modelo: list[str] = []
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            timeout=TIMEOUT_INTENTO_SEG * 1000,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        ),
+    )
     inicio_global = time.monotonic()
 
     def _ejecutar_ronda(modelos: list[str], etiqueta_ronda: str) -> tuple[dict | None, list[str]]:
@@ -1849,21 +1872,10 @@ REGLAS TÉCNICAS Y NARRATIVAS ESTRICTAS (`guion.json` para `generar_voces.py` y 
                 f"para esperar {ESPERA_REINTENTO_503_SEG}s y ejecutar la segunda ronda."
             )
 
-    groq_api_key = os.environ.get("GROQ_API_KEY", "").strip()
-    if groq_api_key:
-        try:
-            return generar_contenido_con_groq(groq_api_key, system_instruction, prompt)
-        except Exception as exc:
-            detalle = sanitizar_mensaje_sensible(
-                str(exc).replace("\n", " ")[:240],
-                groq_api_key,
-            )
-            errores_por_modelo.append(f"Groq: {detalle}")
-            print(f"  Aviso: fallback de Groq falló ({detalle}).")
-
     resumen_errores = " | ".join(errores_por_modelo)
     raise RuntimeError(
-        f"No se pudo generar guion.json tras probar la cascada de modelos ({modelos_cascada}): {resumen_errores}"
+        f"No se pudo generar guion.json con Groq ({list(GROQ_MODELS_FALLBACK)}) "
+        f"ni con la cascada de Google/Gemini ({modelos_cascada}): {resumen_errores}"
     )
 
 
