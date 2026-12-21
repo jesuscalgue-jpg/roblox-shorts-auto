@@ -51,60 +51,60 @@ ALIAS_ESCENARIOS = {
 
 # Límites transitables seguros (x_min, x_max, y_min, y_max) en z = 0.0
 LIMITES_SUELO_POR_ESCENARIO = {
-    "pueblo": (-2.40, 2.60, -1.80, 2.10),
-    "tienda": (-2.10, 2.65, -3.80, 1.15),
-    "dormitorio": (-1.20, 2.05, -2.40, 1.40),
-    "colegio": (-2.10, 2.45, -3.40, 2.20),
+    "pueblo": (-14.50, 16.50, -9.20, 3.20),
+    "tienda": (-5.40, 6.20, -12.60, 4.30),
+    "dormitorio": (-4.40, 4.40, -10.20, 3.60),
+    "colegio": (-5.40, 5.40, -12.40, 4.60),
     "parque": (-3.80, 3.80, -5.50, 8.60),
-    "hospital": (-2.10, 1.55, -2.60, 1.95),
+    "hospital": (-5.00, 5.00, -11.40, 4.20),
     "campo_futbol": (-3.20, 3.20, -4.80, 8.60),
-    "gran_calle": (-2.65, 2.65, -2.80, 8.20),
-    "banco": (-5.40, 5.40, -5.80, 8.50),
-    "prision": (-4.50, 2.85, -5.80, 13.50),
+    "gran_calle": (-6.10, 6.10, -14.50, 28.50),
+    "banco": (-9.40, 9.40, -13.20, 12.20),
+    "prision": (-7.80, 7.60, -12.20, 19.50),
     "playa": (-3.20, 5.65, -6.20, 6.20),
-    "mansion": (-1.85, 4.95, -5.80, 7.90),
+    "mansion": (-8.80, 8.80, -12.60, 10.60),
 }
 
 # Waypoints transitables por escenario: nombre -> [x, y, z]
 WAYPOINTS_POR_ESCENARIO = {
     "pueblo": {
-        "entrada": [-1.60, -0.45, 0.0],
-        "centro": [0.20, 0.45, 0.0],
-        "fondo": [0.65, 1.85, 0.0],
-        "izquierda": [-1.45, 1.20, 0.0],
-        "derecha": [2.30, 1.20, 0.0],
-        "paso_cebra": [0.85, -1.55, 0.0],
+        "entrada": [-2.40, -0.45, 0.0],
+        "centro": [0.20, 0.65, 0.0],
+        "fondo": [0.85, 2.75, 0.0],
+        "izquierda": [-3.60, 1.40, 0.0],
+        "derecha": [4.20, 1.40, 0.0],
+        "paso_cebra": [0.85, -1.65, 0.0],
     },
     "tienda": {
-        "entrada": [-0.35, -3.40, 0.0],
-        "centro": [-0.45, -1.15, 0.0],
-        "fondo": [-0.95, 0.90, 0.0],
-        "mostrador": [1.35, -1.25, 0.0],
-        "tras_mostrador": [1.50, 0.55, 0.0],
-        "estanteria": [-1.05, 0.85, 0.0],
-        "izquierda": [-1.75, -0.90, 0.0],
-        "derecha": [2.55, -1.35, 0.0],
+        "entrada": [0.45, -7.80, 0.0],
+        "centro": [-0.45, -1.85, 0.0],
+        "fondo": [-1.85, 3.60, 0.0],
+        "mostrador": [1.50, -1.55, 0.0],
+        "tras_mostrador": [1.50, 1.45, 0.0],
+        "estanteria": [-1.95, 3.85, 0.0],
+        "izquierda": [-3.40, -1.85, 0.0],
+        "derecha": [4.20, -1.85, 0.0],
     },
     "dormitorio": {
-        "entrada": [1.85, 0.25, 0.0],
-        "centro": [0.35, -0.45, 0.0],
-        "fondo": [0.55, 1.20, 0.0],
-        "cama": [-0.35, 0.95, 0.0],
-        "armario": [1.45, 1.05, 0.0],
-        "izquierda": [-1.15, -0.85, 0.0],
-        "derecha": [1.65, -0.85, 0.0],
+        "entrada": [4.20, 0.35, 0.0],
+        "centro": [0.35, -0.65, 0.0],
+        "fondo": [0.95, 3.20, 0.0],
+        "cama": [-0.25, 2.15, 0.0],
+        "armario": [3.45, 3.45, 0.0],
+        "izquierda": [-2.85, -1.25, 0.0],
+        "derecha": [2.85, -1.25, 0.0],
     },
     "colegio": {
-        "entrada": [2.35, -3.10, 0.0],
-        "centro": [0.0, 0.55, 0.0],
-        "fondo": [0.65, 1.95, 0.0],
-        "pizarra": [-0.35, 2.05, 0.0],
-        "mostrador": [-1.60, 1.00, 0.0],
-        "mesa_profesor": [-1.60, 1.00, 0.0],
-        "taquillas": [2.05, 1.75, 0.0],
-        "pasillo_pupitres": [0.88, -1.50, 0.0],
-        "izquierda": [-1.20, 0.45, 0.0],
-        "derecha": [1.35, 0.55, 0.0],
+        "entrada": [5.10, -5.60, 0.0],
+        "centro": [0.0, 0.85, 0.0],
+        "fondo": [0.65, 4.10, 0.0],
+        "pizarra": [-0.35, 4.35, 0.0],
+        "mostrador": [-2.45, 1.85, 0.0],
+        "mesa_profesor": [-2.45, 1.85, 0.0],
+        "taquillas": [3.40, 4.45, 0.0],
+        "pasillo_pupitres": [0.05, -2.75, 0.0],
+        "izquierda": [-2.10, 0.85, 0.0],
+        "derecha": [2.25, 0.85, 0.0],
     },
     "parque": {
         "entrada": [0.0, -4.80, 0.0],
@@ -118,14 +118,14 @@ WAYPOINTS_POR_ESCENARIO = {
         "derecha": [2.40, 0.0, 0.0],
     },
     "hospital": {
-        "entrada": [-1.75, 1.85, 0.0],
-        "centro": [0.0, -0.90, 0.0],
-        "fondo": [-1.45, 0.85, 0.0],
-        "camilla": [-0.70, 0.10, 0.0],
-        "cama": [-0.70, 0.10, 0.0],
-        "monitor": [1.15, 0.25, 0.0],
-        "izquierda": [-1.75, -0.80, 0.0],
-        "derecha": [1.40, -1.10, 0.0],
+        "entrada": [-2.60, 4.10, 0.0],
+        "centro": [0.0, -1.25, 0.0],
+        "fondo": [-1.85, 2.85, 0.0],
+        "camilla": [-0.75, 0.55, 0.0],
+        "cama": [-0.75, 0.55, 0.0],
+        "monitor": [1.45, 0.45, 0.0],
+        "izquierda": [-2.85, -1.25, 0.0],
+        "derecha": [2.65, -1.25, 0.0],
     },
     "campo_futbol": {
         "entrada": [3.05, -2.20, 0.0],
@@ -138,39 +138,39 @@ WAYPOINTS_POR_ESCENARIO = {
         "derecha": [2.20, 0.20, 0.0],
     },
     "gran_calle": {
-        "entrada": [0.0, -2.20, 0.0],
-        "centro": [0.0, 1.20, 0.0],
-        "fondo": [0.0, 6.80, 0.0],
-        "paso_cebra": [-0.85, 0.35, 0.0],
-        "acera_izq": [-2.45, 2.20, 0.0],
-        "acera_der": [2.45, 2.20, 0.0],
-        "izquierda": [-2.35, 0.40, 0.0],
-        "derecha": [2.35, 0.40, 0.0],
+        "entrada": [0.0, -4.20, 0.0],
+        "centro": [0.0, 1.60, 0.0],
+        "fondo": [0.0, 14.50, 0.0],
+        "paso_cebra": [-1.20, 0.35, 0.0],
+        "acera_izq": [-4.45, 3.20, 0.0],
+        "acera_der": [4.45, 3.20, 0.0],
+        "izquierda": [-4.25, 0.80, 0.0],
+        "derecha": [4.25, 0.80, 0.0],
     },
     "banco": {
-        "entrada": [0.0, -5.20, 0.0],
-        "centro": [0.0, 0.40, 0.0],
-        "fondo": [0.0, 6.40, 0.0],
-        "mostrador": [-2.45, 2.40, 0.0],
-        "mostrador_der": [2.45, 2.40, 0.0],
-        "tras_mostrador": [-2.65, 4.55, 0.0],
-        "boveda": [0.15, 8.35, 0.0],
-        "cajeros": [-5.20, -4.40, 0.0],
-        "izquierda": [-1.55, -0.60, 0.0],
-        "derecha": [1.55, -0.60, 0.0],
+        "entrada": [0.0, -9.20, 0.0],
+        "centro": [0.0, 0.20, 0.0],
+        "fondo": [0.0, 8.20, 0.0],
+        "mostrador": [-3.15, 2.15, 0.0],
+        "mostrador_der": [3.15, 2.15, 0.0],
+        "tras_mostrador": [-3.35, 5.15, 0.0],
+        "boveda": [0.15, 11.45, 0.0],
+        "cajeros": [-9.20, -6.10, 0.0],
+        "izquierda": [-2.65, -0.80, 0.0],
+        "derecha": [2.65, -0.80, 0.0],
     },
     "prision": {
-        "entrada": [0.0, -5.20, 0.0],
+        "entrada": [0.0, -8.80, 0.0],
         "centro": [0.0, 0.80, 0.0],
-        "fondo": [0.0, 7.60, 0.0],
-        "celdas": [-2.10, 1.10, 0.0],
-        "interior_celda": [-4.45, 1.25, 0.0],
-        "comedor": [2.50, 1.80, 0.0],
-        "mostrador": [2.45, -4.55, 0.0],
-        "garita": [2.45, -4.55, 0.0],
-        "patio": [0.0, 12.80, 0.0],
-        "izquierda": [-1.45, -0.80, 0.0],
-        "derecha": [1.45, -0.80, 0.0],
+        "fondo": [0.0, 9.20, 0.0],
+        "celdas": [-4.20, 0.80, 0.0],
+        "interior_celda": [-7.10, 0.95, 0.0],
+        "comedor": [4.25, 1.80, 0.0],
+        "mostrador": [4.35, -5.80, 0.0],
+        "garita": [4.35, -5.80, 0.0],
+        "patio": [0.0, 15.80, 0.0],
+        "izquierda": [-2.45, -1.00, 0.0],
+        "derecha": [2.45, -1.00, 0.0],
     },
     "playa": {
         "entrada": [0.0, -5.60, 0.0],
@@ -185,16 +185,16 @@ WAYPOINTS_POR_ESCENARIO = {
         "derecha": [1.85, -0.90, 0.0],
     },
     "mansion": {
-        "entrada": [0.0, -5.40, 0.0],
-        "centro": [0.15, 0.65, 0.0],
-        "fondo": [-0.85, 4.80, 0.0],
-        "sofa": [-0.95, 0.65, 0.0],
-        "chimenea": [4.85, 1.15, 0.0],
-        "escalera": [2.65, 2.65, 0.0],
-        "galeria": [-0.85, 7.85, 3.35],
-        "cuadro": [-1.65, 4.65, 0.0],
-        "izquierda": [-1.20, -1.80, 0.0],
-        "derecha": [2.35, -1.40, 0.0],
+        "entrada": [0.0, -8.60, 0.0],
+        "centro": [0.15, 0.75, 0.0],
+        "fondo": [-1.15, 6.60, 0.0],
+        "sofa": [-1.45, 0.75, 0.0],
+        "chimenea": [8.40, 1.15, 0.0],
+        "escalera": [3.25, 3.85, 0.0],
+        "galeria": [-1.15, 10.60, 3.85],
+        "cuadro": [-2.15, 7.20, 0.0],
+        "izquierda": [-1.55, -2.40, 0.0],
+        "derecha": [3.10, -2.10, 0.0],
     },
 }
 
@@ -202,34 +202,34 @@ WAYPOINTS_POR_ESCENARIO = {
 OBSTACULOS_2D_POR_ESCENARIO = {
     "pueblo": [],
     "tienda": [
-        (0.32, 2.68, -0.82, 0.18),  # Mostrador
+        (0.25, 2.75, -0.75, 0.15),   # Mostrador
     ],
     "dormitorio": [
-        (-2.25, -0.75, 0.25, 2.45),  # Cama
+        (-2.45, -0.85, 1.20, 3.50),  # Cama
     ],
     "colegio": [
-        (-2.60, -1.25, 1.45, 2.25),  # Mesa del profesor
+        (-3.45, -1.85, 2.40, 3.30),  # Mesa del profesor
     ],
     "parque": [
         (-2.35, 2.35, 2.00, 6.70),   # Fuente central octogonal
     ],
     "hospital": [
-        (-0.45, 1.45, 0.40, 2.50),   # Camilla + monitor
+        (-0.30, 1.85, 0.75, 2.95),   # Camilla + monitor
     ],
     "campo_futbol": [],
     "gran_calle": [],
     "banco": [
-        (-4.60, -1.30, 3.05, 4.15),  # Mostrador izquierdo
-        (1.30, 4.60, 3.05, 4.15),    # Mostrador derecho
+        (-5.45, -1.45, 3.05, 4.15),  # Mostrador izquierdo
+        (1.45, 5.45, 3.05, 4.15),    # Mostrador derecho
     ],
     "prision": [
-        (3.55, 5.20, -3.10, 6.70),   # Mesas del comedor derecho
+        (5.25, 7.25, -4.10, 8.50),   # Mesas del comedor derecho
     ],
     "playa": [
         (-5.10, -1.65, 0.90, 4.10),  # Chiringuito
     ],
     "mansion": [
-        (-4.35, -1.40, -0.80, 2.55), # Sofá grande en L + mesa de centro
+        (-5.05, -1.85, -0.95, 2.75), # Sofá grande en L + mesa de centro
     ],
 }
 

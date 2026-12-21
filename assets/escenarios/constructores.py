@@ -1053,3 +1053,939 @@ def construir_casa_orientable(
             )
 
     return raiz
+
+
+# ---------------------------------------------------------------------------
+# Mobiliario urbano y decoración interior reutilizable (low-poly + materiales compartidos)
+# ---------------------------------------------------------------------------
+
+def construir_valla_tramo(
+    prefijo,
+    x_ini,
+    x_fin,
+    y_ini,
+    coleccion,
+    y_fin=None,
+    z_base=0.0,
+    color_hex="#FFFBEB",
+):
+    """Valla de jardín low-poly entre (x_ini, y_ini) y (x_fin, y_fin) en cualquier orientación."""
+    if y_fin is None:
+        y_fin = y_ini
+    dx = float(x_fin) - float(x_ini)
+    dy = float(y_fin) - float(y_ini)
+    largo = math.hypot(dx, dy)
+    if largo < 0.15:
+        return None
+
+    mat_valla = crear_material_solido(f"mat_valla_{prefijo}", color_hex, roughness=0.52)
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = ((x_ini + x_fin) * 0.5, (y_ini + y_fin) * 0.5, z_base)
+    raiz.rotation_euler = (0.0, 0.0, math.atan2(dy, dx))
+    coleccion.objects.link(raiz)
+
+    for idx_r, z_r in enumerate((0.22, 0.48)):
+        crear_bloque(
+            f"{prefijo}_Travesano_{idx_r}",
+            dims=(largo, 0.05, 0.06),
+            ubicacion=(0.0, 0.0, z_r),
+            material=mat_valla,
+            coleccion=coleccion,
+            bevel=0.01,
+            padre=raiz,
+        )
+
+    paso = 0.24
+    num_tablas = max(2, int(round(largo / paso)) + 1)
+    for i in range(num_tablas):
+        t = i / float(max(1, num_tablas - 1)) - 0.5
+        xt = largo * t
+        es_poste = i in (0, num_tablas - 1)
+        alto_t = 0.68 if es_poste else 0.60
+        ancho_t = 0.10 if es_poste else 0.075
+        crear_bloque(
+            f"{prefijo}_Tabla_{i}",
+            dims=(ancho_t, 0.07 if es_poste else 0.045, alto_t),
+            ubicacion=(xt, 0.0, alto_t * 0.5),
+            material=mat_valla,
+            coleccion=coleccion,
+            bevel=0.014,
+            padre=raiz,
+        )
+    return raiz
+
+
+def construir_banco_urbano(prefijo, x, y, coleccion, rot_z_deg=0.0, color_madera="#B46934"):
+    """Banco de calle o parque con listones de madera cálida y patas de hierro forjado."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, 0.0)
+    raiz.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+    coleccion.objects.link(raiz)
+
+    mat_madera = crear_material_solido(f"mat_banco_mad_{prefijo}", color_madera, roughness=0.52)
+    mat_hierro = crear_material_solido(f"mat_banco_fe_{prefijo}", "#1E293B", roughness=0.42, metallic=0.65)
+
+    ancho_b = 1.54
+    for idx_s, dy_s in enumerate((-0.16, 0.0, 0.16)):
+        crear_bloque(
+            f"{prefijo}_Asiento_{idx_s}",
+            dims=(ancho_b, 0.13, 0.045),
+            ubicacion=(0.0, dy_s, 0.44),
+            material=mat_madera,
+            coleccion=coleccion,
+            bevel=0.012,
+            padre=raiz,
+        )
+    for idx_r, (zr, yr) in enumerate(((0.66, 0.24), (0.82, 0.27))):
+        crear_bloque(
+            f"{prefijo}_Respaldo_{idx_r}",
+            dims=(ancho_b, 0.045, 0.13),
+            ubicacion=(0.0, yr, zr),
+            material=mat_madera,
+            coleccion=coleccion,
+            bevel=0.012,
+            rotacion=(math.radians(-12.0), 0.0, 0.0),
+            padre=raiz,
+        )
+    for idx_l, dx_l in enumerate((-0.62, 0.62)):
+        crear_bloque(
+            f"{prefijo}_PataDel_{idx_l}",
+            dims=(0.065, 0.075, 0.44),
+            ubicacion=(dx_l, -0.17, 0.22),
+            material=mat_hierro,
+            coleccion=coleccion,
+            bevel=0.014,
+            padre=raiz,
+        )
+        crear_bloque(
+            f"{prefijo}_PataTras_{idx_l}",
+            dims=(0.065, 0.075, 0.88),
+            ubicacion=(dx_l, 0.23, 0.44),
+            material=mat_hierro,
+            coleccion=coleccion,
+            bevel=0.014,
+            rotacion=(math.radians(-6.0), 0.0, 0.0),
+            padre=raiz,
+        )
+        crear_bloque(
+            f"{prefijo}_Brazo_{idx_l}",
+            dims=(0.07, 0.44, 0.055),
+            ubicacion=(dx_l, 0.03, 0.60),
+            material=mat_hierro,
+            coleccion=coleccion,
+            bevel=0.014,
+            padre=raiz,
+        )
+    return raiz
+
+
+def construir_papelera_urbana(prefijo, x, y, coleccion, color_cuerpo="#15803D", z_base=0.0):
+    """Papelera urbana cilíndrica con aro superior metálico y caperuza."""
+    mat_cuerpo = crear_material_solido(f"mat_pap_cuerpo_{prefijo}", color_cuerpo, roughness=0.46)
+    mat_metal = crear_material_solido(f"mat_pap_met_{prefijo}", "#334155", roughness=0.38, metallic=0.65)
+
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Base",
+        radio_inf=0.17,
+        radio_sup=0.21,
+        alto=0.64,
+        ubicacion=(x, y, z_base + 0.32),
+        material=mat_cuerpo,
+        coleccion=coleccion,
+        segmentos=10,
+        bevel=0.015,
+    )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Aro",
+        radio_inf=0.225,
+        radio_sup=0.225,
+        alto=0.06,
+        ubicacion=(x, y, z_base + 0.64),
+        material=mat_metal,
+        coleccion=coleccion,
+        segmentos=10,
+        bevel=0.01,
+    )
+    crear_bloque(
+        f"{prefijo}_SoporteTapa",
+        dims=(0.05, 0.05, 0.18),
+        ubicacion=(x, y + 0.19, z_base + 0.74),
+        material=mat_metal,
+        coleccion=coleccion,
+        bevel=0.008,
+    )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Caperuza",
+        radio_inf=0.24,
+        radio_sup=0.10,
+        alto=0.08,
+        ubicacion=(x, y, z_base + 0.84),
+        material=mat_metal,
+        coleccion=coleccion,
+        segmentos=10,
+        bevel=0.012,
+    )
+
+
+def construir_macetero_urbano(prefijo, x, y, coleccion, rot_z_deg=0.0, largo=1.30, color_flor="#F43F5E"):
+    """Jardinera / macetero rectangular de madera o piedra con tierra, arbustos y flores."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, 0.0)
+    raiz.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+    coleccion.objects.link(raiz)
+
+    mat_caja = crear_material_solido(f"mat_mac_caja_{prefijo}", "#9C6644", roughness=0.58)
+    mat_borde = crear_material_solido(f"mat_mac_borde_{prefijo}", "#E2E8F0", roughness=0.55)
+    mat_tierra = crear_material_solido(f"mat_mac_tierra_{prefijo}", "#4A2E1B", roughness=0.88)
+    mat_verde_a = crear_material_solido(f"mat_mac_va_{prefijo}", "#22C55E", roughness=0.54)
+    mat_verde_b = crear_material_solido(f"mat_mac_vb_{prefijo}", "#4ADE80", roughness=0.52)
+    mat_flor = crear_material_solido(f"mat_mac_fl_{prefijo}", color_flor, roughness=0.38)
+
+    crear_bloque(
+        f"{prefijo}_Cuerpo",
+        dims=(largo, 0.54, 0.46),
+        ubicacion=(0.0, 0.0, 0.23),
+        material=mat_caja,
+        coleccion=coleccion,
+        bevel=0.022,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Reborde",
+        dims=(largo + 0.08, 0.62, 0.07),
+        ubicacion=(0.0, 0.0, 0.45),
+        material=mat_borde,
+        coleccion=coleccion,
+        bevel=0.015,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Tierra",
+        dims=(largo - 0.08, 0.44, 0.05),
+        ubicacion=(0.0, 0.0, 0.46),
+        material=mat_tierra,
+        coleccion=coleccion,
+        bevel=0.006,
+        padre=raiz,
+    )
+    for idx_m, dx_m in enumerate((-largo * 0.28, 0.0, largo * 0.28)):
+        crear_bloque(
+            f"{prefijo}_Mata_{idx_m}",
+            dims=(0.42, 0.38, 0.36),
+            ubicacion=(dx_m, 0.0, 0.62),
+            material=mat_verde_a if idx_m % 2 == 0 else mat_verde_b,
+            coleccion=coleccion,
+            bevel=0.09,
+            padre=raiz,
+        )
+        crear_bloque(
+            f"{prefijo}_Flor_{idx_m}",
+            dims=(0.10, 0.10, 0.10),
+            ubicacion=(dx_m, -0.10 if idx_m % 2 == 0 else 0.08, 0.80),
+            material=mat_flor,
+            coleccion=coleccion,
+            bevel=0.03,
+            padre=raiz,
+        )
+    return raiz
+
+
+def construir_buzon_calle(prefijo, x, y, coleccion, rot_z_deg=0.0, color_buzon="#2563EB"):
+    """Buzón clásico de barrio con poste, cuerpo abovedado, ranura y banderín rojo."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, 0.0)
+    raiz.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+    coleccion.objects.link(raiz)
+
+    mat_poste = crear_material_solido(f"mat_buz_poste_{prefijo}", "#F8FAFC", roughness=0.48)
+    mat_cuerpo = crear_material_solido(f"mat_buz_cuerpo_{prefijo}", color_buzon, roughness=0.38, metallic=0.25)
+    mat_bandera = crear_material_solido(f"mat_buz_band_{prefijo}", "#EF4444", roughness=0.38)
+    mat_ranura = crear_material_solido(f"mat_buz_ran_{prefijo}", "#0F172A", roughness=0.50)
+
+    crear_bloque(
+        f"{prefijo}_Poste",
+        dims=(0.11, 0.11, 0.96),
+        ubicacion=(0.0, 0.0, 0.48),
+        material=mat_poste,
+        coleccion=coleccion,
+        bevel=0.015,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Caja",
+        dims=(0.28, 0.46, 0.30),
+        ubicacion=(0.0, -0.04, 1.08),
+        material=mat_cuerpo,
+        coleccion=coleccion,
+        bevel=0.055,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Ranura",
+        dims=(0.18, 0.03, 0.035),
+        ubicacion=(0.0, -0.265, 1.13),
+        material=mat_ranura,
+        coleccion=coleccion,
+        bevel=0.005,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Bandera_Asta",
+        dims=(0.025, 0.03, 0.22),
+        ubicacion=(0.155, -0.10, 1.18),
+        material=mat_bandera,
+        coleccion=coleccion,
+        bevel=0.005,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Bandera",
+        dims=(0.025, 0.11, 0.07),
+        ubicacion=(0.155, -0.055, 1.26),
+        material=mat_bandera,
+        coleccion=coleccion,
+        bevel=0.006,
+        padre=raiz,
+    )
+    return raiz
+
+
+def construir_senal_calle(prefijo, x, y, coleccion, texto="CALLE MAYOR", rot_z_deg=0.0, color_placa="#1D4ED8"):
+    """Poste urbano con placa indicadora de calle y texto 3D legible."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, 0.0)
+    raiz.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+    coleccion.objects.link(raiz)
+
+    mat_metal = crear_material_solido(f"mat_sen_met_{prefijo}", "#334155", roughness=0.38, metallic=0.68)
+    mat_placa = crear_material_solido(f"mat_sen_pl_{prefijo}", color_placa, roughness=0.38)
+    mat_borde = crear_material_solido(f"mat_sen_bd_{prefijo}", "#F8FAFC", roughness=0.35)
+
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Poste",
+        radio_inf=0.045,
+        radio_sup=0.040,
+        alto=2.45,
+        ubicacion=(0.0, 0.0, 1.225),
+        material=mat_metal,
+        coleccion=coleccion,
+        segmentos=10,
+        bevel=0.006,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Borde",
+        dims=(1.12, 0.06, 0.30),
+        ubicacion=(0.36, 0.0, 2.24),
+        material=mat_borde,
+        coleccion=coleccion,
+        bevel=0.014,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Placa",
+        dims=(1.04, 0.075, 0.23),
+        ubicacion=(0.36, 0.0, 2.24),
+        material=mat_placa,
+        coleccion=coleccion,
+        bevel=0.010,
+        padre=raiz,
+    )
+    txt_limpio = (str(texto or "CALLE").strip()[:16]) or "CALLE"
+    tam = max(0.085, min(0.135, 1.10 / max(5, len(txt_limpio))))
+    crear_texto_3d(
+        f"{prefijo}_Texto_Frente",
+        txt_limpio,
+        tamano=tam,
+        ubicacion=(0.36, -0.045, 2.24),
+        material=mat_borde,
+        coleccion=coleccion,
+        extrude=0.012,
+        bevel_depth=0.003,
+        padre=raiz,
+    )
+    crear_texto_3d(
+        f"{prefijo}_Texto_Dorso",
+        txt_limpio,
+        tamano=tam,
+        ubicacion=(0.36, 0.045, 2.24),
+        material=mat_borde,
+        coleccion=coleccion,
+        rotacion=(math.radians(90.0), 0.0, math.pi),
+        extrude=0.012,
+        bevel_depth=0.003,
+        padre=raiz,
+    )
+    return raiz
+
+
+def construir_cajas_madera(prefijo, x, y, coleccion, rot_z_deg=0.0, cantidad=2, z_base=0.0):
+    """Grupo de cajas de madera rústica con listones esquineros (1, 2 o 3 apiladas)."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, z_base)
+    raiz.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+    coleccion.objects.link(raiz)
+
+    mat_caja = crear_material_solido(f"mat_caj_mad_{prefijo}", "#C08552", roughness=0.60)
+    mat_marco = crear_material_solido(f"mat_caj_mar_{prefijo}", "#8D5B3C", roughness=0.62)
+
+    configs = [
+        (0.0, 0.0, 0.52, 0.0),
+        (0.56, 0.06, 0.46, 14.0),
+        (0.24, 0.02, 0.42, -8.0),
+    ]
+    for idx in range(max(1, min(3, int(cantidad)))):
+        ox, oy, tam, rz = configs[idx]
+        cz = (0.52 + tam * 0.5) if idx == 2 else (tam * 0.5)
+        crear_bloque(
+            f"{prefijo}_Cubo_{idx}",
+            dims=(tam, tam, tam),
+            ubicacion=(ox, oy, cz),
+            material=mat_caja,
+            coleccion=coleccion,
+            bevel=0.018,
+            rotacion=(0.0, 0.0, math.radians(rz)),
+            padre=raiz,
+        )
+        crear_bloque(
+            f"{prefijo}_FajaSup_{idx}",
+            dims=(tam + 0.03, tam + 0.03, 0.06),
+            ubicacion=(ox, oy, cz + tam * 0.38),
+            material=mat_marco,
+            coleccion=coleccion,
+            bevel=0.01,
+            rotacion=(0.0, 0.0, math.radians(rz)),
+            padre=raiz,
+        )
+        crear_bloque(
+            f"{prefijo}_FajaInf_{idx}",
+            dims=(tam + 0.03, tam + 0.03, 0.06),
+            ubicacion=(ox, oy, cz - tam * 0.38),
+            material=mat_marco,
+            coleccion=coleccion,
+            bevel=0.01,
+            rotacion=(0.0, 0.0, math.radians(rz)),
+            padre=raiz,
+        )
+    return raiz
+
+
+def construir_planta_maceta(prefijo, x, y, z_base, coleccion, escala=1.0, color_flor="#F43F5E"):
+    """Planta ornamental de interior en maceta de terracota con hojas en abanico y flores."""
+    mat_maceta = crear_material_solido(f"mat_maceta_{prefijo}", "#D97742", roughness=0.62)
+    mat_tierra = crear_material_solido(f"mat_tierra_{prefijo}", "#4A2E1B", roughness=0.90)
+    mat_hoja_a = crear_material_solido(f"mat_pl_hoja1_{prefijo}", "#16A34A", roughness=0.45)
+    mat_hoja_b = crear_material_solido(f"mat_pl_hoja2_{prefijo}", "#4ADE80", roughness=0.42)
+    mat_flor = crear_material_solido(f"mat_pl_flor_{prefijo}", color_flor, roughness=0.35)
+
+    alto_m = 0.36 * escala
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Cuerpo",
+        radio_inf=0.15 * escala,
+        radio_sup=0.21 * escala,
+        alto=alto_m,
+        ubicacion=(x, y, z_base + alto_m * 0.5),
+        material=mat_maceta,
+        coleccion=coleccion,
+        segmentos=12,
+        bevel=0.014 * escala,
+    )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Borde",
+        radio_inf=0.225 * escala,
+        radio_sup=0.23 * escala,
+        alto=0.07 * escala,
+        ubicacion=(x, y, z_base + alto_m - 0.02 * escala),
+        material=mat_maceta,
+        coleccion=coleccion,
+        segmentos=12,
+        bevel=0.012 * escala,
+    )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Tierra",
+        radio_inf=0.19 * escala,
+        radio_sup=0.19 * escala,
+        alto=0.04 * escala,
+        ubicacion=(x, y, z_base + alto_m + 0.01 * escala),
+        material=mat_tierra,
+        coleccion=coleccion,
+        segmentos=10,
+        bevel=0.005 * escala,
+    )
+
+    num_hojas = 6
+    for i in range(num_hojas):
+        ang = (i / float(num_hojas)) * (2.0 * math.pi) + 0.3
+        dx = math.cos(ang) * 0.11 * escala
+        dy = math.sin(ang) * 0.11 * escala
+        mat_h = mat_hoja_a if i % 2 == 0 else mat_hoja_b
+        crear_bloque(
+            f"{prefijo}_Hoja_{i}",
+            dims=(0.14 * escala, 0.26 * escala, 0.07 * escala),
+            ubicacion=(x + dx, y + dy, z_base + alto_m + 0.17 * escala),
+            material=mat_h,
+            coleccion=coleccion,
+            bevel=0.025 * escala,
+            rotacion=(math.radians(32.0), 0.0, ang - math.pi * 0.5),
+        )
+
+    crear_bloque(
+        f"{prefijo}_Brote_Centro",
+        dims=(0.18 * escala, 0.18 * escala, 0.28 * escala),
+        ubicacion=(x, y, z_base + alto_m + 0.24 * escala),
+        material=mat_hoja_b,
+        coleccion=coleccion,
+        bevel=0.05 * escala,
+    )
+    for idx_f, (fx, fy, fz) in enumerate(((-0.07, -0.07, 0.40), (0.08, -0.05, 0.38), (0.0, 0.06, 0.43))):
+        crear_bloque(
+            f"{prefijo}_Flor_{idx_f}",
+            dims=(0.085 * escala, 0.085 * escala, 0.085 * escala),
+            ubicacion=(x + fx * escala, y + fy * escala, z_base + alto_m + fz * escala),
+            material=mat_flor,
+            coleccion=coleccion,
+            bevel=0.028 * escala,
+        )
+
+
+def construir_cuadro_pared(
+    prefijo,
+    x,
+    y,
+    z,
+    ancho,
+    alto,
+    coleccion,
+    eje_pared="Y",
+    signo_interior=1.0,
+    color_marco="#8D5B3C",
+    color_fondo="#38BDF8",
+    color_acento="#FACC15",
+    sombra=True,
+):
+    """Cuadro o póster enmarcado para paredes en eje Y o X con motivos geométricos alegres."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, z)
+    if eje_pared == "Y":
+        rot_z = 0.0 if signo_interior >= 0 else math.pi
+    else:
+        rot_z = -math.pi * 0.5 if signo_interior >= 0 else math.pi * 0.5
+    raiz.rotation_euler = (0.0, 0.0, rot_z)
+    coleccion.objects.link(raiz)
+
+    mat_marco = crear_material_solido(f"mat_cua_mar_{prefijo}", color_marco, roughness=0.45)
+    mat_paspartu = crear_material_solido(f"mat_cua_pas_{prefijo}", "#F8FAFC", roughness=0.55)
+    mat_lienzo = crear_material_solido(f"mat_cua_fon_{prefijo}", color_fondo, roughness=0.50)
+    mat_acento = crear_material_solido(f"mat_cua_ace_{prefijo}", color_acento, roughness=0.42)
+
+    crear_bloque(
+        f"{prefijo}_Marco",
+        dims=(ancho + 0.14, 0.06, alto + 0.14),
+        ubicacion=(0.0, -0.02, 0.0),
+        material=mat_marco,
+        coleccion=coleccion,
+        bevel=0.018,
+        padre=raiz,
+        sombra=sombra,
+    )
+    crear_bloque(
+        f"{prefijo}_Paspartu",
+        dims=(ancho + 0.02, 0.05, alto + 0.02),
+        ubicacion=(0.0, -0.032, 0.0),
+        material=mat_paspartu,
+        coleccion=coleccion,
+        bevel=0.008,
+        padre=raiz,
+        sombra=sombra,
+    )
+    crear_bloque(
+        f"{prefijo}_Lienzo",
+        dims=(max(0.18, ancho - 0.10), 0.04, max(0.18, alto - 0.10)),
+        ubicacion=(0.0, -0.045, 0.0),
+        material=mat_lienzo,
+        coleccion=coleccion,
+        bevel=0.006,
+        padre=raiz,
+        sombra=sombra,
+    )
+    crear_bloque(
+        f"{prefijo}_Motivo_Sol",
+        dims=(min(ancho, alto) * 0.28, 0.03, min(ancho, alto) * 0.28),
+        ubicacion=(ancho * 0.16, -0.06, alto * 0.14),
+        material=mat_acento,
+        coleccion=coleccion,
+        bevel=0.03,
+        padre=raiz,
+        sombra=sombra,
+    )
+    crear_bloque(
+        f"{prefijo}_Motivo_Colina",
+        dims=(ancho * 0.48, 0.03, alto * 0.28),
+        ubicacion=(-ancho * 0.10, -0.06, -alto * 0.18),
+        material=mat_marco,
+        coleccion=coleccion,
+        bevel=0.02,
+        padre=raiz,
+        sombra=sombra,
+    )
+    return raiz
+
+
+def construir_estanteria_interior(
+    prefijo,
+    x,
+    y,
+    coleccion,
+    rot_z_deg=0.0,
+    ancho=1.28,
+    alto=2.10,
+    color_madera="#8D5B3C",
+    semilla=0,
+):
+    """Estantería interior con baldas repletas de libros de colores y cajas organizadoras."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, 0.0)
+    raiz.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+    coleccion.objects.link(raiz)
+
+    mat_mad = crear_material_solido(f"mat_est_mad_{prefijo}", color_madera, roughness=0.52)
+    mat_tras = crear_material_solido(f"mat_est_tr_{prefijo}", "#FEF3C7", roughness=0.70)
+    paleta = ("#EF4444", "#2563EB", "#10B981", "#F59E0B", "#8B5CF6", "#06B6D4", "#EC4899")
+
+    prof = 0.36
+    crear_bloque(
+        f"{prefijo}_Trasera",
+        dims=(ancho - 0.04, 0.04, alto),
+        ubicacion=(0.0, prof * 0.5 - 0.02, alto * 0.5),
+        material=mat_tras,
+        coleccion=coleccion,
+        bevel=0.008,
+        padre=raiz,
+    )
+    for signo, dx in (("Izq", -ancho * 0.5 + 0.035), ("Der", ancho * 0.5 - 0.035)):
+        crear_bloque(
+            f"{prefijo}_Lateral_{signo}",
+            dims=(0.07, prof, alto + 0.04),
+            ubicacion=(dx, 0.0, alto * 0.5),
+            material=mat_mad,
+            coleccion=coleccion,
+            bevel=0.014,
+            padre=raiz,
+        )
+
+    alturas_b = (0.10, alto * 0.36, alto * 0.66, alto * 0.98)
+    for idx_b, zb in enumerate(alturas_b):
+        crear_bloque(
+            f"{prefijo}_Balda_{idx_b}",
+            dims=(ancho, prof, 0.055),
+            ubicacion=(0.0, 0.0, zb),
+            material=mat_mad,
+            coleccion=coleccion,
+            bevel=0.012,
+            padre=raiz,
+        )
+        if idx_b == len(alturas_b) - 1:
+            continue
+
+        if idx_b == 0:
+            # Cajas organizadoras en la balda inferior
+            for j, dx_c in enumerate((-ancho * 0.24, ancho * 0.24)):
+                mat_c = crear_material_solido(
+                    f"mat_est_caj_{prefijo}_{j}",
+                    paleta[(semilla + j * 2) % len(paleta)],
+                    roughness=0.55,
+                )
+                crear_bloque(
+                    f"{prefijo}_CajaOrg_{j}",
+                    dims=(ancho * 0.36, prof * 0.76, 0.28),
+                    ubicacion=(dx_c, -0.02, zb + 0.17),
+                    material=mat_c,
+                    coleccion=coleccion,
+                    bevel=0.018,
+                    padre=raiz,
+                )
+        else:
+            # Libros verticales variados
+            for j, frac_x in enumerate((-0.34, -0.24, -0.14, 0.10, 0.21, 0.31)):
+                h_lib = 0.26 + ((j + idx_b) % 3) * 0.04
+                mat_l = crear_material_solido(
+                    f"mat_est_lib_{prefijo}_{idx_b}_{j}",
+                    paleta[(semilla + idx_b * 3 + j) % len(paleta)],
+                    roughness=0.45,
+                )
+                crear_bloque(
+                    f"{prefijo}_Libro_{idx_b}_{j}",
+                    dims=(0.075, 0.22, h_lib),
+                    ubicacion=(ancho * frac_x, -0.02, zb + 0.028 + h_lib * 0.5),
+                    material=mat_l,
+                    coleccion=coleccion,
+                    bevel=0.01,
+                    padre=raiz,
+                )
+    return raiz
+
+
+def construir_lampara_pie(prefijo, x, y, coleccion, color_pantalla="#FDE68A", con_luz=False):
+    """Lámpara de pie elegante con base pesada, mástil estilizado y pantalla cálida emisiva."""
+    mat_metal = crear_material_solido(f"mat_lpie_met_{prefijo}", "#334155", roughness=0.36, metallic=0.70)
+    mat_pantalla = crear_material_solido(
+        f"mat_lpie_pant_{prefijo}",
+        color_pantalla,
+        roughness=0.25,
+        emission_hex="#FBBF24",
+        emission_strength=2.6,
+    )
+
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Base",
+        radio_inf=0.22,
+        radio_sup=0.18,
+        alto=0.06,
+        ubicacion=(x, y, 0.03),
+        material=mat_metal,
+        coleccion=coleccion,
+        segmentos=12,
+        bevel=0.012,
+    )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Mastil",
+        radio_inf=0.026,
+        radio_sup=0.022,
+        alto=1.52,
+        ubicacion=(x, y, 0.80),
+        material=mat_metal,
+        coleccion=coleccion,
+        segmentos=10,
+        bevel=0.004,
+    )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Pantalla",
+        radio_inf=0.26,
+        radio_sup=0.16,
+        alto=0.34,
+        ubicacion=(x, y, 1.66),
+        material=mat_pantalla,
+        coleccion=coleccion,
+        segmentos=14,
+        bevel=0.016,
+    )
+    if con_luz:
+        ldata = bpy.data.lights.new(name=f"{prefijo}_Luz", type="POINT")
+        ldata.energy = 38.0
+        ldata.color = (1.0, 0.86, 0.58)
+        ldata.use_shadow = False
+        lobj = bpy.data.objects.new(f"{prefijo}_Luz", ldata)
+        lobj.location = (x, y, 1.56)
+        coleccion.objects.link(lobj)
+
+
+def construir_lampara_colgante(prefijo, x, y, z_techo, z_pantalla, color_pantalla, coleccion, con_luz=False):
+    """Lámpara colgante de techo con florón, cable, pantalla de color y bombilla cálida."""
+    mat_cable = crear_material_solido(f"mat_cable_{prefijo}", "#1E293B", roughness=0.50)
+    mat_pantalla = crear_material_solido(f"mat_pant_{prefijo}", color_pantalla, roughness=0.35, metallic=0.15)
+    mat_interior = crear_material_solido(
+        f"mat_bombilla_{prefijo}",
+        "#FEF9C3",
+        roughness=0.10,
+        emission_hex="#FDE047",
+        emission_strength=4.2,
+    )
+
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Floron",
+        radio_inf=0.10,
+        radio_sup=0.08,
+        alto=0.06,
+        ubicacion=(x, y, z_techo - 0.03),
+        material=mat_cable,
+        coleccion=coleccion,
+        segmentos=12,
+        bevel=0.01,
+    )
+    largo_cable = max(0.2, z_techo - z_pantalla)
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Cable",
+        radio_inf=0.014,
+        radio_sup=0.014,
+        alto=largo_cable,
+        ubicacion=(x, y, z_pantalla + largo_cable * 0.5),
+        material=mat_cable,
+        coleccion=coleccion,
+        segmentos=8,
+        bevel=0.0,
+    )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Pantalla",
+        radio_inf=0.28,
+        radio_sup=0.09,
+        alto=0.22,
+        ubicacion=(x, y, z_pantalla + 0.03),
+        material=mat_pantalla,
+        coleccion=coleccion,
+        segmentos=14,
+        bevel=0.018,
+    )
+    crear_bloque(
+        f"{prefijo}_Bombilla",
+        dims=(0.13, 0.13, 0.13),
+        ubicacion=(x, y, z_pantalla - 0.05),
+        material=mat_interior,
+        coleccion=coleccion,
+        bevel=0.045,
+        segments=3,
+    )
+    if con_luz:
+        ldata = bpy.data.lights.new(name=f"{prefijo}_Luz", type="POINT")
+        ldata.energy = 40.0
+        ldata.color = (1.0, 0.90, 0.72)
+        ldata.use_shadow = False
+        lobj = bpy.data.objects.new(f"{prefijo}_Luz", ldata)
+        lobj.location = (x, y, z_pantalla - 0.18)
+        coleccion.objects.link(lobj)
+
+
+def construir_perchero_pie(prefijo, x, y, coleccion, color_madera="#8D5B3C", color_prenda="#EF4444"):
+    """Perchero de pie clásico con cruceta de base, brazos superiores y gorro/abrigo colgado."""
+    mat_mad = crear_material_solido(f"mat_per_mad_{prefijo}", color_madera, roughness=0.52)
+    mat_tela = crear_material_solido(f"mat_per_tela_{prefijo}", color_prenda, roughness=0.62)
+    mat_gorro = crear_material_solido(f"mat_per_gor_{prefijo}", "#FACC15", roughness=0.50)
+
+    for idx_p, rz in enumerate((0.0, 90.0)):
+        crear_bloque(
+            f"{prefijo}_Base_{idx_p}",
+            dims=(0.56, 0.08, 0.06),
+            ubicacion=(x, y, 0.03),
+            material=mat_mad,
+            coleccion=coleccion,
+            bevel=0.015,
+            rotacion=(0.0, 0.0, math.radians(rz)),
+        )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Mastil",
+        radio_inf=0.038,
+        radio_sup=0.032,
+        alto=1.74,
+        ubicacion=(x, y, 0.90),
+        material=mat_mad,
+        coleccion=coleccion,
+        segmentos=10,
+        bevel=0.008,
+    )
+    for k in range(4):
+        ang = (k / 4.0) * 2.0 * math.pi + 0.4
+        crear_bloque(
+            f"{prefijo}_Gancho_{k}",
+            dims=(0.04, 0.22, 0.04),
+            ubicacion=(x + math.cos(ang) * 0.10, y + math.sin(ang) * 0.10, 1.64),
+            material=mat_mad,
+            coleccion=coleccion,
+            bevel=0.01,
+            rotacion=(math.radians(-28.0), 0.0, ang - math.pi * 0.5),
+        )
+    # Prenda decorativa y gorra colgadas para darle vida
+    crear_bloque(
+        f"{prefijo}_Abrigo",
+        dims=(0.24, 0.16, 0.56),
+        ubicacion=(x + 0.11, y - 0.08, 1.32),
+        material=mat_tela,
+        coleccion=coleccion,
+        bevel=0.04,
+        rotacion=(0.0, 0.0, math.radians(-20.0)),
+    )
+    crear_cilindro_lowpoly(
+        f"{prefijo}_Sombrero",
+        radio_inf=0.15,
+        radio_sup=0.11,
+        alto=0.11,
+        ubicacion=(x - 0.10, y + 0.08, 1.74),
+        material=mat_gorro,
+        coleccion=coleccion,
+        segmentos=10,
+        bevel=0.02,
+        rotacion=(math.radians(18.0), math.radians(-14.0), 0.0),
+    )
+
+
+def construir_mesa_auxiliar(prefijo, x, y, coleccion, rot_z_deg=0.0, color_madera="#A46B46"):
+    """Mesa auxiliar / consola decorativa con tablero biselado, balda inferior y 4 patas."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, 0.0)
+    raiz.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+    coleccion.objects.link(raiz)
+
+    mat_mad = crear_material_solido(f"mat_maux_mad_{prefijo}", color_madera, roughness=0.48)
+    mat_metal = crear_material_solido(f"mat_maux_met_{prefijo}", "#334155", roughness=0.38, metallic=0.65)
+
+    crear_bloque(
+        f"{prefijo}_Tablero",
+        dims=(0.96, 0.48, 0.06),
+        ubicacion=(0.0, 0.0, 0.72),
+        material=mat_mad,
+        coleccion=coleccion,
+        bevel=0.016,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_BaldaInf",
+        dims=(0.84, 0.38, 0.04),
+        ubicacion=(0.0, 0.0, 0.24),
+        material=mat_mad,
+        coleccion=coleccion,
+        bevel=0.012,
+        padre=raiz,
+    )
+    for idx_p, (dx, dy) in enumerate(((-0.41, -0.18), (0.41, -0.18), (-0.41, 0.18), (0.41, 0.18))):
+        crear_cilindro_lowpoly(
+            f"{prefijo}_Pata_{idx_p}",
+            radio_inf=0.025,
+            radio_sup=0.028,
+            alto=0.70,
+            ubicacion=(dx, dy, 0.35),
+            material=mat_metal,
+            coleccion=coleccion,
+            segmentos=8,
+            bevel=0.004,
+            padre=raiz,
+        )
+    return raiz
+
+
+def construir_alfombra(
+    prefijo,
+    x,
+    y,
+    ancho,
+    largo,
+    coleccion,
+    color_borde="#FEF3C7",
+    color_centro="#EF4444",
+    rot_z_deg=0.0,
+):
+    """Alfombra rectangular bicolor ultrafina para enmarcar zonas interiores sin cubrir los pies."""
+    raiz = bpy.data.objects.new(f"{prefijo}_Root", None)
+    raiz.location = (x, y, 0.0)
+    raiz.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+    coleccion.objects.link(raiz)
+
+    mat_borde = crear_material_solido(f"mat_alf_bd_{prefijo}", color_borde, roughness=0.82)
+    mat_centro = crear_material_solido(f"mat_alf_ct_{prefijo}", color_centro, roughness=0.82)
+
+    crear_bloque(
+        f"{prefijo}_Borde",
+        dims=(ancho, largo, 0.009),
+        ubicacion=(0.0, 0.0, 0.0045),
+        material=mat_borde,
+        coleccion=coleccion,
+        bevel=0.003,
+        padre=raiz,
+    )
+    crear_bloque(
+        f"{prefijo}_Centro",
+        dims=(max(0.2, ancho - 0.30), max(0.2, largo - 0.30), 0.011),
+        ubicacion=(0.0, 0.0, 0.006),
+        material=mat_centro,
+        coleccion=coleccion,
+        bevel=0.003,
+        padre=raiz,
+    )
+    return raiz

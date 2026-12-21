@@ -969,12 +969,27 @@ def crear_nube_lowpoly(prefijo, x, y, z, escala, coleccion, frame_fin=72):
 
 def construir_escenario_pueblo(frame_fin=72):
     """
-    Escenario 'pueblo' muy colorido:
-    - Cielo en degradado vibrante azul -> celeste cálido y nubes low-poly.
-    - Césped verde vivo, colinas al fondo, aceras con bordillo, calle con paso de cebra.
-    - Casas con puertas detalladas, ventanas con marco y brillo, chimeneas y vallas.
-    - Farolas luminosas, árboles low-poly con hojas/frutos y arbustos con flores.
+    Escenario 'pueblo' (calle principal del pueblo muy amplia y larga para planos abiertos 9:16):
+    - Cielo en degradado vibrante azul -> celeste cálido y nubes low-poly animadas.
+    - Pradera extensa (100x95 m), colinas panorámicas al fondo y calle mucho más larga (64 m)
+      y ancha (calzada de 5.0 m + aceras anchas norte y sur).
+    - Hilera de 6 casas detalladas de colores + 2 casas de segunda línea al fondo.
+    - Relleno urbano completo: farolas, bancos, papeleras, maceteros con flores, señales de calle,
+      vallas de jardín, árboles variados, arbustos, buzones, cajas de madera y props reutilizados.
     """
+    from assets.escenarios.constructores import (
+        construir_arbol_lowpoly as _arbol_mod,
+        construir_banco_urbano,
+        construir_buzon_calle,
+        construir_cajas_madera,
+        construir_casa_orientable,
+        construir_farola as _farola_mod,
+        construir_macetero_urbano,
+        construir_papelera_urbana,
+        construir_senal_calle,
+    )
+    from assets.props import crear_prop
+
     col = bpy.data.collections.new("Escenario_Pueblo")
     bpy.context.scene.collection.children.link(col)
 
@@ -990,7 +1005,7 @@ def construir_escenario_pueblo(frame_fin=72):
         intensidad=1.15,
     )
 
-    # Pradera de césped verde colorido en dos tonos frescos
+    # Pradera de césped verde muy amplia para abarcar todo el pueblo en planos generales
     mat_cesped = crear_material_damero(
         "mat_cesped_pueblo",
         color_a="#52C447",
@@ -1000,31 +1015,33 @@ def construir_escenario_pueblo(frame_fin=72):
     )
     crear_bloque(
         "Terreno_Cesped",
-        dims=(52.0, 52.0, 0.14),
-        ubicacion=(1.0, 6.0, -0.09),
+        dims=(104.0, 96.0, 0.14),
+        ubicacion=(1.0, 8.0, -0.09),
         material=mat_cesped,
         coleccion=col,
         bevel=0.0,
         suavizar=False,
     )
 
-    # Colinas suaves low-poly al fondo para cerrar el horizonte con color
+    # Colinas suaves low-poly al fondo lejano y al sur para cerrar el horizonte 360°
     mat_colina_1 = crear_material_solido("mat_colina_1", "#4ADE80", roughness=0.85)
     mat_colina_2 = crear_material_solido("mat_colina_2", "#22C55E", roughness=0.85)
     for idx_col, (hx, hy, ancho_h, alto_h, mat_h) in enumerate([
-        (-5.0, 15.5, 13.0, 2.6, mat_colina_1),
-        (3.8, 16.5, 15.0, 3.1, mat_colina_2),
-        (11.0, 15.0, 11.0, 2.3, mat_colina_1),
-        (-4.5, -15.5, 15.0, 2.7, mat_colina_2),
-        (6.0, -16.0, 16.0, 2.9, mat_colina_1),
+        (-21.0, 26.5, 22.0, 3.8, mat_colina_1),
+        (-5.5, 28.5, 24.0, 4.6, mat_colina_2),
+        (10.5, 27.8, 24.0, 4.3, mat_colina_1),
+        (24.0, 26.0, 20.0, 3.6, mat_colina_2),
+        (-14.5, -24.5, 24.0, 3.9, mat_colina_2),
+        (4.0, -25.5, 26.0, 4.2, mat_colina_1),
+        (21.0, -24.0, 22.0, 3.7, mat_colina_2),
     ]):
         crear_bloque(
             f"Colina_Fondo_{idx_col}",
-            dims=(ancho_h, 5.5, alto_h),
+            dims=(ancho_h, 7.5, alto_h),
             ubicacion=(hx, hy, alto_h * 0.35),
             material=mat_h,
             coleccion=col,
-            bevel=0.85,
+            bevel=0.90,
             segments=4,
         )
 
@@ -1038,161 +1055,334 @@ def construir_escenario_pueblo(frame_fin=72):
     )
     mat_bordillo = crear_material_solido("mat_bordillo", "#CBD5E1", roughness=0.65)
 
-    # Acera Norte principal (donde caminan protagonista y policía: y de -1.25 a +2.35)
+    largo_calle = 64.0  # x desde -31.0 hasta +33.0
+    # Acera Norte principal mucho más ancha (y de -1.85 a +3.55 -> 5.40 m de fondo)
     crear_bloque(
         "Acera_Norte",
-        dims=(30.0, 3.60, 0.12),
-        ubicacion=(1.0, 0.55, -0.06),
+        dims=(largo_calle, 5.40, 0.12),
+        ubicacion=(1.0, 0.85, -0.06),
         material=mat_acera,
         coleccion=col,
         bevel=0.01,
     )
     crear_bloque(
         "Bordillo_Norte",
-        dims=(30.0, 0.18, 0.14),
-        ubicacion=(1.0, -1.25, -0.05),
+        dims=(largo_calle, 0.20, 0.14),
+        ubicacion=(1.0, -1.85, -0.05),
         material=mat_bordillo,
         coleccion=col,
         bevel=0.018,
     )
 
-    # Caminos de entrada desde la acera hasta las puertas de las casas
-    for idx_cam, x_cam in enumerate((-1.45, 2.75)):
-        crear_bloque(
-            f"Camino_Casa_{idx_cam}",
-            dims=(0.95, 1.65, 0.04),
-            ubicacion=(x_cam, 2.35, -0.015),
-            material=mat_acera,
-            coleccion=col,
-            bevel=0.01,
-        )
-
-    # Acera Sur (al otro lado de la calzada, en primer plano)
+    # Acera Sur mucho más ancha al otro lado de la calzada (y de -10.85 a -6.85 -> 4.0 m)
     crear_bloque(
         "Acera_Sur",
-        dims=(30.0, 2.40, 0.12),
-        ubicacion=(1.0, -4.85, -0.06),
+        dims=(largo_calle, 4.00, 0.12),
+        ubicacion=(1.0, -8.85, -0.06),
         material=mat_acera,
         coleccion=col,
         bevel=0.01,
     )
     crear_bloque(
         "Bordillo_Sur",
-        dims=(30.0, 0.18, 0.14),
-        ubicacion=(1.0, -3.65, -0.05),
+        dims=(largo_calle, 0.20, 0.14),
+        ubicacion=(1.0, -6.85, -0.05),
         material=mat_bordillo,
         coleccion=col,
         bevel=0.018,
     )
 
-    # Calle asfaltada rebajada respecto a las aceras (top en z = -0.055)
+    # Calle asfaltada amplia de doble sentido (5.0 m de ancho: y de -6.85 a -1.85) + callejón al fondo
     mat_asfalto = crear_material_solido("mat_asfalto", "#293548", roughness=0.82)
     mat_pintura_vial = crear_material_solido("mat_pintura_vial", "#F8FAFC", roughness=0.45)
 
     crear_bloque(
         "Calle_Asfalto",
-        dims=(30.0, 2.30, 0.08),
-        ubicacion=(1.0, -2.45, -0.095),
+        dims=(largo_calle, 5.00, 0.08),
+        ubicacion=(1.0, -4.35, -0.095),
         material=mat_asfalto,
         coleccion=col,
         bevel=0.0,
         suavizar=False,
     )
+    # Paseo peatonal central hacia la plaza trasera del pueblo (entre Casa_Izq y Casa_Der)
+    crear_bloque(
+        "Paseo_Plaza_Fondo",
+        dims=(2.20, 9.50, 0.04),
+        ubicacion=(0.85, 8.20, -0.015),
+        material=mat_acera,
+        coleccion=col,
+        bevel=0.01,
+    )
 
-    # Paso de cebra protagonista en el centro-izquierda de la escena (x = 0.85)
-    x_cebra = 0.85
-    for idx_z, y_z in enumerate((-3.28, -2.95, -2.62, -2.29, -1.96, -1.63)):
-        crear_bloque(
-            f"Paso_Cebra_{idx_z}",
-            dims=(1.35, 0.20, 0.014),
-            ubicacion=(x_cebra, y_z, -0.050),
-            material=mat_pintura_vial,
-            coleccion=col,
-            bevel=0.004,
-        )
+    # Dos pasos de cebra amplios (x = 0.85 central y x = -11.5 lateral)
+    for nom_pc, x_cebra in (("Central", 0.85), ("Oeste", -11.50)):
+        for idx_z, y_z in enumerate((-6.25, -5.62, -4.99, -4.35, -3.71, -3.08, -2.45)):
+            crear_bloque(
+                f"Paso_Cebra_{nom_pc}_{idx_z}",
+                dims=(1.75, 0.30, 0.014),
+                ubicacion=(x_cebra, y_z, -0.050),
+                material=mat_pintura_vial,
+                coleccion=col,
+                bevel=0.004,
+            )
 
-    # Líneas discontinuas de carril a ambos lados del paso de cebra
-    for x_lin in (-7.5, -5.5, -3.5, -1.6, 3.3, 5.3, 7.3, 9.3):
+    # Líneas discontinuas de carril a lo largo de toda la calle del pueblo
+    for x_lin in (
+        -26.5, -23.5, -20.5, -17.5, -14.5,
+        -8.5, -5.8, -3.1,
+        3.6, 6.4, 9.2, 12.0, 14.8, 17.6, 20.4, 23.2, 26.0, 28.8,
+    ):
         crear_bloque(
             f"Linea_Carril_{x_lin}",
-            dims=(1.05, 0.13, 0.012),
-            ubicacion=(x_lin, -2.45, -0.051),
+            dims=(1.35, 0.15, 0.012),
+            ubicacion=(x_lin, -4.35, -0.051),
             material=mat_pintura_vial,
             coleccion=col,
             bevel=0.003,
         )
 
-    # Casas coloridas detalladas con puertas, ventanas con marco/brillo y chimeneas
-    construir_casa_detallada(
-        prefijo="Casa_Izq",
-        x=-1.45,
-        y=4.30,
-        color_pared="#FFE8CC",
-        color_tejado="#EF4444",
-        color_puerta="#0EA5E9",
-        coleccion=col,
-        escala=1.0,
-    )
-    construir_casa_detallada(
-        prefijo="Casa_Der",
-        x=2.75,
-        y=4.40,
-        color_pared="#DCFCE7",
-        color_tejado="#F59E0B",
-        color_puerta="#E11D48",
-        coleccion=col,
-        escala=1.0,
-    )
-    construir_casa_detallada(
-        prefijo="Casa_Fondo",
-        x=0.65,
-        y=8.20,
+    # Hilera amplia de casas del pueblo (1 y 2 plantas) a lo largo de la calle + segunda fila al fondo
+    casas_norte = [
+        ("Casa_Oeste_2", -14.20, 6.25, "#E0E7FF", "#4F46E5", "#F97316", 1.04, 2),
+        ("Casa_Oeste_1", -8.20, 6.10, "#FCE7F3", "#DB2777", "#0284C7", 1.02, 1),
+        ("Casa_Izq", -2.55, 6.05, "#FFE8CC", "#EF4444", "#0EA5E9", 1.05, 1),
+        ("Casa_Der", 4.25, 6.15, "#DCFCE7", "#F59E0B", "#E11D48", 1.05, 2),
+        ("Casa_Este_1", 10.25, 6.05, "#CCFBF1", "#0D9488", "#9333EA", 1.02, 1),
+        ("Casa_Este_2", 16.25, 6.25, "#FEF3C7", "#EA580C", "#2563EB", 1.04, 2),
+    ]
+    for nom_c, cx, cy, c_par, c_tej, c_pue, esc_c, pisos_c in casas_norte:
+        if pisos_c == 1:
+            construir_casa_detallada(
+                prefijo=nom_c,
+                x=cx,
+                y=cy,
+                color_pared=c_par,
+                color_tejado=c_tej,
+                color_puerta=c_pue,
+                coleccion=col,
+                escala=esc_c,
+            )
+        else:
+            construir_casa_orientable(
+                prefijo=nom_c,
+                x=cx,
+                y=cy,
+                color_pared=c_par,
+                color_tejado=c_tej,
+                color_puerta=c_pue,
+                coleccion=col,
+                escala=esc_c,
+                rotacion_z_deg=0.0,
+                pisos=2,
+            )
+        crear_bloque(
+            f"Camino_{nom_c}",
+            dims=(1.05, 1.85, 0.04),
+            ubicacion=(cx, 4.35, -0.015),
+            material=mat_acera,
+            coleccion=col,
+            bevel=0.01,
+        )
+
+    # Casas de segunda línea al fondo para dar profundidad real de pueblo en planos abiertos
+    construir_casa_orientable(
+        prefijo="Casa_Fondo_Central",
+        x=0.85,
+        y=14.60,
         color_pared="#FEF08A",
         color_tejado="#6366F1",
         color_puerta="#F97316",
         coleccion=col,
-        escala=0.92,
+        escala=1.06,
+        rotacion_z_deg=0.0,
+        pisos=2,
+    )
+    construir_casa_detallada(
+        prefijo="Casa_Fondo_Oeste",
+        x=-5.60,
+        y=13.80,
+        color_pared="#E0F2FE",
+        color_tejado="#EF4444",
+        color_puerta="#16A34A",
+        coleccion=col,
+        escala=0.96,
+    )
+    construir_casa_detallada(
+        prefijo="Casa_Fondo_Este",
+        x=7.40,
+        y=13.90,
+        color_pared="#F3E8FF",
+        color_tejado="#D97706",
+        color_puerta="#2563EB",
+        coleccion=col,
+        escala=0.96,
     )
 
-    # Vallas blancas de jardín flanqueando los caminos de las casas
+    # Vallas blancas de jardín flanqueando toda la avenida del pueblo
     tramos_valla = [
-        ("Valla_Izq_Ext", -4.60, -2.05, 2.42),
-        ("Valla_Centro", -0.85, 2.15, 2.42),
-        ("Valla_Der_Ext", 3.35, 5.95, 2.42),
+        ("Valla_Oeste_Ext", -18.20, -15.05, 3.68),
+        ("Valla_Oeste_Med", -13.35, -9.05, 3.68),
+        ("Valla_Oeste_Int", -7.35, -3.40, 3.68),
+        ("Valla_Centro_Izq", -1.70, -0.35, 3.68),
+        ("Valla_Centro_Der", 2.05, 3.40, 3.68),
+        ("Valla_Este_Int", 5.10, 9.40, 3.68),
+        ("Valla_Este_Med", 11.10, 15.40, 3.68),
+        ("Valla_Este_Ext", 17.10, 20.40, 3.68),
     ]
     for nombre_v, xi, xf, yv in tramos_valla:
         construir_valla_tramo(nombre_v, xi, xf, yv, z_base=-0.02, coleccion=col)
 
-    # Farolas junto a las aceras
-    construir_farola("Farola_Izq", x=-1.95, y=-1.04, z_base=0.0, coleccion=col, orientacion_brazo_y=-1.0)
-    construir_farola("Farola_Der", x=3.85, y=-1.04, z_base=0.0, coleccion=col, orientacion_brazo_y=-1.0)
-    construir_farola("Farola_Sur", x=-3.30, y=-3.85, z_base=0.0, coleccion=col, orientacion_brazo_y=1.0)
+    # Farolas a lo largo de ambas aceras (solo las centrales con PointLight para cuidar rendimiento CPU)
+    for idx_fn, xf_n in enumerate((-15.5, -9.2, -3.4, 4.8, 11.2, 17.5)):
+        _farola_mod(
+            f"Farola_Norte_{idx_fn}",
+            x=xf_n,
+            y=-1.52,
+            z_base=0.0,
+            coleccion=col,
+            dir_brazo=(0.0, -1.0),
+            con_luz=(idx_fn in (2, 3)),
+        )
+    for idx_fs, xf_s in enumerate((-12.5, -4.8, 3.2, 11.0)):
+        _farola_mod(
+            f"Farola_Sur_{idx_fs}",
+            x=xf_s,
+            y=-7.18,
+            z_base=0.0,
+            coleccion=col,
+            dir_brazo=(0.0, 1.0),
+            con_luz=(idx_fs == 1),
+        )
 
-    # Árboles low-poly frondosos con hojas y frutos
-    construir_arbol_lowpoly("Arbol_Izq", x=-3.55, y=3.55, coleccion=col, escala=1.08, con_frutos=True)
-    construir_arbol_lowpoly("Arbol_Centro", x=0.65, y=5.15, coleccion=col, escala=1.18, con_frutos=False)
-    construir_arbol_lowpoly("Arbol_Der", x=4.85, y=3.70, coleccion=col, escala=1.05, con_frutos=True)
-    construir_arbol_lowpoly("Arbol_Fondo_Izq", x=-2.75, y=7.60, coleccion=col, escala=1.22, con_frutos=False)
-    construir_arbol_lowpoly("Arbol_Fondo_Der", x=4.10, y=7.85, coleccion=col, escala=1.15, con_frutos=True)
+    # Mobiliario urbano: bancos, papeleras, maceteros, carteles de calle, buzones, cajas y props
+    for nom_b, bx, by, rot_b in (
+        ("Pueblo_Banco_Norte_Izq", -5.45, 2.95, 0.0),
+        ("Pueblo_Banco_Norte_Der", 7.15, 2.95, 0.0),
+        ("Pueblo_Banco_Norte_Ext", -11.30, 2.95, 0.0),
+        ("Pueblo_Banco_Sur_Izq", -2.20, -9.65, 180.0),
+        ("Pueblo_Banco_Sur_Der", 5.40, -9.65, 180.0),
+    ):
+        construir_banco_urbano(nom_b, x=bx, y=by, coleccion=col, rot_z_deg=rot_b)
+
+    for idx_pap, (px, py, col_p) in enumerate((
+        (-4.25, 2.95, "#15803D"),
+        (5.95, 2.95, "#15803D"),
+        (-2.25, -1.45, "#0369A1"),
+        (2.45, -7.25, "#15803D"),
+    )):
+        construir_papelera_urbana(f"Pueblo_Papelera_{idx_pap}", x=px, y=py, coleccion=col, color_cuerpo=col_p)
+
+    for idx_mac, (mx, my, col_fl) in enumerate((
+        (-6.20, -1.42, "#F43F5E"),
+        (2.55, -1.42, "#FACC15"),
+        (8.60, -1.42, "#EC4899"),
+        (-1.45, 3.15, "#38BDF8"),
+        (2.75, 3.15, "#F97316"),
+        (0.85, -7.25, "#F43F5E"),
+    )):
+        construir_macetero_urbano(
+            f"Pueblo_Macetero_{idx_mac}",
+            x=mx,
+            y=my,
+            coleccion=col,
+            rot_z_deg=0.0,
+            largo=1.24,
+            color_flor=col_fl,
+        )
+
+    construir_senal_calle(
+        "Pueblo_Senal_Calle_1",
+        x=-3.25,
+        y=-1.45,
+        coleccion=col,
+        texto="CALLE DEL PUEBLO",
+        rot_z_deg=0.0,
+        color_placa="#1D4ED8",
+    )
+    construir_senal_calle(
+        "Pueblo_Senal_Calle_2",
+        x=2.35,
+        y=3.45,
+        coleccion=col,
+        texto="PLAZA CENTRAL",
+        rot_z_deg=-35.0,
+        color_placa="#15803D",
+    )
+
+    for idx_bz, (bzx, bzy, col_bz) in enumerate((
+        (-3.30, 3.40, "#2563EB"),
+        (3.50, 3.40, "#EF4444"),
+        (-9.00, 3.40, "#0284C7"),
+        (9.45, 3.40, "#2563EB"),
+    )):
+        construir_buzon_calle(f"Pueblo_Buzon_{idx_bz}", x=bzx, y=bzy, coleccion=col, rot_z_deg=0.0, color_buzon=col_bz)
+
+    construir_cajas_madera("Pueblo_Cajas_Izq", x=-4.45, y=4.65, coleccion=col, rot_z_deg=15.0, cantidad=3)
+    construir_cajas_madera("Pueblo_Cajas_Der", x=6.15, y=4.75, coleccion=col, rot_z_deg=-20.0, cantidad=2)
+    construir_cajas_madera("Pueblo_Cajas_Oeste", x=-10.35, y=4.55, coleccion=col, rot_z_deg=10.0, cantidad=2)
+
+    # Reutilizar props existentes para dar vida cotidiana a los jardines del pueblo
+    crear_prop(
+        "pelota",
+        coleccion=col,
+        ubicacion=(-1.15, 4.75, 0.0),
+        escala=1.05,
+        prefijo_nombre="Pueblo_Prop_Pelota",
+    )
+    crear_prop(
+        "regalo",
+        coleccion=col,
+        ubicacion=(5.55, 4.85, 0.0),
+        rotacion_z_deg=22.0,
+        escala=0.92,
+        prefijo_nombre="Pueblo_Prop_Regalo",
+    )
+
+    # Árboles low-poly variados (frondosos, cerezos, pinos y otoñales) en todo el pueblo
+    arboles_pueblo = [
+        ("Arbol_Oeste_Ext", -17.50, 5.40, 1.18, False, "pino_bloque"),
+        ("Arbol_Oeste_Med", -11.25, 6.40, 1.12, True, "frondoso"),
+        ("Arbol_Izq", -5.45, 6.20, 1.14, True, "frondoso"),
+        ("Arbol_Centro_Izq", -0.65, 8.95, 1.16, False, "cerezo"),
+        ("Arbol_Centro_Der", 2.40, 9.10, 1.20, False, "frondoso"),
+        ("Arbol_Der", 7.25, 6.25, 1.12, True, "frondoso"),
+        ("Arbol_Este_Med", 13.25, 6.40, 1.15, False, "otonal"),
+        ("Arbol_Este_Ext", 19.40, 5.50, 1.20, False, "pino_bloque"),
+        ("Arbol_Fondo_1", -9.20, 14.50, 1.28, False, "frondoso"),
+        ("Arbol_Fondo_2", -2.65, 15.20, 1.26, True, "frondoso"),
+        ("Arbol_Fondo_3", 4.35, 15.30, 1.25, False, "cerezo"),
+        ("Arbol_Fondo_4", 11.10, 14.40, 1.30, False, "pino_bloque"),
+        ("Arbol_Sur_1", -8.80, -11.80, 1.18, False, "frondoso"),
+        ("Arbol_Sur_2", 1.20, -12.20, 1.22, False, "otonal"),
+        ("Arbol_Sur_3", 10.50, -11.80, 1.18, True, "frondoso"),
+    ]
+    for nom_ar, ax, ay, esc_ar, fru_ar, var_ar in arboles_pueblo:
+        _arbol_mod(nom_ar, x=ax, y=ay, coleccion=col, escala=esc_ar, con_frutos=fru_ar, variante=var_ar)
 
     # Arbustos coloridos con flores junto a vallas y fachadas
     arbustos_cfg = [
-        ("Arbusto_1", -2.35, 2.15, 0.90, "#FF595E"),
-        ("Arbusto_2", -0.45, 2.15, 0.85, "#FFCA3A"),
-        ("Arbusto_3", 1.75, 2.15, 0.88, "#EC4899"),
-        ("Arbusto_4", 3.65, 2.15, 0.92, "#38BDF8"),
-        ("Arbusto_5", 0.65, 3.35, 1.05, "#F97316"),
+        ("Arbusto_1", -3.95, 3.35, 0.92, "#FF595E"),
+        ("Arbusto_2", -1.25, 3.95, 0.88, "#FFCA3A"),
+        ("Arbusto_3", 2.95, 3.95, 0.90, "#EC4899"),
+        ("Arbusto_4", 5.65, 3.35, 0.94, "#38BDF8"),
+        ("Arbusto_5", 0.85, 11.55, 1.05, "#F97316"),
+        ("Arbusto_6", -7.85, 3.35, 0.90, "#A855F7"),
+        ("Arbusto_7", 9.85, 3.35, 0.92, "#FFCA3A"),
+        ("Arbusto_8", -13.85, 3.35, 0.92, "#38BDF8"),
+        ("Arbusto_9", 15.85, 3.35, 0.92, "#FF595E"),
     ]
     for nom_a, ax, ay, esc_a, col_fl in arbustos_cfg:
         construir_arbusto(nom_a, ax, ay, z_base=-0.01, coleccion=col, escala=esc_a, color_flor=col_fl)
 
     # Nubes low-poly animadas en el cielo superior del formato 9:16
     nubes_cfg = [
-        ("Nube_1", -2.3, 11.5, 5.4, 0.95),
-        ("Nube_2", 1.2, 13.0, 6.4, 1.18),
-        ("Nube_3", 4.1, 11.8, 5.6, 0.90),
-        ("Nube_4", -0.8, 14.5, 7.6, 1.05),
-        ("Nube_5", 3.1, 14.8, 7.9, 0.98),
+        ("Nube_1", -7.5, 18.5, 6.6, 1.05),
+        ("Nube_2", -1.8, 21.0, 7.6, 1.24),
+        ("Nube_3", 4.5, 19.8, 6.8, 1.02),
+        ("Nube_4", 10.2, 22.5, 8.2, 1.15),
+        ("Nube_5", -3.8, 25.8, 9.2, 1.18),
+        ("Nube_6", 3.6, 26.2, 9.5, 1.10),
     ]
     for nom_n, nx, ny, nz, esc_n in nubes_cfg:
         crear_nube_lowpoly(nom_n, nx, ny, nz, escala=esc_n, coleccion=col, frame_fin=frame_fin)
@@ -1619,12 +1809,25 @@ def construir_cartel_tienda_detallado(x, y_pared, z, coleccion):
 
 def construir_escenario_tienda():
     """
-    Escenario 'tienda' cálido y repleto de color:
-    - Ambiente interior luminoso en el World Shader + suelo de madera con alfombra.
-    - Estanterías dobles con productos variados de colores y etiquetas.
-    - Ventanas con luz diurna, marco y brillo.
-    - Plantas en maceta, lámparas colgantes con luz propia y cartel 3D con toldo.
+    Escenario 'tienda' notablemente más amplio y espacioso para planos generales 9:16:
+    - Sala grande (14.4 m de ancho x 19.6 m de largo x 6.2 m de techo) con mucho aire alrededor del mostrador.
+    - Cuatro estanterías de productos al fondo + estanterías laterales y expositores de madera.
+    - Varias alfombras, cuadros/pósters comerciales en las paredes, lámparas colgantes y lámparas de pie,
+      plantas en maceta, mesas auxiliares, perchero de entrada y props reutilizados (cajas misteriosas, regalos, pizza, trofeo).
     """
+    from assets.escenarios.constructores import (
+        construir_alfombra,
+        construir_cajas_madera,
+        construir_cuadro_pared,
+        construir_estanteria_interior,
+        construir_lampara_pie,
+        construir_mesa_auxiliar,
+        construir_perchero_pie,
+        construir_puerta_interior,
+        construir_ventana_detallada as _vent_mod,
+    )
+    from assets.props import crear_prop
+
     col = bpy.data.collections.new("Escenario_Tienda")
     bpy.context.scene.collection.children.link(col)
 
@@ -1639,6 +1842,15 @@ def construir_escenario_tienda():
         intensidad=1.05,
     )
 
+    # Dimensiones interiores muy amplias: X de -6.60 a +7.60 (14.2m), Y de -14.20 a +5.40 (19.6m), Z techo = 6.20m
+    x_izq, x_der = -6.60, 7.60
+    y_pared_sur, y_pared_fondo = -14.20, 5.40
+    z_techo = 6.20
+    x_centro_sala = (x_izq + x_der) * 0.5  # 0.50
+    y_centro_sala = (y_pared_sur + y_pared_fondo) * 0.5  # -4.40
+    ancho_sala = x_der - x_izq + 0.40
+    largo_sala = y_pared_fondo - y_pared_sur + 0.40
+
     # Suelo de madera cálida (superficie superior en z = 0.0)
     mat_madera = crear_material_damero(
         "mat_suelo_madera",
@@ -1649,91 +1861,108 @@ def construir_escenario_tienda():
     )
     crear_bloque(
         "Suelo_Madera",
-        dims=(22.0, 20.0, 0.12),
-        ubicacion=(0.5, 1.0, -0.06),
+        dims=(30.0, 30.0, 0.12),
+        ubicacion=(x_centro_sala, y_centro_sala, -0.06),
         material=mat_madera,
         coleccion=col,
         bevel=0.0,
         suavizar=False,
     )
 
-    # Alfombra colorida delante del mostrador (muy fina para no tapar los pies)
-    mat_alfombra_borde = crear_material_solido("mat_alfombra_borde", "#FEF3C7", roughness=0.82)
-    mat_alfombra_centro = crear_material_solido("mat_alfombra_centro", "#FB7185", roughness=0.82)
-    crear_bloque(
-        "Alfombra_Borde",
-        dims=(2.20, 1.15, 0.010),
-        ubicacion=(1.05, -1.25, 0.005),
-        material=mat_alfombra_borde,
+    # Alfombras decorativas que visten la amplitud del suelo sin estorbar
+    construir_alfombra(
+        "Tienda_Alfombra_Mostrador",
+        x=1.50,
+        y=-1.55,
+        ancho=2.95,
+        largo=1.65,
         coleccion=col,
-        bevel=0.004,
+        color_borde="#FEF3C7",
+        color_centro="#FB7185",
     )
-    crear_bloque(
-        "Alfombra_Centro",
-        dims=(1.94, 0.92, 0.012),
-        ubicacion=(1.05, -1.25, 0.007),
-        material=mat_alfombra_centro,
+    construir_alfombra(
+        "Tienda_Alfombra_Central",
+        x=-1.65,
+        y=-5.60,
+        ancho=3.40,
+        largo=4.60,
         coleccion=col,
-        bevel=0.004,
+        color_borde="#FDE68A",
+        color_centro="#0EA5E9",
+    )
+    construir_alfombra(
+        "Tienda_Alfombra_Entrada",
+        x=0.50,
+        y=-12.30,
+        ancho=2.80,
+        largo=1.70,
+        coleccion=col,
+        color_borde="#FEF3C7",
+        color_centro="#F97316",
     )
 
-    # Paredes cálidas (fondo + laterales) y techo con vigas de madera
+    # Paredes cálidas (fondo + laterales + cierre sur) y techo alto con vigas de madera
     mat_pared = crear_material_solido("mat_pared_tienda", "#FFF7E6", roughness=0.76)
     mat_franja_sup = crear_material_solido("mat_franja_tienda", "#BAE6FD", roughness=0.70)
     mat_zocalo = crear_material_solido("mat_zocalo_tienda", "#F4A261", roughness=0.62)
     mat_viga = crear_material_solido("mat_viga_techo", "#9C6644", roughness=0.65)
 
-    y_pared_fondo = 2.10
     crear_bloque(
         "Pared_Fondo",
-        dims=(9.0, 0.25, 5.2),
-        ubicacion=(0.5, y_pared_fondo, 2.6),
+        dims=(ancho_sala, 0.26, z_techo + 0.4),
+        ubicacion=(x_centro_sala, y_pared_fondo, (z_techo + 0.4) * 0.5),
         material=mat_pared,
         coleccion=col,
         bevel=0.01,
     )
     crear_bloque(
         "Franja_Decorativa_Pared",
-        dims=(9.0, 0.27, 0.22),
-        ubicacion=(0.5, y_pared_fondo - 0.01, 3.78),
+        dims=(ancho_sala, 0.28, 0.26),
+        ubicacion=(x_centro_sala, y_pared_fondo - 0.01, 4.85),
         material=mat_franja_sup,
         coleccion=col,
         bevel=0.01,
     )
     crear_bloque(
         "Zocalo_Fondo",
-        dims=(9.0, 0.29, 0.36),
-        ubicacion=(0.5, y_pared_fondo - 0.02, 0.18),
+        dims=(ancho_sala, 0.30, 0.42),
+        ubicacion=(x_centro_sala, y_pared_fondo - 0.02, 0.21),
         material=mat_zocalo,
         coleccion=col,
         bevel=0.012,
     )
 
-    # Paredes laterales para envolver el plano con color cálido
-    for nom_lat, x_lat in (("Pared_Izq", -3.15), ("Pared_Der", 4.15)):
+    for nom_lat, x_lat, sig_int in (("Pared_Izq", x_izq, 1.0), ("Pared_Der", x_der, -1.0)):
         crear_bloque(
             nom_lat,
-            dims=(0.25, 11.8, 5.2),
-            ubicacion=(x_lat, -2.3, 2.6),
+            dims=(0.26, largo_sala, z_techo + 0.4),
+            ubicacion=(x_lat, y_centro_sala, (z_techo + 0.4) * 0.5),
             material=mat_pared,
             coleccion=col,
             bevel=0.01,
         )
         crear_bloque(
+            f"Franja_{nom_lat}",
+            dims=(0.28, largo_sala, 0.26),
+            ubicacion=(x_lat + sig_int * 0.01, y_centro_sala, 4.85),
+            material=mat_franja_sup,
+            coleccion=col,
+            bevel=0.01,
+        )
+        crear_bloque(
             f"Zocalo_{nom_lat}",
-            dims=(0.29, 11.8, 0.36),
-            ubicacion=(x_lat + (0.02 if x_lat < 0 else -0.02), -2.3, 0.18),
+            dims=(0.30, largo_sala, 0.42),
+            ubicacion=(x_lat + sig_int * 0.02, y_centro_sala, 0.21),
             material=mat_zocalo,
             coleccion=col,
             bevel=0.012,
         )
 
-    # Cierre sur de entrada de la tienda (sombra=False para no bloquear luz principal y verse en contraplano)
-    y_pared_sur = -7.95
+    # Cierre sur alejado (sombra=False para no bloquear luz principal y lucir en contraplano)
     crear_bloque(
         "Pared_Sur_Tienda",
-        dims=(9.0, 0.25, 5.2),
-        ubicacion=(0.5, y_pared_sur, 2.6),
+        dims=(ancho_sala, 0.26, z_techo + 0.4),
+        ubicacion=(x_centro_sala, y_pared_sur, (z_techo + 0.4) * 0.5),
         material=mat_pared,
         coleccion=col,
         bevel=0.01,
@@ -1741,53 +1970,80 @@ def construir_escenario_tienda():
     )
     crear_bloque(
         "Zocalo_Sur_Tienda",
-        dims=(9.0, 0.29, 0.36),
-        ubicacion=(0.5, y_pared_sur + 0.02, 0.18),
+        dims=(ancho_sala, 0.30, 0.42),
+        ubicacion=(x_centro_sala, y_pared_sur + 0.02, 0.21),
         material=mat_zocalo,
         coleccion=col,
         bevel=0.012,
         sombra=False,
     )
+    p_ent = construir_puerta_interior(
+        prefijo="Tienda_Puerta_Entrada_Sur",
+        x=0.50,
+        y=y_pared_sur + 0.16,
+        coleccion=col,
+        color_hoja="#0284C7",
+        color_marco="#FFFFFF",
+        eje_pared="Y",
+        signo_interior=-1.0,
+        con_mirilla_cristal=True,
+    )
+    for hijo_p in p_ent.children:
+        if hasattr(hijo_p, "visible_shadow"):
+            hijo_p.visible_shadow = False
 
-    # Techo y vigas decorativas desde donde cuelgan las lámparas
-    z_techo = 4.35
+    # Techo alto (6.20 m) y vigas de madera a lo largo de toda la tienda
     crear_bloque(
         "Techo_Tienda",
-        dims=(9.2, 11.8, 0.18),
-        ubicacion=(0.5, -2.3, z_techo + 0.09),
+        dims=(ancho_sala + 0.2, largo_sala, 0.20),
+        ubicacion=(x_centro_sala, y_centro_sala, z_techo + 0.10),
         material=mat_pared,
         coleccion=col,
         bevel=0.0,
         suavizar=False,
         sombra=False,
     )
-    for idx_vg, y_vg in enumerate((1.65, 0.35, -1.05)):
+    for idx_vg, y_vg in enumerate((3.6, 0.2, -3.2, -6.6, -10.0)):
         crear_bloque(
             f"Viga_Techo_{idx_vg}",
-            dims=(8.8, 0.20, 0.18),
-            ubicacion=(0.5, y_vg, z_techo - 0.07),
+            dims=(ancho_sala - 0.3, 0.22, 0.22),
+            ubicacion=(x_centro_sala, y_vg, z_techo - 0.09),
             material=mat_viga,
             coleccion=col,
             bevel=0.018,
+            sombra=False,
         )
 
-    # Dos estanterías grandes repletas de productos de colores a izquierda y derecha
-    construir_estanteria_productos(
-        prefijo="Estanteria_Izq",
-        x_centro=-1.02,
-        y_pared=y_pared_fondo - 0.12,
-        coleccion=col,
-        semilla_offset=0,
-    )
-    construir_estanteria_productos(
-        prefijo="Estanteria_Der",
-        x_centro=2.02,
-        y_pared=y_pared_fondo - 0.12,
-        coleccion=col,
-        semilla_offset=3,
-    )
+    # Cuatro estanterías grandes repletas de productos en la pared del fondo
+    for idx_ep, (x_est, sem_e) in enumerate(((-4.35, 0), (-1.95, 2), (2.95, 4), (5.35, 6))):
+        construir_estanteria_productos(
+            prefijo=f"Estanteria_Fondo_{idx_ep}",
+            x_centro=x_est,
+            y_pared=y_pared_fondo - 0.14,
+            coleccion=col,
+            semilla_offset=sem_e,
+        )
 
-    # Ventanas luminosas con vista exterior soleada (una central entre estanterías y una lateral)
+    # Estanterías laterales con libros y cajas en ambas paredes para vestir los planos abiertos
+    for idx_el, (xel, yel, rot_el, sem_l) in enumerate((
+        (x_izq + 0.35, 1.85, -90.0, 1),
+        (x_izq + 0.35, -6.85, -90.0, 3),
+        (x_der - 0.35, 1.85, 90.0, 5),
+        (x_der - 0.35, -6.85, 90.0, 2),
+    )):
+        construir_estanteria_interior(
+            prefijo=f"Tienda_Estanteria_Lat_{idx_el}",
+            x=xel,
+            y=yel,
+            coleccion=col,
+            rot_z_deg=rot_el,
+            ancho=1.45,
+            alto=2.28,
+            color_madera="#B47B48",
+            semilla=sem_l,
+        )
+
+    # Ventanas luminosas con vista exterior soleada (central al fondo + 4 laterales)
     mat_marco_v = crear_material_solido("mat_vent_tienda_marco", "#FFFFFF", roughness=0.40)
     mat_alfeizar_v = crear_material_solido("mat_vent_tienda_alf", "#C08552", roughness=0.55)
     mat_cristal_dia = crear_material_solido(
@@ -1808,10 +2064,10 @@ def construir_escenario_tienda():
     construir_ventana_detallada(
         prefijo="Ventana_Central_Tienda",
         x=0.50,
-        y_frontal=y_pared_fondo - 0.12,
-        z=1.68,
-        ancho=1.02,
-        alto=1.06,
+        y_frontal=y_pared_fondo - 0.13,
+        z=1.95,
+        ancho=1.55,
+        alto=1.35,
         mat_marco=mat_marco_v,
         mat_cristal=mat_cristal_dia,
         mat_brillo=mat_brillo_v,
@@ -1819,50 +2075,98 @@ def construir_escenario_tienda():
         coleccion=col,
         eje_pared="Y",
     )
-    construir_ventana_detallada(
-        prefijo="Ventana_Lateral_Tienda",
-        x=-3.02,
-        y_frontal=0.25,
-        z=1.80,
-        ancho=1.25,
-        alto=1.15,
-        mat_marco=mat_marco_v,
-        mat_cristal=mat_cristal_dia,
-        mat_brillo=mat_brillo_v,
-        mat_alfeizar=mat_alfeizar_v,
-        coleccion=col,
-        eje_pared="X",
-    )
+    for idx_vl, y_vl in enumerate((-2.35, -10.40)):
+        _vent_mod(
+            prefijo=f"Ventana_Izq_Tienda_{idx_vl}",
+            x=x_izq + 0.13,
+            y_frontal=y_vl,
+            z=2.20,
+            ancho=1.55,
+            alto=1.45,
+            mat_marco=mat_marco_v,
+            mat_cristal=mat_cristal_dia,
+            mat_brillo=mat_brillo_v,
+            mat_alfeizar=mat_alfeizar_v,
+            coleccion=col,
+            eje_pared="X",
+            signo_interior=1.0,
+        )
+        _vent_mod(
+            prefijo=f"Ventana_Der_Tienda_{idx_vl}",
+            x=x_der - 0.13,
+            y_frontal=y_vl,
+            z=2.20,
+            ancho=1.55,
+            alto=1.45,
+            mat_marco=mat_marco_v,
+            mat_cristal=mat_cristal_dia,
+            mat_brillo=mat_brillo_v,
+            mat_alfeizar=mat_alfeizar_v,
+            coleccion=col,
+            eje_pared="X",
+            signo_interior=-1.0,
+        )
 
-    # Cartel 3D detallado con toldo comercial
+    # Cartel 3D detallado con toldo comercial en lo alto de la pared del fondo
     construir_cartel_tienda_detallado(
         x=0.50,
-        y_pared=y_pared_fondo - 0.10,
-        z=3.16,
+        y_pared=y_pared_fondo - 0.11,
+        z=3.78,
         coleccion=col,
     )
 
-    # Lámparas colgantes flanqueando el cartel para no taparlo en el plano medio
+    # Cuadros / pósters promocionales en las paredes laterales, fondo y sur
+    for idx_cu, (cx_p, cy_p, cz_p, eje_p, sig_p, c_fon, c_ace, som_p) in enumerate((
+        (-4.35, y_pared_fondo - 0.14, 3.65, "Y", 1.0, "#FB7185", "#FEF08A", True),
+        (5.35, y_pared_fondo - 0.14, 3.65, "Y", 1.0, "#38BDF8", "#F97316", True),
+        (x_izq + 0.14, -4.60, 2.35, "X", 1.0, "#A855F7", "#FACC15", True),
+        (x_der - 0.14, -4.60, 2.35, "X", -1.0, "#10B981", "#FEF08A", True),
+        (-2.60, y_pared_sur + 0.14, 2.40, "Y", -1.0, "#F97316", "#FFFFFF", False),
+        (3.60, y_pared_sur + 0.14, 2.40, "Y", -1.0, "#06B6D4", "#FEF08A", False),
+    )):
+        construir_cuadro_pared(
+            f"Tienda_Poster_{idx_cu}",
+            x=cx_p,
+            y=cy_p,
+            z=cz_p,
+            ancho=1.30,
+            alto=0.92,
+            coleccion=col,
+            eje_pared=eje_p,
+            signo_interior=sig_p,
+            color_marco="#7C2D12",
+            color_fondo=c_fon,
+            color_acento=c_ace,
+            sombra=som_p,
+        )
+
+    # Lámparas colgantes desde el techo alto + lámparas de pie en rincones
     construir_lampara_colgante(
         prefijo="Lampara_Izq",
-        x=-0.95,
-        y=0.35,
-        z_techo=z_techo - 0.14,
-        z_pantalla=2.84,
+        x=-2.25,
+        y=0.20,
+        z_techo=z_techo - 0.18,
+        z_pantalla=4.15,
         color_pantalla="#F97316",
         coleccion=col,
     )
     construir_lampara_colgante(
         prefijo="Lampara_Der",
-        x=1.95,
-        y=0.35,
-        z_techo=z_techo - 0.14,
-        z_pantalla=2.84,
+        x=3.25,
+        y=0.20,
+        z_techo=z_techo - 0.18,
+        z_pantalla=4.15,
         color_pantalla="#06B6D4",
         coleccion=col,
     )
+    from assets.escenarios.constructores import construir_lampara_colgante as _lamp_ligera
+    _lamp_ligera("Lampara_Sur_Izq", -2.25, -6.60, z_techo - 0.18, 4.15, "#FACC15", col, con_luz=False)
+    _lamp_ligera("Lampara_Sur_Der", 3.25, -6.60, z_techo - 0.18, 4.15, "#FB7185", col, con_luz=False)
 
-    # Mostrador colorido detallado delante del tendero ([1.5, 0.5, 0])
+    construir_lampara_pie("Tienda_Lampara_Pie_Izq", x=-5.85, y=4.35, coleccion=col, color_pantalla="#FDE68A")
+    construir_lampara_pie("Tienda_Lampara_Pie_Der", x=6.85, y=-12.60, coleccion=col, color_pantalla="#BAE6FD")
+
+    # Mostrador colorido detallado delante del tendero (mantenido en [1.50, -0.32] pero con enorme espacio alrededor)
     mat_mostrador_base = crear_material_solido("mat_mostrador_base", "#06B6D4", roughness=0.42)
     mat_mostrador_franja = crear_material_solido("mat_mostrador_franja", "#F97316", roughness=0.42)
     mat_encimera = crear_material_solido("mat_encimera", "#FFFBEB", roughness=0.32)
@@ -1877,33 +2181,32 @@ def construir_escenario_tienda():
 
     crear_bloque(
         "Mostrador_Cuerpo",
-        dims=(1.92, 0.54, 0.88),
-        ubicacion=(1.50, -0.32, 0.44),
+        dims=(2.25, 0.58, 0.90),
+        ubicacion=(1.50, -0.32, 0.45),
         material=mat_mostrador_base,
         coleccion=col,
         bevel=0.03,
     )
     crear_bloque(
         "Mostrador_Franja",
-        dims=(1.95, 0.04, 0.24),
-        ubicacion=(1.50, -0.58, 0.50),
+        dims=(2.28, 0.04, 0.24),
+        ubicacion=(1.50, -0.60, 0.50),
         material=mat_mostrador_franja,
         coleccion=col,
         bevel=0.012,
     )
     crear_bloque(
         "Mostrador_Encimera",
-        dims=(2.04, 0.64, 0.08),
-        ubicacion=(1.50, -0.32, 0.92),
+        dims=(2.38, 0.68, 0.08),
+        ubicacion=(1.50, -0.32, 0.94),
         material=mat_encimera,
         coleccion=col,
         bevel=0.022,
     )
-    # Caja registradora con visor luminoso
     crear_bloque(
         "Caja_Registradora",
         dims=(0.34, 0.30, 0.24),
-        ubicacion=(2.06, -0.30, 1.08),
+        ubicacion=(2.18, -0.30, 1.10),
         material=mat_caja,
         coleccion=col,
         bevel=0.022,
@@ -1911,78 +2214,69 @@ def construir_escenario_tienda():
     crear_bloque(
         "Caja_Visor",
         dims=(0.20, 0.06, 0.11),
-        ubicacion=(2.06, -0.38, 1.24),
+        ubicacion=(2.18, -0.38, 1.26),
         material=mat_pantalla_caja,
         coleccion=col,
         bevel=0.01,
     )
 
-    # Plantas en maceta (en el suelo a ambos lados y una pequeña sobre el mostrador)
-    construir_planta_maceta(
-        "Planta_Suelo_Izq",
-        x=-1.82,
-        y=1.42,
-        z_base=0.0,
-        coleccion=col,
-        escala=1.08,
-        color_flor="#F43F5E",
-    )
-    construir_planta_maceta(
-        "Planta_Suelo_Der",
-        x=2.66,
-        y=0.25,
-        z_base=0.0,
-        coleccion=col,
-        escala=0.96,
-        color_flor="#FACC15",
-    )
-    construir_planta_maceta(
-        "Planta_Mostrador",
-        x=0.72,
-        y=-0.32,
-        z_base=0.96,
-        coleccion=col,
-        escala=0.46,
-        color_flor="#EC4899",
-    )
+    # Mesas auxiliares / expositores laterales con props existentes reutilizados + perchero y cajas de almacén
+    construir_mesa_auxiliar("Tienda_Mesa_Aux_Izq", x=-5.65, y=-0.45, coleccion=col, rot_z_deg=90.0, color_madera="#B47B48")
+    construir_mesa_auxiliar("Tienda_Mesa_Aux_Der", x=6.65, y=-3.25, coleccion=col, rot_z_deg=-90.0, color_madera="#B47B48")
+    construir_perchero_pie("Tienda_Perchero_Entrada", x=-5.75, y=-12.80, coleccion=col, color_prenda="#0EA5E9")
+    construir_cajas_madera("Tienda_Cajas_Rincon", x=6.35, y=4.15, coleccion=col, rot_z_deg=-18.0, cantidad=3)
+
+    # Props existentes reutilizados sobre expositores y mostrador
+    crear_prop("caja_misteriosa", coleccion=col, ubicacion=(-5.65, -0.45, 0.75), rotacion_z_deg=90.0, escala=0.88, prefijo_nombre="Tienda_Prop_Misterio")
+    crear_prop("regalo", coleccion=col, ubicacion=(6.65, -3.50, 0.75), rotacion_z_deg=-70.0, escala=0.85, prefijo_nombre="Tienda_Prop_Regalo")
+    crear_prop("trofeo", coleccion=col, ubicacion=(6.65, -2.98, 0.75), rotacion_z_deg=-90.0, escala=0.90, prefijo_nombre="Tienda_Prop_Trofeo")
+    crear_prop("pizza", coleccion=col, ubicacion=(1.35, -0.32, 0.98), escala=0.88, prefijo_nombre="Tienda_Prop_Pizza")
+    crear_prop("silla", coleccion=col, ubicacion=(1.50, 0.85, 0.0), rotacion_z_deg=180.0, escala=1.0, prefijo_nombre="Tienda_Prop_Silla")
+
+    # Plantas en maceta repartidas por las esquinas amplias y el mostrador
+    construir_planta_maceta("Planta_Suelo_Izq", x=-5.75, y=3.65, z_base=0.0, coleccion=col, escala=1.18, color_flor="#F43F5E")
+    construir_planta_maceta("Planta_Suelo_Der", x=6.75, y=-0.45, z_base=0.0, coleccion=col, escala=1.12, color_flor="#FACC15")
+    construir_planta_maceta("Planta_Entrada_Izq", x=-1.45, y=-13.35, z_base=0.0, coleccion=col, escala=1.10, color_flor="#EC4899")
+    construir_planta_maceta("Planta_Entrada_Der", x=2.45, y=-13.35, z_base=0.0, coleccion=col, escala=1.10, color_flor="#38BDF8")
+    construir_planta_maceta("Planta_Mostrador", x=0.62, y=-0.32, z_base=0.98, coleccion=col, escala=0.46, color_flor="#EC4899")
 
 
 CAMARAS_PUEBLO = {
     "plano_general": {
-        "posicion": (0.35, -7.90, 2.42),
-        "objetivo": (0.45, 1.80, 1.48),
-        "lens": 27.5,
-        "peso_enfoque": 0.35,
+        "posicion": (0.45, -10.80, 2.95),
+        "objetivo": (0.45, 1.90, 1.52),
+        "lens": 24.0,
+        "peso_enfoque": 0.30,
     },
     "entrada": {
-        "posicion": (-2.15, -5.80, 1.68),
-        "objetivo": (0.55, 1.50, 1.48),
-        "lens": 29.0,
+        "posicion": (-2.45, -6.50, 1.72),
+        "objetivo": (0.55, 1.45, 1.48),
+        "lens": 28.0,
         "peso_enfoque": 0.45,
     },
     "paso_cebra": {
-        "posicion": (2.65, -4.40, 1.55),
-        "objetivo": (0.40, -0.50, 1.42),
-        "lens": 31.0,
-        "peso_enfoque": 0.45,
+        "posicion": (2.95, -4.90, 1.48),
+        "objetivo": (0.40, -0.45, 1.42),
+        "lens": 30.0,
+        "peso_enfoque": 0.48,
     },
     "contraplano": {
-        "posicion": (0.55, 3.15, 1.82),
-        "objetivo": (0.35, -2.20, 1.38),
-        "lens": 28.0,
+        "posicion": (0.65, 3.65, 1.88),
+        "objetivo": (0.35, -2.10, 1.38),
+        "lens": 27.0,
         "peso_enfoque": 0.50,
     },
     "esquina_alta": {
-        "posicion": (4.35, -6.20, 4.35),
-        "objetivo": (0.25, 1.60, 1.38),
-        "lens": 26.0,
-        "peso_enfoque": 0.35,
+        "posicion": (5.20, -8.40, 4.95),
+        "objetivo": (0.25, 1.70, 1.40),
+        "lens": 23.5,
+        "peso_enfoque": 0.30,
     },
     "lateral_bajo": {
-        "posicion": (-2.45, -3.10, 0.84),
-        "objetivo": (0.55, 1.40, 1.50),
-        "lens": 30.0,
-        "peso_enfoque": 0.50,
+        "posicion": (-2.75, -3.55, 0.86),
+        "objetivo": (0.55, 1.35, 1.50),
+        "lens": 28.5,
+        "peso_enfoque": 0.52,
     },
 }
 
@@ -1995,9 +2289,9 @@ LIMITES_CAMARA_TIENDA = {
 
 CAMARAS_TIENDA = {
     "plano_general": {
-        "posicion": (0.45, -6.85, 2.15),
+        "posicion": (0.45, -7.25, 2.28),
         "objetivo": (0.50, 0.65, 1.50),
-        "lens": 26.5,
+        "lens": 24.5,
         "peso_enfoque": 0.35,
     },
     "entrada": {
@@ -3583,87 +3877,87 @@ def configurar_iluminacion(modo="exterior"):
 PRESETS_CAMARA_POR_ESCENARIO = {
     "pueblo": {
         "limites": None,
-        "general": {"offset": (0.0, -8.5, 2.38), "lens": 29.0, "z_mirada": 1.48},
-        "medio": {"offset": (0.0, -5.8, 1.62), "lens": 35.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.35, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (0.68, -2.95, 1.05), "lens": 33.0, "z_mirada": 1.68},
+        "general": {"offset": (0.45, -11.2, 2.95), "lens": 24.0, "z_mirada": 1.50},
+        "medio": {"offset": (-0.25, -6.1, 1.66), "lens": 33.0, "z_mirada": 1.56},
+        "primer_plano": {"dist_cara": 2.45, "z_extra": 0.03, "lens": 47.0},
+        "espalda": {"offset": (0.78, -3.15, 1.08), "lens": 31.0, "z_mirada": 1.68},
     },
     "tienda": {
-        "limites": {"x": (-2.65, 3.65), "y_max": 1.55, "z_max": 3.90},
-        "general": {"offset": (0.0, -7.2, 2.12), "lens": 27.0, "z_mirada": 1.52},
-        "medio": {"offset": (0.0, -5.4, 1.60), "lens": 34.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.25, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (-0.85, -2.85, 0.96), "lens": 32.0, "z_mirada": 1.66},
+        "limites": {"x": (-2.65, 3.65), "y_min": -7.40, "y_max": 1.55, "z_max": 3.90},
+        "general": {"offset": (-0.20, -7.35, 2.28), "lens": 24.0, "z_mirada": 1.52},
+        "medio": {"offset": (0.22, -5.65, 1.62), "lens": 32.0, "z_mirada": 1.56},
+        "primer_plano": {"dist_cara": 2.35, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (-0.88, -3.05, 0.98), "lens": 31.0, "z_mirada": 1.66},
     },
     "dormitorio": {
-        "limites": {"x": (-2.15, 2.35), "y_max": 1.95, "z_max": 3.75},
-        "general": {"offset": (0.05, -7.2, 2.04), "lens": 24.5, "z_mirada": 1.44},
-        "medio": {"offset": (0.0, -4.9, 1.56), "lens": 34.0, "z_mirada": 1.52},
-        "primer_plano": {"dist_cara": 2.20, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (0.78, -2.75, 0.94), "lens": 32.0, "z_mirada": 1.64},
+        "limites": {"x": (-2.15, 2.35), "y_min": -6.75, "y_max": 1.95, "z_max": 3.75},
+        "general": {"offset": (0.15, -6.85, 2.16), "lens": 22.5, "z_mirada": 1.46},
+        "medio": {"offset": (-0.18, -5.15, 1.58), "lens": 32.0, "z_mirada": 1.52},
+        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 46.0},
+        "espalda": {"offset": (0.82, -2.90, 0.96), "lens": 31.0, "z_mirada": 1.64},
     },
     "colegio": {
-        "limites": {"x": (-2.62, 2.75), "y_max": 2.35, "z_max": 3.85},
-        "general": {"offset": (0.0, -7.4, 2.28), "lens": 27.0, "z_mirada": 1.52},
-        "medio": {"offset": (0.0, -5.1, 1.62), "lens": 35.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.25, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (-0.76, -2.85, 1.02), "lens": 33.0, "z_mirada": 1.68},
+        "limites": {"x": (-2.62, 2.75), "y_min": -7.35, "y_max": 2.35, "z_max": 3.85},
+        "general": {"offset": (-0.25, -7.35, 2.42), "lens": 24.0, "z_mirada": 1.52},
+        "medio": {"offset": (0.20, -5.35, 1.64), "lens": 33.0, "z_mirada": 1.56},
+        "primer_plano": {"dist_cara": 2.35, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (-0.80, -3.00, 1.04), "lens": 31.5, "z_mirada": 1.68},
     },
     "parque": {
         "limites": None,
-        "general": {"offset": (0.0, -8.8, 2.45), "lens": 28.0, "z_mirada": 1.42},
-        "medio": {"offset": (0.0, -5.6, 1.58), "lens": 35.0, "z_mirada": 1.48},
-        "primer_plano": {"dist_cara": 2.25, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (0.72, -2.90, 0.98), "lens": 33.0, "z_mirada": 1.62},
+        "general": {"offset": (-0.55, -11.4, 3.05), "lens": 24.0, "z_mirada": 1.44},
+        "medio": {"offset": (0.30, -5.95, 1.62), "lens": 33.0, "z_mirada": 1.48},
+        "primer_plano": {"dist_cara": 2.40, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (0.80, -3.10, 1.00), "lens": 31.0, "z_mirada": 1.62},
     },
     "hospital": {
-        "limites": {"x": (-2.45, 2.55), "y_max": 2.15, "z_max": 3.80},
-        "general": {"offset": (0.0, -7.3, 2.10), "lens": 25.5, "z_mirada": 1.46},
-        "medio": {"offset": (0.12, -5.6, 1.62), "lens": 30.0, "z_mirada": 1.52},
-        "primer_plano": {"dist_cara": 2.20, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (-0.78, -2.75, 0.96), "lens": 32.0, "z_mirada": 1.64},
+        "limites": {"x": (-2.45, 2.55), "y_min": -6.95, "y_max": 2.15, "z_max": 3.80},
+        "general": {"offset": (0.18, -7.05, 2.24), "lens": 23.0, "z_mirada": 1.46},
+        "medio": {"offset": (0.22, -5.75, 1.62), "lens": 29.0, "z_mirada": 1.52},
+        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 46.0},
+        "espalda": {"offset": (-0.82, -2.90, 0.98), "lens": 31.0, "z_mirada": 1.64},
     },
     "campo_futbol": {
         "limites": None,
-        "general": {"offset": (2.55, -8.8, 3.25), "lens": 24.5, "z_mirada": 1.25},
-        "medio": {"offset": (0.0, -5.8, 1.60), "lens": 35.0, "z_mirada": 1.38},
-        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (0.65, -3.10, 1.18), "lens": 33.0, "z_mirada": 1.45},
+        "general": {"offset": (3.10, -11.6, 3.85), "lens": 22.5, "z_mirada": 1.28},
+        "medio": {"offset": (-0.35, -6.20, 1.65), "lens": 33.0, "z_mirada": 1.38},
+        "primer_plano": {"dist_cara": 2.45, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (0.75, -3.30, 1.20), "lens": 31.0, "z_mirada": 1.45},
     },
     "gran_calle": {
         "limites": None,
-        "general": {"offset": (0.0, -10.5, 3.05), "lens": 23.5, "z_mirada": 1.60},
-        "medio": {"offset": (0.0, -5.8, 1.64), "lens": 35.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (0.72, -3.05, 1.04), "lens": 33.0, "z_mirada": 1.66},
+        "general": {"offset": (0.45, -12.6, 3.55), "lens": 22.5, "z_mirada": 1.62},
+        "medio": {"offset": (-0.32, -6.25, 1.68), "lens": 32.5, "z_mirada": 1.56},
+        "primer_plano": {"dist_cara": 2.45, "z_extra": 0.03, "lens": 47.0},
+        "espalda": {"offset": (0.82, -3.25, 1.06), "lens": 31.0, "z_mirada": 1.66},
     },
     "banco": {
         "limites": {"x": (-4.35, 4.35), "y_min": -7.85, "y_max": 8.65, "z_max": 5.65},
-        "general": {"offset": (0.0, -7.2, 2.55), "lens": 24.5, "z_mirada": 1.58},
-        "medio": {"offset": (0.0, -5.4, 1.62), "lens": 34.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.25, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (0.76, -2.90, 1.02), "lens": 32.0, "z_mirada": 1.66},
+        "general": {"offset": (-0.35, -8.2, 2.85), "lens": 22.5, "z_mirada": 1.58},
+        "medio": {"offset": (0.28, -5.75, 1.66), "lens": 32.0, "z_mirada": 1.56},
+        "primer_plano": {"dist_cara": 2.38, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (0.82, -3.05, 1.04), "lens": 31.0, "z_mirada": 1.66},
     },
     "prision": {
         "limites": {"x": (-3.15, 4.15), "y_min": -7.55, "y_max": 12.50, "z_max": 5.45},
-        "general": {"offset": (0.0, -6.9, 2.45), "lens": 24.5, "z_mirada": 1.56},
-        "medio": {"offset": (0.0, -5.2, 1.60), "lens": 34.0, "z_mirada": 1.54},
-        "primer_plano": {"dist_cara": 2.25, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (0.72, -2.85, 1.00), "lens": 32.0, "z_mirada": 1.64},
+        "general": {"offset": (0.30, -7.8, 2.75), "lens": 22.5, "z_mirada": 1.56},
+        "medio": {"offset": (-0.25, -5.55, 1.64), "lens": 32.0, "z_mirada": 1.54},
+        "primer_plano": {"dist_cara": 2.35, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (0.78, -3.00, 1.02), "lens": 31.0, "z_mirada": 1.64},
     },
     "playa": {
         "limites": None,
-        "general": {"offset": (0.2, -8.2, 2.48), "lens": 25.0, "z_mirada": 1.44},
-        "medio": {"offset": (0.0, -5.6, 1.60), "lens": 35.0, "z_mirada": 1.50},
-        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (0.72, -2.95, 1.02), "lens": 33.0, "z_mirada": 1.62},
+        "general": {"offset": (0.55, -10.8, 2.95), "lens": 23.0, "z_mirada": 1.46},
+        "medio": {"offset": (-0.28, -6.05, 1.64), "lens": 33.0, "z_mirada": 1.50},
+        "primer_plano": {"dist_cara": 2.42, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (0.80, -3.15, 1.04), "lens": 31.0, "z_mirada": 1.62},
     },
     "mansion": {
         "limites": {"x": (-5.80, 5.80), "y_min": -7.85, "y_max": 8.65, "z_max": 6.45},
-        "general": {"offset": (0.0, -7.2, 2.55), "lens": 24.0, "z_mirada": 1.68},
-        "medio": {"offset": (0.0, -5.4, 1.62), "lens": 34.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.25, "z_extra": 0.02, "lens": 50.0},
-        "espalda": {"offset": (-0.78, -2.90, 1.02), "lens": 32.0, "z_mirada": 1.66},
+        "general": {"offset": (-0.35, -8.3, 2.85), "lens": 22.5, "z_mirada": 1.68},
+        "medio": {"offset": (0.30, -5.80, 1.66), "lens": 32.0, "z_mirada": 1.56},
+        "primer_plano": {"dist_cara": 2.38, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (-0.84, -3.05, 1.04), "lens": 31.0, "z_mirada": 1.66},
     },
 }
 
@@ -3838,6 +4132,87 @@ def _evaluar_entidad_foco(info_foco, es_primer_plano=False):
     return p_base, p_mirada, rot_z, 1.0
 
 
+def _variacion_dinamica_escena(indice_escena, semilla_plano=0):
+    """
+    Genera pequeñas variaciones deterministas de ángulo, altura, distancia y
+    movimiento suave según el índice de escena/plano para evitar tomas idénticas.
+    """
+    patrones_angulo = (-0.42, 0.34, -0.18, 0.48, 0.0, -0.32, 0.24, -0.46)
+    patrones_altura = (0.08, -0.10, 0.16, -0.06, 0.12, -0.14, 0.04, 0.18)
+    patrones_dist = (1.06, 0.96, 1.12, 0.94, 1.04, 1.10, 0.98, 1.02)
+    patrones_mov = ("zoom_in_suave", "paneo_der_suave", "zoom_out_suave", "paneo_izq_suave")
+    idx = abs(int(indice_escena) + int(semilla_plano) * 3)
+    return {
+        "dx": patrones_angulo[idx % len(patrones_angulo)],
+        "dz": patrones_altura[(idx * 3) % len(patrones_altura)],
+        "escala_dist": patrones_dist[(idx * 5) % len(patrones_dist)],
+        "mov_suave": patrones_mov[idx % len(patrones_mov)],
+    }
+
+
+def _ajustar_encuadre_vertical_9_16(
+    cam_pos,
+    target_pos,
+    lens_val,
+    limites,
+    personajes_cfg,
+    mascotas_cfg,
+    es_primer_plano=False,
+    es_general=False,
+):
+    """
+    Verifica que los personajes/entorno encajen holgadamente en el encuadre vertical 9:16
+    (sensor horizontal efectivo = 20.25mm con sensor_fit='AUTO' y sensor_width=36mm).
+    Si el encuadre queda demasiado estrecho, primero aleja la cámara respetando los
+    límites de paredes/techo y, si hace falta en interiores, abre ligeramente la focal.
+    """
+    sensor_h_9_16 = 36.0 * (9.0 / 16.0)
+    dist_vec = cam_pos - target_pos
+    dist = dist_vec.length
+    if dist < 0.25:
+        return cam_pos, lens_val
+
+    dir_atras = dist_vec / dist
+    puntos_actores = [p.get("posicion", [0.0, 0.0, 0.0]) for p in (personajes_cfg or [])]
+    if not puntos_actores:
+        puntos_actores = [m.get("posicion", [0.0, 0.0, 0.0]) for m in (mascotas_cfg or [])]
+
+    if es_primer_plano:
+        ancho_necesario = 1.65
+        lens_min = 38.0
+        dist_min = 2.15
+    elif es_general:
+        ancho_necesario = 5.40
+        lens_min = 20.5 if limites is not None else 21.0
+        dist_min = 6.60 if limites is not None else 8.80
+    else:
+        ancho_necesario = 2.75
+        lens_min = 22.0 if limites is not None else 23.0
+        dist_min = 3.80
+
+    # Si hay varios personajes activos, ampliar el ancho horizontal requerido en 9:16
+    if not es_primer_plano and len(puntos_actores) >= 2:
+        xs = [float(p[0]) for p in puntos_actores]
+        ys = [float(p[1]) for p in puntos_actores]
+        spread = math.hypot(max(xs) - min(xs), max(ys) - min(ys))
+        ancho_necesario = max(ancho_necesario, min(8.2, spread + 2.10))
+
+    # Calcular distancia mínima para que ancho_necesario quepa en el FOV horizontal 9:16
+    ancho_visible = dist * (sensor_h_9_16 / max(10.0, lens_val))
+    dist_requerida = max(dist_min, ancho_necesario * (max(10.0, lens_val) / sensor_h_9_16))
+
+    if ancho_visible < ancho_necesario or dist < dist_min:
+        cam_ajustada = _aplicar_limites_sala(target_pos + dir_atras * dist_requerida, limites)
+        dist_real = (cam_ajustada - target_pos).length
+        # Si los límites de la sala impiden alejar más, abrir la focal suavemente
+        if dist_real * (sensor_h_9_16 / max(10.0, lens_val)) < ancho_necesario:
+            lens_ideal = (dist_real * sensor_h_9_16) / max(0.5, ancho_necesario)
+            lens_val = max(lens_min, min(lens_val, lens_ideal))
+        cam_pos = cam_ajustada
+
+    return cam_pos, lens_val
+
+
 def _calcular_estado_plano(
     nombre_escenario,
     camaras_esc,
@@ -3849,6 +4224,9 @@ def _calcular_estado_plano(
     objetivos_enfoque,
     personajes_cfg,
     mascotas_cfg,
+    indice_escena=0,
+    semilla_plano=0,
+    permitir_deriva_fijo=True,
 ):
     """
     Calcula (cam_pos, target_pos, lens) en coordenadas de mundo para un plano concreto
@@ -3862,6 +4240,8 @@ def _calcular_estado_plano(
     if limites is None:
         limites = tabla_esc.get("limites")
 
+    variacion = _variacion_dinamica_escena(indice_escena, semilla_plano)
+
     actores_pos = [p.get("posicion", [0.0, 0.0, 0.0]) for p in personajes_cfg]
     if not actores_pos:
         actores_pos = [m.get("posicion", [0.0, 0.0, 0.0]) for m in mascotas_cfg]
@@ -3873,6 +4253,10 @@ def _calcular_estado_plano(
     clave_enfoque = (nombre_enfoque or "").strip().lower()
     info_foco = objetivos_enfoque.get(clave_enfoque) if clave_enfoque else None
     es_pp = modo_cam == "preset" and datos_cam == "primer_plano"
+    es_general = (
+        (modo_cam == "preset" and datos_cam == "general")
+        or (modo_cam == "punto_vista" and str(nombre_camara or "").strip().lower() in ("plano_general", "esquina_alta", "patio", "gradas"))
+    )
 
     if info_foco is None and modo_cam == "preset" and datos_cam in ("primer_plano", "espalda"):
         if personajes_cfg:
@@ -3890,6 +4274,10 @@ def _calcular_estado_plano(
         lens_base = float(datos_cam.get("lens", 28.0))
         peso_foco = float(datos_cam.get("peso_enfoque", 0.40))
 
+        # Sutil variación de ángulo y altura para que no se repitan planos idénticos
+        factor_var = 0.55 if limites is not None else 1.0
+        cam_pos = cam_pos + Vector((variacion["dx"] * 0.65 * factor_var, 0.0, variacion["dz"] * 0.70 * factor_var))
+
         if eval_foco is not None and clave_enfoque not in ("", "escenario", "ambiente", "fondo"):
             _, p_mirada, _, _ = eval_foco
             # Si el personaje está muy apartado del eje del plano fijo, aumentamos el peso para mantenerlo en encuadre
@@ -3897,8 +4285,8 @@ def _calcular_estado_plano(
             v_act = (p_mirada - cam_pos).normalized()
             cos_ang = max(-1.0, min(1.0, v_base.dot(v_act)))
             ang_deg = math.degrees(math.acos(cos_ang))
-            if ang_deg > 14.0:
-                peso_foco = max(peso_foco, min(0.88, peso_foco + (ang_deg - 14.0) / 35.0))
+            if ang_deg > 12.0:
+                peso_foco = max(peso_foco, min(0.90, peso_foco + (ang_deg - 12.0) / 32.0))
             target_pos = obj_base.lerp(p_mirada, peso_foco)
         else:
             target_pos = obj_base
@@ -3916,47 +4304,85 @@ def _calcular_estado_plano(
             z_m = cfg_p.get("z_mirada", 1.52)
             target_pos = Vector((cx, cy + (0.45 if preset == "general" else 0.20), z_m))
 
+        factor_var = 0.55 if limites is not None else 1.0
+
         if preset == "primer_plano":
             es_perro = info_foco is not None and info_foco["tipo"] == "mascota"
             es_pelota = info_foco is not None and info_foco["tipo"] == "objeto"
             if es_pelota:
-                cam_pos = Vector((foco_pos.x + 0.35, foco_pos.y - 1.85, foco_pos.z + 0.55))
+                cam_pos = Vector((foco_pos.x + 0.35, foco_pos.y - 1.95, foco_pos.z + 0.58))
             else:
-                dist = (1.75 * escala_foco) if es_perro else cfg_p["dist_cara"]
-                z_ojos = (0.84 * escala_foco) if es_perro else (1.88 + cfg_p["z_extra"])
+                dist_base = (1.85 * escala_foco) if es_perro else cfg_p["dist_cara"]
+                dist = dist_base * (0.96 + 0.08 * ((variacion["escala_dist"] - 0.94) / 0.18))
+                z_ojos = (0.86 * escala_foco) if es_perro else (1.88 + cfg_p["z_extra"] + variacion["dz"] * 0.40)
                 dir_cara = Vector((math.sin(rot_z_foco), -math.cos(rot_z_foco), 0.0))
                 if limites is not None and dir_cara.y > -0.25:
                     dir_cara = Vector((0.35 if dir_cara.x >= 0 else -0.35, -0.94, 0.0)).normalized()
+                # Pequeño desplazamiento lateral de 3/4 en primeros planos
+                lateral = Vector((-dir_cara.y, dir_cara.x, 0.0)) * (variacion["dx"] * 0.45)
                 cam_pos = Vector((
-                    foco_pos.x + dir_cara.x * dist,
-                    foco_pos.y + dir_cara.y * dist,
+                    foco_pos.x + dir_cara.x * dist + lateral.x,
+                    foco_pos.y + dir_cara.y * dist + lateral.y,
                     foco_pos.z + z_ojos,
                 ))
         elif preset == "espalda":
             ox, oy, oz = cfg_p["offset"]
             mira_al_fondo = math.cos(rot_z_foco) < -0.15
             if mira_al_fondo:
-                cam_pos = Vector((foco_pos.x + ox * 0.78, foco_pos.y - 2.65, foco_pos.z + 1.48))
+                cam_pos = Vector((
+                    foco_pos.x + ox * 0.78 + variacion["dx"] * 0.4 * factor_var,
+                    foco_pos.y - 2.80 * variacion["escala_dist"],
+                    foco_pos.z + 1.48 + variacion["dz"] * 0.5,
+                ))
             else:
-                cam_pos = Vector((foco_pos.x + ox, foco_pos.y + oy, foco_pos.z + oz))
+                cam_pos = Vector((
+                    foco_pos.x + ox + variacion["dx"] * 0.45 * factor_var,
+                    foco_pos.y + oy * variacion["escala_dist"],
+                    foco_pos.z + oz + variacion["dz"] * 0.5,
+                ))
         elif preset == "general":
             ox, oy, oz = cfg_p["offset"]
             base_x = cx if nombre_escenario not in ("gran_calle", "campo_futbol", "banco", "mansion", "prision") else cx * 0.40
-            cam_pos = Vector((base_x + ox, cy + oy, oz))
+            cam_pos = Vector((
+                base_x + ox + variacion["dx"] * 1.10 * factor_var,
+                cy + oy * variacion["escala_dist"],
+                oz + variacion["dz"] * 1.15 * factor_var,
+            ))
         else:
             ox, oy, oz = cfg_p["offset"]
             ancla_x = foco_pos.x if eval_foco is not None else cx
             ancla_y = foco_pos.y if eval_foco is not None else cy
             if info_foco is not None and info_foco["tipo"] == "mascota":
-                cam_pos = Vector((ancla_x + ox, ancla_y - 3.85, 1.12))
+                cam_pos = Vector((
+                    ancla_x + ox + variacion["dx"] * 0.5 * factor_var,
+                    ancla_y - 4.05 * variacion["escala_dist"],
+                    1.14 + variacion["dz"] * 0.5,
+                ))
             else:
-                cam_pos = Vector((ancla_x + ox, ancla_y + oy, oz))
+                cam_pos = Vector((
+                    ancla_x + ox + variacion["dx"] * 0.85 * factor_var,
+                    ancla_y + oy * variacion["escala_dist"],
+                    oz + variacion["dz"] * 0.85 * factor_var,
+                ))
 
     cam_pos = _aplicar_limites_sala(cam_pos, limites)
+    cam_pos, lens_base = _ajustar_encuadre_vertical_9_16(
+        cam_pos=cam_pos,
+        target_pos=target_pos,
+        lens_val=lens_base,
+        limites=limites,
+        personajes_cfg=personajes_cfg,
+        mascotas_cfg=mascotas_cfg,
+        es_primer_plano=es_pp,
+        es_general=es_general,
+    )
 
     # Aplicar movimiento dinámico del plano:
     # 'fijo', 'zoom_in', 'zoom_out', 'paneo_izq', 'paneo_der', 'follow', 'zoom_dramatico', 'paneo_rapido', 'shake'
     mov_norm = (movimiento or "fijo").strip().lower()
+    if mov_norm == "fijo" and permitir_deriva_fijo:
+        mov_norm = variacion["mov_suave"]
+
     u = max(0.0, min(1.0, float(progreso_mov)))
     if eval_foco is not None and mov_norm in ("zoom_dramatico", "zoom_rapido", "punch_in", "follow", "seguimiento", "seguir"):
         target_pos = target_pos.lerp(eval_foco[1], 0.85)
@@ -3964,11 +4390,18 @@ def _calcular_estado_plano(
     lens_final = lens_base
 
     if mov_norm == "zoom_in":
-        lens_final = lens_base * (1.0 + 0.30 * u)
+        lens_final = lens_base * (1.0 + 0.28 * u)
         cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.14 * u), limites)
+    elif mov_norm == "zoom_in_suave":
+        lens_final = lens_base * (1.0 + 0.11 * u)
+        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.06 * u), limites)
     elif mov_norm == "zoom_out":
-        lens_final = lens_base * (1.26 - 0.31 * u)
+        lens_final = lens_base * (1.24 - 0.28 * u)
         pos_cerca = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.12), limites)
+        cam_pos = _aplicar_limites_sala(pos_cerca.lerp(cam_pos, u), limites)
+    elif mov_norm == "zoom_out_suave":
+        lens_final = lens_base * (1.10 - 0.12 * u)
+        pos_cerca = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.06), limites)
         cam_pos = _aplicar_limites_sala(pos_cerca.lerp(cam_pos, u), limites)
     elif mov_norm in ("zoom_dramatico", "zoom_rapido", "punch_in"):
         u_punch = 1.0 - (1.0 - min(1.0, u / 0.46)) ** 3
@@ -3984,13 +4417,15 @@ def _calcular_estado_plano(
             s_whip = s_whip * s_whip * (3.0 - 2.0 * s_whip)
             despl = derecha * (1.45 * (s_whip - 0.5))
             cam_pos = _aplicar_limites_sala(cam_pos + despl, limites)
-    elif mov_norm in ("paneo_der", "paneo_izq"):
+    elif mov_norm in ("paneo_der", "paneo_izq", "paneo_der_suave", "paneo_izq_suave"):
         dir_vista = Vector((target_pos.x - cam_pos.x, target_pos.y - cam_pos.y, 0.0))
         if dir_vista.length > 1e-4:
             dir_vista.normalize()
             derecha = Vector((dir_vista.y, -dir_vista.x, 0.0))
-            signo_pan = 1.0 if mov_norm == "paneo_der" else -1.0
-            despl = derecha * (signo_pan * 0.55 * (u - 0.5))
+            signo_pan = 1.0 if "der" in mov_norm else -1.0
+            amplitud = 0.34 if mov_norm.endswith("_suave") else 0.62
+            s_pan = u * u * (3.0 - 2.0 * u)
+            despl = derecha * (signo_pan * amplitud * (s_pan - 0.5))
             cam_pos = _aplicar_limites_sala(cam_pos + despl, limites)
     elif mov_norm in ("shake", "temblor", "impacto"):
         lens_final = lens_base * (1.0 + 0.14 * u)
@@ -4130,6 +4565,7 @@ def configurar_camara_dinamica(
     info_escenario=None,
     escena_cfg=None,
     fps=24,
+    indice_escena=0,
 ):
     """
     Configura la cámara vertical 1080x1920 soportando:
@@ -4197,6 +4633,9 @@ def configurar_camara_dinamica(
             objetivos_enfoque=objetivos_enfoque,
             personajes_cfg=personajes_cfg,
             mascotas_cfg=mascotas_cfg,
+            indice_escena=indice_escena,
+            semilla_plano=0,
+            permitir_deriva_fijo=False,
         )
         cam_obj.location = c_pos
         target_master.location = t_pos
@@ -4233,6 +4672,9 @@ def configurar_camara_dinamica(
             objetivos_enfoque=objetivos_enfoque,
             personajes_cfg=personajes_cfg,
             mascotas_cfg=mascotas_cfg,
+            indice_escena=indice_escena,
+            semilla_plano=idx_act,
+            permitir_deriva_fijo=True,
         )
 
         # Modo 'follow' (seguimiento suave acompañando el desplazamiento del personaje desde el ángulo elegido)
@@ -4288,6 +4730,9 @@ def configurar_camara_dinamica(
                     objetivos_enfoque=objetivos_enfoque,
                     personajes_cfg=personajes_cfg,
                     mascotas_cfg=mascotas_cfg,
+                    indice_escena=indice_escena,
+                    semilla_plano=idx_act - 1,
+                    permitir_deriva_fijo=True,
                 )
                 c_pos = _aplicar_limites_sala(c_prev.lerp(c_pos, s_t), limites)
                 t_pos = t_prev.lerp(t_pos, s_t)
@@ -4706,6 +5151,7 @@ def renderizar_guion():
             info_escenario=info_esc,
             escena_cfg=escena_cfg,
             fps=fps,
+            indice_escena=idx,
         )
 
         num_mats = len(bpy.data.materials)

@@ -1,16 +1,30 @@
 """
 banco.py
-Escenario interior amplio 'banco' estilo Roblox low-poly:
-- Primer plano: entrada acristalada, arco detector, cajeros ATM, bancos de espera, plantas y postes con cordón VIP.
-- Plano medio: gran vestíbulo de mármol con alfombra central, 6 columnas clásicas y mostradores dobles con cristales de seguridad, pantallas y lingotes/billetes.
-- Fondo: arco de seguridad con letrero 3D 'BANCO' y gran bóveda acorazada con puerta circular de acero entreabierta e interior repleto de lingotes de oro y cajas fuertes.
+Escenario interior monumental 'banco' estilo Roblox low-poly (muy amplio para planos abiertos 9:16):
+- Gran vestíbulo (21.6 m de ancho x 28.0 m de largo x 8.4 m de techo) con amplio margen alrededor
+  de los mostradores y la bóveda para alejar cámaras sin tocar paredes.
+- Primer plano: entrada acristalada, 4 cajeros ATM, sala de espera VIP con sofás, alfombras, mesas auxiliares,
+  lámparas de pie, plantas en maceta, perchero y postes con cordón rojo.
+- Plano medio: nave central de mármol con alfombra imperial, 8 columnas clásicas, cuadros/retratos enmarcados,
+  estanterías de archivo, lámparas colgantes y mostradores dobles con cristales de seguridad.
+- Fondo: pórtico dorado 'BANCO', escritorios de dirección con portátiles/dinero/diamante y gran bóveda acorazada.
 Reutiliza materiales compartidos y rugosidades optimizadas para CPU/EEVEE.
 """
 
 import math
 import bpy
+from ..props import crear_prop
 from .constructores import (
     configurar_cielo_gradiente,
+    construir_alfombra,
+    construir_cuadro_pared,
+    construir_estanteria_interior,
+    construir_lampara_colgante,
+    construir_lampara_pie,
+    construir_mesa_auxiliar,
+    construir_papelera_urbana,
+    construir_perchero_pie,
+    construir_planta_maceta,
     construir_ventana_detallada,
     crear_bloque,
     crear_cilindro_lowpoly,
@@ -456,6 +470,13 @@ def construir_escenario_banco(frame_fin=72):
         bsdf_cr.inputs["Alpha"].default_value = 0.28
 
     # Suelo monumental de mármol damero en z = 0.0
+    x_izq, x_der = -10.80, 10.80
+    y_sur, y_norte = -14.80, 13.20
+    z_techo = 8.40
+    y_centro_sala = (y_sur + y_norte) * 0.5  # -0.80
+    ancho_sala = x_der - x_izq + 0.40
+    largo_sala = y_norte - y_sur + 0.40
+
     mat_suelo = crear_material_damero(
         "mat_banco_suelo_damero",
         color_a="#F8FAFC",
@@ -465,62 +486,78 @@ def construir_escenario_banco(frame_fin=72):
     )
     crear_bloque(
         "Banco_Suelo",
-        dims=(16.0, 22.0, 0.14),
-        ubicacion=(0.0, 1.2, -0.07),
+        dims=(34.0, 38.0, 0.14),
+        ubicacion=(0.0, 0.5, -0.07),
         material=mat_suelo,
         coleccion=col,
         bevel=0.0,
         suavizar=False,
     )
 
-    # Alfombra imperial central con borde dorado desde la entrada hasta el centro del vestíbulo
+    # Alfombra imperial central larga desde la entrada hasta los mostradores + alfombras laterales VIP
     crear_bloque(
         "Banco_Alfombra_Borde",
-        dims=(2.65, 10.2, 0.008),
-        ubicacion=(0.0, -2.5, 0.004),
+        dims=(3.30, 16.6, 0.008),
+        ubicacion=(0.0, -5.6, 0.004),
         material=mats["oro"],
         coleccion=col,
         bevel=0.003,
     )
     crear_bloque(
         "Banco_Alfombra_Roja",
-        dims=(2.35, 9.9, 0.011),
-        ubicacion=(0.0, -2.5, 0.006),
+        dims=(2.95, 16.2, 0.011),
+        ubicacion=(0.0, -5.6, 0.006),
         material=mats["alfombra_roja"],
         coleccion=col,
         bevel=0.003,
     )
+    construir_alfombra(
+        "Banco_Alfombra_VIP_Izq",
+        x=-8.10,
+        y=-8.40,
+        ancho=3.20,
+        largo=4.20,
+        coleccion=col,
+        color_borde="#EAB308",
+        color_centro="#1E3A8A",
+    )
+    construir_alfombra(
+        "Banco_Alfombra_VIP_Der",
+        x=8.10,
+        y=-8.40,
+        ancho=3.20,
+        largo=4.20,
+        coleccion=col,
+        color_borde="#EAB308",
+        color_centro="#1E3A8A",
+    )
 
-    x_izq, x_der = -6.80, 6.80
-    y_sur, y_norte = -8.50, 10.10
-    z_techo = 6.40
-
-    # Paredes laterales con zócalo de piedra y grandes ventanales luminosos
+    # Paredes laterales monumentales con zócalo de piedra y 5 grandes ventanales luminosos por banda
     for nom_lat, xp, sig in (("Izq", x_izq, 1.0), ("Der", x_der, -1.0)):
         crear_bloque(
             f"Banco_Pared_{nom_lat}",
-            dims=(0.28, 19.2, 6.6),
-            ubicacion=(xp, 0.8, 3.3),
+            dims=(0.30, largo_sala, z_techo + 0.4),
+            ubicacion=(xp, y_centro_sala, (z_techo + 0.4) * 0.5),
             material=mats["pared_noble"],
             coleccion=col,
             bevel=0.01,
         )
         crear_bloque(
             f"Banco_Zocalo_{nom_lat}",
-            dims=(0.34, 19.2, 0.95),
-            ubicacion=(xp + sig * 0.03, 0.8, 0.475),
+            dims=(0.36, largo_sala, 1.10),
+            ubicacion=(xp + sig * 0.03, y_centro_sala, 0.55),
             material=mats["piedra"],
             coleccion=col,
             bevel=0.012,
         )
-        for idx_v, yv in enumerate((-1.2, 3.2, 7.2)):
+        for idx_v, yv in enumerate((-10.5, -5.2, 0.2, 5.4, 10.2)):
             construir_ventana_detallada(
                 prefijo=f"Banco_Vent_{nom_lat}_{idx_v}",
-                x=xp + sig * 0.14,
+                x=xp + sig * 0.15,
                 y_frontal=yv,
-                z=3.15,
-                ancho=1.85,
-                alto=2.55,
+                z=3.85,
+                ancho=2.15,
+                alto=3.20,
                 mat_marco=mats["oro"],
                 mat_cristal=mats["cristal_ventana"],
                 mat_brillo=mats["brillo"],
@@ -531,37 +568,37 @@ def construir_escenario_banco(frame_fin=72):
             )
 
     # Pared norte del fondo dividida para dejar abierta la gran boca de la bóveda (x de -1.4 a +1.4)
-    for signo, x_seg in (("Izq", -4.15), ("Der", 4.15)):
+    for signo, x_seg in (("Izq", -6.15), ("Der", 6.15)):
         crear_bloque(
             f"Banco_Pared_Fondo_{signo}",
-            dims=(5.4, 0.28, 6.6),
-            ubicacion=(x_seg, y_norte, 3.3),
+            dims=(9.5, 0.30, z_techo + 0.4),
+            ubicacion=(x_seg, y_norte, (z_techo + 0.4) * 0.5),
             material=mats["pared_noble"],
             coleccion=col,
             bevel=0.01,
         )
         crear_bloque(
             f"Banco_Panel_Azul_{signo}",
-            dims=(4.4, 0.32, 3.6),
-            ubicacion=(x_seg, y_norte - 0.02, 2.8),
+            dims=(7.6, 0.34, 4.4),
+            ubicacion=(x_seg, y_norte - 0.02, 3.4),
             material=mats["pared_azul"],
             coleccion=col,
             bevel=0.015,
         )
     crear_bloque(
         "Banco_Pared_Fondo_Sup",
-        dims=(3.2, 0.28, 2.65),
-        ubicacion=(0.0, y_norte, 5.25),
+        dims=(3.4, 0.30, z_techo - 3.70),
+        ubicacion=(0.0, y_norte, 3.85 + (z_techo - 3.70) * 0.5),
         material=mats["pared_noble"],
         coleccion=col,
         bevel=0.01,
     )
 
-    # Pared sur de entrada (sombra=False para que la luz principal bañe todo el salón, visible en contraplano)
+    # Pared sur de entrada muy alejada (sombra=False para que la luz principal bañe todo el salón)
     crear_bloque(
         "Banco_Pared_Entrada_Izq",
-        dims=(5.2, 0.26, 6.6),
-        ubicacion=(-4.25, y_sur, 3.3),
+        dims=(9.3, 0.28, z_techo + 0.4),
+        ubicacion=(-6.25, y_sur, (z_techo + 0.4) * 0.5),
         material=mats["pared_noble"],
         coleccion=col,
         bevel=0.01,
@@ -569,8 +606,8 @@ def construir_escenario_banco(frame_fin=72):
     )
     crear_bloque(
         "Banco_Pared_Entrada_Der",
-        dims=(5.2, 0.26, 6.6),
-        ubicacion=(4.25, y_sur, 3.3),
+        dims=(9.3, 0.28, z_techo + 0.4),
+        ubicacion=(6.25, y_sur, (z_techo + 0.4) * 0.5),
         material=mats["pared_noble"],
         coleccion=col,
         bevel=0.01,
@@ -578,19 +615,18 @@ def construir_escenario_banco(frame_fin=72):
     )
     crear_bloque(
         "Banco_Pared_Entrada_Sup",
-        dims=(3.4, 0.26, 2.9),
-        ubicacion=(0.0, y_sur, 5.15),
+        dims=(3.6, 0.28, z_techo - 3.50),
+        ubicacion=(0.0, y_sur, 3.65 + (z_techo - 3.50) * 0.5),
         material=mats["pared_azul"],
         coleccion=col,
         bevel=0.01,
         sombra=False,
     )
-    # Puertas dobles de cristal en la entrada sur
-    for signo, xp_e in (("Izq", -0.82), ("Der", 0.82)):
+    for signo, xp_e in (("Izq", -0.86), ("Der", 0.86)):
         crear_bloque(
             f"Banco_Puerta_Entrada_{signo}",
-            dims=(1.52, 0.08, 3.55),
-            ubicacion=(xp_e, y_sur + 0.08, 1.78),
+            dims=(1.62, 0.08, 3.65),
+            ubicacion=(xp_e, y_sur + 0.08, 1.825),
             material=mats["cristal_ventana"],
             coleccion=col,
             bevel=0.012,
@@ -606,21 +642,21 @@ def construir_escenario_banco(frame_fin=72):
             sombra=False,
         )
 
-    # Techo artesonado alto con claraboyas luminosas (sombra=False para iluminación limpia)
+    # Techo artesonado alto (8.40 m) con claraboyas luminosas y lámparas colgantes nobles
     crear_bloque(
         "Banco_Techo",
-        dims=(14.0, 19.2, 0.22),
-        ubicacion=(0.0, 0.8, z_techo + 0.11),
+        dims=(ancho_sala + 0.2, largo_sala, 0.24),
+        ubicacion=(0.0, y_centro_sala, z_techo + 0.12),
         material=mats["pared_noble"],
         coleccion=col,
         bevel=0.0,
         suavizar=False,
         sombra=False,
     )
-    for idx_cl, y_cl in enumerate((-3.8, 0.8, 5.4)):
+    for idx_cl, y_cl in enumerate((-9.5, -3.5, 2.5, 8.5)):
         crear_bloque(
             f"Banco_Claraboya_Marco_{idx_cl}",
-            dims=(4.4, 2.6, 0.14),
+            dims=(6.2, 3.2, 0.14),
             ubicacion=(0.0, y_cl, z_techo - 0.04),
             material=mats["oro"],
             coleccion=col,
@@ -629,7 +665,7 @@ def construir_escenario_banco(frame_fin=72):
         )
         crear_bloque(
             f"Banco_Claraboya_Luz_{idx_cl}",
-            dims=(4.0, 2.2, 0.08),
+            dims=(5.7, 2.7, 0.08),
             ubicacion=(0.0, y_cl, z_techo - 0.06),
             material=mats["brillo"],
             coleccion=col,
@@ -637,21 +673,33 @@ def construir_escenario_banco(frame_fin=72):
             sombra=False,
         )
 
-    # 6 Columnas clásicas flanqueando la nave central
-    for idx_c, yc in enumerate((-4.4, 0.4, 5.2)):
+    for idx_lc, (xlc, ylc) in enumerate(((-4.2, -6.5), (4.2, -6.5), (-4.2, 0.5), (4.2, 0.5))):
+        construir_lampara_colgante(
+            f"Banco_Lampara_Colgante_{idx_lc}",
+            x=xlc,
+            y=ylc,
+            z_techo=z_techo,
+            z_pantalla=5.85,
+            color_pantalla="#EAB308",
+            coleccion=col,
+            con_luz=False,
+        )
+
+    # 8 Columnas clásicas flanqueando la gran nave central
+    for idx_c, yc in enumerate((-10.2, -4.4, 1.2, 7.2)):
         _construir_columna_banco(
-            f"Banco_Col_Izq_{idx_c}", -4.85, yc, z_techo,
+            f"Banco_Col_Izq_{idx_c}", -6.85, yc, z_techo,
             mats["marmol_blanco"], mats["oro"], mats["piedra"], col,
         )
         _construir_columna_banco(
-            f"Banco_Col_Der_{idx_c}", 4.85, yc, z_techo,
+            f"Banco_Col_Der_{idx_c}", 6.85, yc, z_techo,
             mats["marmol_blanco"], mats["oro"], mats["piedra"], col,
         )
 
-    # ZONA 1 (PRIMER PLANO): Postes con cordón VIP, cajeros ATM, bancos de espera y plantas
-    for signo, xs in (("Izq", (-3.3, -2.0)), ("Der", (2.0, 3.3))):
+    # ZONA 1 (PRIMER PLANO): Postes con cordón VIP, 4 cajeros ATM, salas de espera con sofás y plantas
+    for signo, xs in (("Izq", (-3.8, -2.2)), ("Der", (2.2, 3.8))):
         for ip, xp_post in enumerate(xs):
-            for jp, yp_post in enumerate((-4.6, -2.4)):
+            for jp, yp_post in enumerate((-5.8, -2.2)):
                 crear_cilindro_lowpoly(
                     f"Poste_VIP_{signo}_{ip}_{jp}",
                     radio_inf=0.14,
@@ -676,27 +724,27 @@ def construir_escenario_banco(frame_fin=72):
                 )
             crear_bloque(
                 f"Cordon_VIP_Y_{signo}_{ip}",
-                dims=(0.055, 2.20, 0.055),
-                ubicacion=(xp_post, -3.5, 0.80),
+                dims=(0.055, 3.60, 0.055),
+                ubicacion=(xp_post, -4.0, 0.80),
                 material=mats["alfombra_roja"],
                 coleccion=col,
                 bevel=0.02,
             )
 
-    # 2 Cajeros automáticos ATM en la pared izquierda de primer plano
-    for idx_atm, y_atm in enumerate((-5.5, -3.8)):
+    # 4 Cajeros automáticos ATM en la pared izquierda
+    for idx_atm, y_atm in enumerate((-12.6, -7.8, -6.1, -2.6)):
         crear_bloque(
             f"ATM_Cuerpo_{idx_atm}",
-            dims=(0.52, 1.08, 2.05),
-            ubicacion=(x_izq + 0.40, y_atm, 1.025),
+            dims=(0.56, 1.12, 2.10),
+            ubicacion=(x_izq + 0.44, y_atm, 1.05),
             material=mats["metal_oscuro"],
             coleccion=col,
             bevel=0.025,
         )
         crear_bloque(
             f"ATM_Pantalla_{idx_atm}",
-            dims=(0.05, 0.56, 0.42),
-            ubicacion=(x_izq + 0.67, y_atm, 1.38),
+            dims=(0.05, 0.58, 0.44),
+            ubicacion=(x_izq + 0.73, y_atm, 1.40),
             material=mats["pantalla_azul"],
             coleccion=col,
             bevel=0.008,
@@ -704,17 +752,27 @@ def construir_escenario_banco(frame_fin=72):
         crear_bloque(
             f"ATM_Ranura_{idx_atm}",
             dims=(0.06, 0.34, 0.06),
-            ubicacion=(x_izq + 0.67, y_atm, 1.02),
+            ubicacion=(x_izq + 0.73, y_atm, 1.04),
             material=mats["billete"],
             coleccion=col,
             bevel=0.006,
         )
 
-    # Bancos de espera laterales y maceteros monumentales
-    for signo, xb_esp in (("Izq", -5.75), ("Der", 5.75)):
+    # Salas de espera VIP laterales con sofás reutilizados, mesas auxiliares, bancos, lámparas de pie y plantas
+    crear_prop("sofa", coleccion=col, ubicacion=(-9.15, -8.40, 0.0), rotacion_z_deg=-90.0, escala=1.10, prefijo_nombre="Banco_Prop_Sofa_Izq")
+    crear_prop("sofa", coleccion=col, ubicacion=(9.15, -8.40, 0.0), rotacion_z_deg=90.0, escala=1.10, prefijo_nombre="Banco_Prop_Sofa_Der")
+    construir_mesa_auxiliar("Banco_Mesa_VIP_Izq", x=-7.75, y=-8.40, coleccion=col, rot_z_deg=90.0, color_madera="#5C3A21")
+    construir_mesa_auxiliar("Banco_Mesa_VIP_Der", x=7.75, y=-8.40, coleccion=col, rot_z_deg=-90.0, color_madera="#5C3A21")
+    construir_lampara_pie("Banco_Lampara_VIP_Izq", x=-9.35, y=-6.45, coleccion=col, color_pantalla="#FEF08A")
+    construir_lampara_pie("Banco_Lampara_VIP_Der", x=9.35, y=-6.45, coleccion=col, color_pantalla="#FEF08A")
+    construir_perchero_pie("Banco_Perchero_VIP", x=9.55, y=-12.80, coleccion=col, color_madera="#5C3A21", color_prenda="#1E3A8A")
+    construir_papelera_urbana("Banco_Papelera_Izq", x=-6.25, y=-4.95, coleccion=col, color_cuerpo="#1E293B")
+    construir_papelera_urbana("Banco_Papelera_Der", x=6.25, y=-4.95, coleccion=col, color_cuerpo="#1E293B")
+
+    for signo, xb_esp in (("Izq", -9.25), ("Der", 9.25)):
         crear_bloque(
             f"Banco_Espera_Asiento_{signo}",
-            dims=(0.68, 2.20, 0.14),
+            dims=(0.72, 2.40, 0.14),
             ubicacion=(xb_esp, -1.6, 0.46),
             material=mats["pared_azul"],
             coleccion=col,
@@ -722,56 +780,83 @@ def construir_escenario_banco(frame_fin=72):
         )
         crear_bloque(
             f"Banco_Espera_Patas_{signo}",
-            dims=(0.52, 1.95, 0.38),
+            dims=(0.56, 2.15, 0.38),
             ubicacion=(xb_esp, -1.6, 0.19),
             material=mats["acero"],
             coleccion=col,
             bevel=0.015,
         )
-        # Planta ornamental
         crear_bloque(
             f"Banco_Macetero_{signo}",
-            dims=(0.56, 0.56, 0.54),
-            ubicacion=(xb_esp, 2.4, 0.27),
+            dims=(0.64, 0.64, 0.58),
+            ubicacion=(xb_esp, 2.6, 0.29),
             material=mats["oro"],
             coleccion=col,
             bevel=0.025,
         )
         crear_bloque(
             f"Banco_Copa_Planta_{signo}",
-            dims=(0.74, 0.74, 0.92),
-            ubicacion=(xb_esp, 2.4, 0.96),
+            dims=(0.86, 0.86, 1.05),
+            ubicacion=(xb_esp, 2.6, 1.04),
             material=mats["hoja_planta"],
             coleccion=col,
             bevel=0.18,
         )
 
-    # ZONA 2 (PLANO MEDIO): Mostradores dobles con cristales y arco central despejado hacia la bóveda
-    _construir_mostrador_cristal("Mostrador_Izq", -2.95, 3.60, 2.95, mats, col)
-    _construir_mostrador_cristal("Mostrador_Der", 2.95, 3.60, 2.95, mats, col)
+    construir_planta_maceta("Banco_Planta_Entrada_Izq", x=-2.45, y=y_sur + 0.85, z_base=0.0, coleccion=col, escala=1.22, color_flor="#FACC15")
+    construir_planta_maceta("Banco_Planta_Entrada_Der", x=2.45, y=y_sur + 0.85, z_base=0.0, coleccion=col, escala=1.22, color_flor="#FACC15")
 
-    # Pórtico central dorado entre mostradores con cartel 3D 'BANCO' y reloj
-    for signo, xp_arc in (("Izq", -1.42), ("Der", 1.42)):
+    # Cuadros institucionales enmarcados en oro en las paredes del banco
+    for idx_cb, (xcb, ycb, zcb, eje_cb, sig_cb, som_cb) in enumerate((
+        (-6.15, y_norte - 0.22, 3.45, "Y", 1.0, True),
+        (6.15, y_norte - 0.22, 3.45, "Y", 1.0, True),
+        (x_der - 0.16, -7.8, 3.20, "X", -1.0, True),
+        (x_der - 0.16, 2.8, 3.20, "X", -1.0, True),
+        (-5.80, y_sur + 0.16, 3.25, "Y", -1.0, False),
+        (5.80, y_sur + 0.16, 3.25, "Y", -1.0, False),
+    )):
+        construir_cuadro_pared(
+            f"Banco_Cuadro_Noble_{idx_cb}",
+            x=xcb,
+            y=ycb,
+            z=zcb,
+            ancho=2.20,
+            alto=1.45,
+            coleccion=col,
+            eje_pared=eje_cb,
+            signo_interior=sig_cb,
+            color_marco="#EAB308",
+            color_fondo="#1E3A8A",
+            color_acento="#FEF08A",
+            sombra=som_cb,
+        )
+
+    # ZONA 2 (PLANO MEDIO): Mostradores dobles amplios con cristales y arco central despejado hacia la bóveda
+    _construir_mostrador_cristal("Mostrador_Izq", -3.45, 3.60, 3.75, mats, col)
+    _construir_mostrador_cristal("Mostrador_Der", 3.45, 3.60, 3.75, mats, col)
+
+    # Pórtico central dorado entre mostradores con cartel 3D 'BANCO'
+    for signo, xp_arc in (("Izq", -1.48), ("Der", 1.48)):
         crear_bloque(
             f"Portico_Pilar_{signo}",
-            dims=(0.24, 0.34, 3.65),
-            ubicacion=(xp_arc, 3.60, 1.825),
+            dims=(0.26, 0.36, 3.85),
+            ubicacion=(xp_arc, 3.60, 1.925),
             material=mats["madera_oscura"],
             coleccion=col,
             bevel=0.02,
         )
     crear_bloque(
         "Portico_Dintel_Cartel",
-        dims=(3.35, 0.38, 0.72),
-        ubicacion=(0.0, 3.60, 3.78),
+        dims=(3.48, 0.38, 0.76),
+        ubicacion=(0.0, 3.60, 3.96),
         material=mats["pared_azul"],
         coleccion=col,
         bevel=0.025,
     )
     crear_bloque(
         "Portico_Marco_Oro",
-        dims=(3.45, 0.32, 0.80),
-        ubicacion=(0.0, 3.62, 3.78),
+        dims=(3.58, 0.32, 0.84),
+        ubicacion=(0.0, 3.62, 3.96),
         material=mats["oro"],
         coleccion=col,
         bevel=0.02,
@@ -779,20 +864,20 @@ def construir_escenario_banco(frame_fin=72):
     crear_texto_3d(
         "Banco_Texto_3D",
         "BANCO",
-        tamano=0.44,
-        ubicacion=(0.0, 3.38, 3.78),
+        tamano=0.46,
+        ubicacion=(0.0, 3.38, 3.96),
         material=mats["oro_brillante"],
         coleccion=col,
         extrude=0.03,
         bevel_depth=0.006,
     )
 
-    # ZONA 3 (FONDO): Escritorios de oficina tras mostradores y Gran Bóveda con lingotes
-    for signo, xe in (("Izq", -3.2), ("Der", 3.2)):
+    # ZONA 3 (FONDO): Escritorios de oficina con props reutilizados (portátil, dinero, diamante, silla) + estanterías y Gran Bóveda
+    for signo, xe in (("Izq", -4.65), ("Der", 4.65)):
         crear_bloque(
             f"Mesa_Oficina_Fondo_{signo}",
-            dims=(1.85, 0.76, 0.76),
-            ubicacion=(xe, 6.85, 0.38),
+            dims=(2.20, 0.82, 0.76),
+            ubicacion=(xe, 8.35, 0.38),
             material=mats["madera_oscura"],
             coleccion=col,
             bevel=0.022,
@@ -800,22 +885,29 @@ def construir_escenario_banco(frame_fin=72):
         crear_bloque(
             f"Lingotes_Mesa_{signo}",
             dims=(0.38, 0.24, 0.14),
-            ubicacion=(xe, 6.85, 0.83),
+            ubicacion=(xe - 0.45, 8.35, 0.83),
             material=mats["oro_brillante"],
             coleccion=col,
             bevel=0.018,
         )
+        crear_prop("portatil", coleccion=col, ubicacion=(xe + 0.35, 8.30, 0.76), rotacion_z_deg=0.0, escala=0.95, prefijo_nombre=f"Banco_Prop_Portatil_{signo}")
+        crear_prop("dinero", coleccion=col, ubicacion=(xe - 0.05, 8.40, 0.76), rotacion_z_deg=20.0, escala=1.05, prefijo_nombre=f"Banco_Prop_Dinero_{signo}")
+        crear_prop("silla", coleccion=col, ubicacion=(xe + 0.20, 9.25, 0.0), rotacion_z_deg=180.0, escala=1.0, prefijo_nombre=f"Banco_Prop_Silla_{signo}")
+
+    crear_prop("diamante", coleccion=col, ubicacion=(4.15, 8.38, 0.76), escala=0.95, prefijo_nombre="Banco_Prop_Diamante")
+    construir_estanteria_interior("Banco_Archivo_Izq", x=-8.85, y=y_norte - 0.42, coleccion=col, rot_z_deg=0.0, ancho=1.75, alto=2.45, color_madera="#5C3A21", semilla=1)
+    construir_estanteria_interior("Banco_Archivo_Der", x=8.85, y=y_norte - 0.42, coleccion=col, rot_z_deg=0.0, ancho=1.75, alto=2.45, color_madera="#5C3A21", semilla=4)
 
     _construir_boveda_fondo(y_muro=y_norte, mats=mats, coleccion=col)
 
-    # Luz cenital interior amplia para iluminar uniformemente vestíbulo y contraplano
+    # Luz cenital interior amplia para iluminar uniformemente todo el vestíbulo monumental
     luz_area = bpy.data.lights.new(name="Luz_Cenital_Banco", type="AREA")
-    luz_area.energy = 260.0
+    luz_area.energy = 340.0
     luz_area.color = (1.0, 0.96, 0.88)
-    luz_area.size = 6.5
+    luz_area.size = 9.5
     luz_area.use_shadow = False
     luz_obj = bpy.data.objects.new("Luz_Cenital_Banco", luz_area)
-    luz_obj.location = (0.0, 1.5, z_techo - 0.35)
+    luz_obj.location = (0.0, 0.5, z_techo - 0.45)
     col.objects.link(luz_obj)
 
     return {

@@ -1232,9 +1232,9 @@ REGLAS TÉCNICAS ESTRICTAS DEL MOTOR 3D (`guion.json` para `render_blender.py`):
 {guia_escenarios}
 
 3. CÁMARAS MÚLTIPLES Y MODOS DINÁMICOS (máximo dinamismo visual):
-   - `camara`: elige cualquiera de los puntos de vista precalculados de ese escenario (`plano_general`, `entrada`, `contraplano`, `esquina_alta`, `lateral_bajo`, `frontal_mostrador`, `boveda`, `fuente`, `pasillo_celdas`, `comedor`, `patio`, `chiringuito`, `orilla_mar`, `escalera`, `galeria_alta`, etc.) o presets de reacción (`primer_plano`, `medio`, `espalda`).
+   - `camara`: alterna activamente entre planos generales (`plano_general`, `esquina_alta` para lucir el escenario y el pueblo en 9:16), planos medios (`medio`, `entrada`, `contraplano`, `frontal_mostrador`, `boveda`, `fuente`, `pasillo_celdas`, `comedor`, `patio`, `chiringuito`, `orilla_mar`, `escalera`, `galeria_alta`, etc.) y primeros planos/tensión (`primer_plano`, `espalda`, `lateral_bajo`). Evita repetir el mismo tipo de plano en escenas consecutivas.
    - `planos_camara`: en **3 a 5 escenas clave** (persecuciones, entradas o giros dramáticos), incluye una lista de 2 o 3 planos (`t: 0.0` y `t: 0.45`..`0.65`) con `transicion: "corte"` o `"suave"` para alternar ángulos dentro de la misma escena.
-   - `movimiento`: usa `fijo`, `zoom_in`, `zoom_out`, `follow` (seguimiento suave cuando un personaje camina o corre), `zoom_dramatico` (punch-in rápido en revelaciones), `paneo_rapido` o `shake` (impacto/tensión).
+   - `movimiento`: varía entre `zoom_in`, `zoom_out`, `paneo_izq`, `paneo_der`, `follow` (seguimiento suave cuando un personaje camina o corre), `zoom_dramatico` (punch-in rápido en revelaciones), `paneo_rapido`, `shake` (impacto/tensión) y solo ocasionalmente `fijo`.
    - `enfoque`: el `nombre` exacto del personaje, mascota, prop o `"pelota_futbol"`.
 
 4. LOCOMOCIÓN REAL POR WAYPOINTS, ACCESORIOS Y PROPS 3D:

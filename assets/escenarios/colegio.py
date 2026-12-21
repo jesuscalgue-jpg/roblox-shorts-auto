@@ -1,17 +1,28 @@
 """
 colegio.py
-Escenario interior 'colegio':
-- Pupitres escolares con sillas y cuadernos organizados en filas.
-- Pizarra verde con marco de madera, tizas, borrador y escritura 3D.
-- Reloj de pared redondo con esfera, marcas horarias y agujas.
-- Ventanas laterales luminosas con entrada de luz natural.
-- Taquillas metálicas de colores con rejillas y tiradores.
+Escenario interior amplio 'colegio':
+- Gran aula escolar (13.4 m de ancho x 19.8 m de largo x 5.9 m de techo) con amplios pasillos laterales,
+  tarima despejada delante de la pizarra y mucho espacio trasero para retroceder la cámara en 9:16.
+- Pupitres escolares con sillas y cuadernos organizados en 3 filas x 4 columnas con amplios pasillos.
+- Pizarra verde panorámica con marco de madera, tizas, borrador, escritura 3D y reloj de pared.
+- Taquillas metálicas de colores, estanterías con libros y cajas, cuadros/pósters educativos,
+  alfombras de lectura, plantas en maceta, mesa auxiliar con trofeo/portátil, perchero, papelera y luminarias de techo.
 """
 
 import math
 import bpy
+from ..props import crear_prop
 from .constructores import (
     configurar_cielo_gradiente,
+    construir_alfombra,
+    construir_cuadro_pared,
+    construir_estanteria_interior,
+    construir_lampara_pie,
+    construir_mesa_auxiliar,
+    construir_papelera_urbana,
+    construir_perchero_pie,
+    construir_planta_maceta,
+    construir_puerta_interior,
     construir_ventana_detallada,
     crear_bloque,
     crear_cilindro_lowpoly,
@@ -238,6 +249,15 @@ def construir_escenario_colegio(frame_fin=72):
         intensidad=1.08,
     )
 
+    # Dimensiones muy amplias: X de -6.50 a +6.70 (13.2m), Y de -13.90 a +5.90 (19.8m), Z techo = 5.90m
+    x_izq, x_der = -6.50, 6.70
+    y_sur, y_fondo = -13.90, 5.90
+    z_techo = 5.90
+    x_centro_sala = (x_izq + x_der) * 0.5  # 0.10
+    y_centro_sala = (y_sur + y_fondo) * 0.5  # -4.00
+    ancho_sala = x_der - x_izq + 0.40
+    largo_sala = y_fondo - y_sur + 0.40
+
     # Suelo escolar de terrazo claro (top en z = 0.0)
     mat_suelo = crear_material_damero(
         "mat_suelo_colegio",
@@ -248,44 +268,61 @@ def construir_escenario_colegio(frame_fin=72):
     )
     crear_bloque(
         "Col_Suelo",
-        dims=(20.0, 20.0, 0.12),
-        ubicacion=(0.0, 0.5, -0.06),
+        dims=(30.0, 30.0, 0.12),
+        ubicacion=(x_centro_sala, y_centro_sala, -0.06),
         material=mat_suelo,
         coleccion=col,
         bevel=0.0,
         suavizar=False,
     )
 
-    # Paredes bicolor alegres (crema superior + verde menta/azul suave inferior)
+    # Alfombras coloridas para la zona del profesor y el rincón de lectura trasero
+    construir_alfombra(
+        "Col_Alfombra_Tarima",
+        x=-0.35,
+        y=2.65,
+        ancho=4.20,
+        largo=1.95,
+        coleccion=col,
+        color_borde="#FEF08A",
+        color_centro="#16A34A",
+    )
+    construir_alfombra(
+        "Col_Alfombra_Lectura",
+        x=-4.45,
+        y=-9.85,
+        ancho=2.70,
+        largo=3.10,
+        coleccion=col,
+        color_borde="#FEF3C7",
+        color_centro="#2563EB",
+    )
+
+    # Paredes bicolor alegres (crema superior + verde menta inferior) y techo alto (5.90 m)
     mat_pared_sup = crear_material_solido("mat_col_pared_sup", "#FFFDF5", roughness=0.75)
     mat_pared_inf = crear_material_solido("mat_col_pared_inf", "#DCFCE7", roughness=0.70)
     mat_moldura = crear_material_solido("mat_col_moldura", "#84CC16", roughness=0.55)
 
-    y_fondo = 2.95
-    x_izq = -3.10
-    x_der = 3.25
-    z_techo = 4.35
-
     crear_bloque(
         "Col_Pared_Fondo",
-        dims=(7.0, 0.24, 4.8),
-        ubicacion=(0.08, y_fondo, 2.4),
+        dims=(ancho_sala, 0.24, z_techo + 0.4),
+        ubicacion=(x_centro_sala, y_fondo, (z_techo + 0.4) * 0.5),
         material=mat_pared_sup,
         coleccion=col,
         bevel=0.01,
     )
     crear_bloque(
         "Col_Zocalo_Alto_Fondo",
-        dims=(7.0, 0.27, 1.10),
-        ubicacion=(0.08, y_fondo - 0.015, 0.55),
+        dims=(ancho_sala, 0.27, 1.20),
+        ubicacion=(x_centro_sala, y_fondo - 0.015, 0.60),
         material=mat_pared_inf,
         coleccion=col,
         bevel=0.01,
     )
     crear_bloque(
         "Col_Franja_Fondo",
-        dims=(7.0, 0.29, 0.08),
-        ubicacion=(0.08, y_fondo - 0.025, 1.12),
+        dims=(ancho_sala, 0.29, 0.08),
+        ubicacion=(x_centro_sala, y_fondo - 0.025, 1.22),
         material=mat_moldura,
         coleccion=col,
         bevel=0.01,
@@ -294,32 +331,41 @@ def construir_escenario_colegio(frame_fin=72):
     for nom_p, xp, sx in (("Col_Pared_Izq", x_izq, 0.02), ("Col_Pared_Der", x_der, -0.02)):
         crear_bloque(
             nom_p,
-            dims=(0.24, 12.5, 4.8),
-            ubicacion=(xp, -1.8, 2.4),
+            dims=(0.24, largo_sala, z_techo + 0.4),
+            ubicacion=(xp, y_centro_sala, (z_techo + 0.4) * 0.5),
             material=mat_pared_sup,
             coleccion=col,
             bevel=0.01,
         )
         crear_bloque(
             f"{nom_p}_Inf",
-            dims=(0.27, 12.5, 1.10),
-            ubicacion=(xp + sx, -1.8, 0.55),
+            dims=(0.27, largo_sala, 1.20),
+            ubicacion=(xp + sx, y_centro_sala, 0.60),
             material=mat_pared_inf,
+            coleccion=col,
+            bevel=0.01,
+        )
+        crear_bloque(
+            f"{nom_p}_Franja",
+            dims=(0.29, largo_sala, 0.08),
+            ubicacion=(xp + sx * 1.4, y_centro_sala, 1.22),
+            material=mat_moldura,
             coleccion=col,
             bevel=0.01,
         )
 
     crear_bloque(
         "Col_Techo",
-        dims=(7.2, 12.5, 0.18),
-        ubicacion=(0.08, -1.8, z_techo + 0.09),
+        dims=(ancho_sala + 0.2, largo_sala, 0.18),
+        ubicacion=(x_centro_sala, y_centro_sala, z_techo + 0.09),
         material=mat_pared_sup,
         coleccion=col,
         bevel=0.0,
         suavizar=False,
+        sombra=False,
     )
 
-    # Paneles LED luminosos en el techo del aula
+    # Paneles LED luminosos en el techo amplio del aula (3x3 paneles)
     mat_led = crear_material_solido(
         "mat_col_led",
         "#FFFFFF",
@@ -327,17 +373,21 @@ def construir_escenario_colegio(frame_fin=72):
         emission_hex="#FEFCE8",
         emission_strength=3.0,
     )
-    for idx_l, (lx, ly) in enumerate(((-1.1, 1.1), (1.1, 1.1), (-1.1, -1.1), (1.1, -1.1))):
-        crear_bloque(
-            f"Col_Panel_LED_{idx_l}",
-            dims=(1.15, 0.52, 0.05),
-            ubicacion=(lx, ly, z_techo - 0.02),
-            material=mat_led,
-            coleccion=col,
-            bevel=0.01,
-        )
+    idx_l = 0
+    for ly in (2.8, -3.2, -9.2):
+        for lx in (-3.6, 0.1, 3.8):
+            crear_bloque(
+                f"Col_Panel_LED_{idx_l}",
+                dims=(1.45, 0.62, 0.05),
+                ubicacion=(lx, ly, z_techo - 0.02),
+                material=mat_led,
+                coleccion=col,
+                bevel=0.01,
+                sombra=False,
+            )
+            idx_l += 1
 
-    # 1. PIZARRA VERDE con marco de madera, tizas, borrador y escritura
+    # 1. PIZARRA VERDE grande con marco de madera, tizas, borrador y escritura
     mat_pizarra = crear_material_solido("mat_col_pizarra", "#14532D", roughness=0.62)
     mat_marco_piz = crear_material_solido("mat_col_marco_piz", "#B45309", roughness=0.50)
     mat_tiza_blanca = crear_material_solido(
@@ -349,11 +399,11 @@ def construir_escenario_colegio(frame_fin=72):
     )
     mat_tiza_amarilla = crear_material_solido("mat_col_tiza_a", "#FDE047", roughness=0.65)
 
-    px, pz = -0.35, 1.76
-    ancho_piz, alto_piz = 2.48, 1.24
+    px, pz = -0.35, 2.02
+    ancho_piz, alto_piz = 3.60, 1.48
     crear_bloque(
         "Pizarra_Marco",
-        dims=(ancho_piz + 0.16, 0.08, alto_piz + 0.16),
+        dims=(ancho_piz + 0.18, 0.08, alto_piz + 0.18),
         ubicacion=(px, y_fondo - 0.14, pz),
         material=mat_marco_piz,
         coleccion=col,
@@ -369,22 +419,21 @@ def construir_escenario_colegio(frame_fin=72):
     )
     crear_bloque(
         "Pizarra_Repisa",
-        dims=(ancho_piz + 0.18, 0.14, 0.05),
+        dims=(ancho_piz + 0.20, 0.14, 0.05),
         ubicacion=(px, y_fondo - 0.21, pz - alto_piz * 0.5 - 0.05),
         material=mat_marco_piz,
         coleccion=col,
         bevel=0.012,
     )
-    # Borrador y tizas
     crear_bloque(
         "Pizarra_Borrador",
         dims=(0.18, 0.08, 0.06),
-        ubicacion=(px + 0.72, y_fondo - 0.22, pz - alto_piz * 0.5),
+        ubicacion=(px + 0.92, y_fondo - 0.22, pz - alto_piz * 0.5),
         material=mat_tiza_amarilla,
         coleccion=col,
         bevel=0.012,
     )
-    for idx_tz, dx_tz in enumerate((-0.45, -0.30, 0.35)):
+    for idx_tz, dx_tz in enumerate((-0.65, -0.45, 0.45)):
         crear_bloque(
             f"Pizarra_Tiza_{idx_tz}",
             dims=(0.09, 0.025, 0.025),
@@ -397,8 +446,8 @@ def construir_escenario_colegio(frame_fin=72):
     crear_texto_3d(
         "Pizarra_Texto_Sup",
         "2 + 2 = 4",
-        tamano=0.28,
-        ubicacion=(px, y_fondo - 0.20, pz + 0.20),
+        tamano=0.34,
+        ubicacion=(px, y_fondo - 0.20, pz + 0.25),
         material=mat_tiza_blanca,
         coleccion=col,
         extrude=0.012,
@@ -406,9 +455,9 @@ def construir_escenario_colegio(frame_fin=72):
     )
     crear_texto_3d(
         "Pizarra_Texto_Inf",
-        "A B C",
-        tamano=0.24,
-        ubicacion=(px, y_fondo - 0.20, pz - 0.22),
+        "A B C  ROBLOX",
+        tamano=0.28,
+        ubicacion=(px, y_fondo - 0.20, pz - 0.26),
         material=mat_tiza_amarilla,
         coleccion=col,
         extrude=0.012,
@@ -420,11 +469,11 @@ def construir_escenario_colegio(frame_fin=72):
     mat_reloj_esfera = crear_material_solido("mat_col_reloj_esf", "#FFFFFF", roughness=0.30)
     mat_reloj_aguja = crear_material_solido("mat_col_reloj_ag", "#0F172A", roughness=0.35)
 
-    rz = 2.86
+    rz = 3.45
     crear_cilindro_lowpoly(
         "Reloj_Aro",
-        radio_inf=0.28,
-        radio_sup=0.28,
+        radio_inf=0.32,
+        radio_sup=0.32,
         alto=0.07,
         ubicacion=(px, y_fondo - 0.15, rz),
         material=mat_reloj_aro,
@@ -435,8 +484,8 @@ def construir_escenario_colegio(frame_fin=72):
     )
     crear_cilindro_lowpoly(
         "Reloj_Esfera",
-        radio_inf=0.23,
-        radio_sup=0.23,
+        radio_inf=0.26,
+        radio_sup=0.26,
         alto=0.03,
         ubicacion=(px, y_fondo - 0.18, rz),
         material=mat_reloj_esfera,
@@ -449,18 +498,17 @@ def construir_escenario_colegio(frame_fin=72):
         ang = (h / 12.0) * 2.0 * math.pi
         crear_bloque(
             f"Reloj_Marca_{h}",
-            dims=(0.022, 0.015, 0.042),
-            ubicacion=(px + math.sin(ang) * 0.18, y_fondo - 0.20, rz + math.cos(ang) * 0.18),
+            dims=(0.024, 0.015, 0.046),
+            ubicacion=(px + math.sin(ang) * 0.21, y_fondo - 0.20, rz + math.cos(ang) * 0.21),
             material=mat_reloj_aguja,
             coleccion=col,
             bevel=0.003,
             rotacion=(0.0, ang, 0.0),
         )
-    # Agujas horaria y minutera (marcando las 10:10)
     crear_bloque(
         "Reloj_Aguja_Hora",
-        dims=(0.026, 0.018, 0.12),
-        ubicacion=(px - 0.04, y_fondo - 0.205, rz + 0.03),
+        dims=(0.028, 0.018, 0.14),
+        ubicacion=(px - 0.045, y_fondo - 0.205, rz + 0.035),
         material=mat_reloj_aguja,
         coleccion=col,
         bevel=0.004,
@@ -468,36 +516,49 @@ def construir_escenario_colegio(frame_fin=72):
     )
     crear_bloque(
         "Reloj_Aguja_Minuto",
-        dims=(0.020, 0.018, 0.17),
-        ubicacion=(px + 0.055, y_fondo - 0.208, rz + 0.045),
+        dims=(0.022, 0.018, 0.19),
+        ubicacion=(px + 0.060, y_fondo - 0.208, rz + 0.050),
         material=mat_reloj_aguja,
         coleccion=col,
         bevel=0.004,
         rotacion=(0.0, math.radians(55.0), 0.0),
     )
 
-    # 3. TAQUILLAS coloridas al fondo-derecha y en el lateral derecho
-    colores_taq = ("#2563EB", "#0EA5E9", "#F59E0B", "#EF4444")
-    for idx_t, (tx, col_t) in enumerate(zip((1.35, 1.85, 2.35, 2.85), colores_taq)):
+    # 3. TAQUILLAS coloridas al fondo-derecha y a lo largo del lateral derecho
+    colores_taq = ("#2563EB", "#0EA5E9", "#F59E0B", "#EF4444", "#10B981", "#8B5CF6")
+    for idx_t, (tx, col_t) in enumerate(zip((2.35, 2.88, 3.41, 3.94, 4.47, 5.00), colores_taq)):
         _construir_taquilla(
             prefijo=f"Taquilla_Fondo_{idx_t}",
             x=tx,
-            y=y_fondo - 0.35,
+            y=y_fondo - 0.36,
             coleccion=col,
             color_puerta=col_t,
             rot_z_deg=0.0,
         )
-    for idx_tl, (ty, col_t) in enumerate(zip((1.15, 0.63, 0.11), colores_taq[:3])):
+    for idx_tl, (ty, col_t) in enumerate(zip((2.60, 2.06, 1.52, 0.98, 0.44), colores_taq[:5])):
         _construir_taquilla(
             prefijo=f"Taquilla_Lat_{idx_tl}",
-            x=x_der - 0.35,
+            x=x_der - 0.36,
             y=ty,
             coleccion=col,
             color_puerta=col_t,
             rot_z_deg=-90.0,
         )
 
-    # 4. VENTANAS LATERALES con luz diurna intensa
+    # Puerta del aula en el lateral derecho
+    construir_puerta_interior(
+        prefijo="Col_Puerta_Aula",
+        x=x_der - 0.12,
+        y=-5.60,
+        coleccion=col,
+        color_hoja="#B45309",
+        color_marco="#FFFFFF",
+        eje_pared="X",
+        signo_interior=-1.0,
+        con_mirilla_cristal=True,
+    )
+
+    # 4. VENTANAS LATERALES grandes con luz diurna intensa en toda la pared izquierda
     mat_vmarco = crear_material_solido("mat_col_vmarco", "#FFFFFF", roughness=0.40)
     mat_valf = crear_material_solido("mat_col_valf", "#94A3B8", roughness=0.50)
     mat_vcristal = crear_material_solido(
@@ -514,14 +575,14 @@ def construir_escenario_colegio(frame_fin=72):
         emission_hex="#FFFFFF",
         emission_strength=1.4,
     )
-    for idx_v, vy in enumerate((1.55, 0.05, -1.45)):
+    for idx_v, vy in enumerate((3.10, 0.05, -3.00, -6.05, -9.10)):
         construir_ventana_detallada(
             prefijo=f"Col_Ventana_Lat_{idx_v}",
             x=x_izq + 0.12,
             y_frontal=vy,
-            z=1.92,
-            ancho=1.18,
-            alto=1.22,
+            z=2.28,
+            ancho=1.48,
+            alto=1.55,
             mat_marco=mat_vmarco,
             mat_cristal=mat_vcristal,
             mat_brillo=mat_vbrillo,
@@ -531,11 +592,11 @@ def construir_escenario_colegio(frame_fin=72):
             signo_interior=1.0,
         )
 
-    # 5. PUPITRES EN FILAS (2 filas x 3 columnas, dejando libre la tarima frontal y=[-0.1..+2.1])
+    # 5. PUPITRES EN FILAS ESPACIADAS (3 filas x 4 columnas con amplio pasillo central y margen trasero)
     paleta_cuadernos = ("#EF4444", "#3B82F6", "#10B981", "#F59E0B", "#8B5CF6", "#EC4899")
     idx_p = 0
-    for fila_y in (-0.85, -2.20):
-        for col_x in (-1.75, 0.0, 1.75):
+    for fila_y in (-0.95, -2.75, -4.55):
+        for col_x in (-3.20, -1.25, 1.35, 3.30):
             _construir_pupitre(
                 prefijo=f"Pupitre_{idx_p}",
                 x=col_x,
@@ -545,23 +606,65 @@ def construir_escenario_colegio(frame_fin=72):
             )
             idx_p += 1
 
-    # Mesa del profesor a la izquierda de la pizarra
+    # Mesa del profesor a la izquierda de la pizarra con silla, portátil y manzana/trofeo reutilizados
     mat_mesa_prof = crear_material_solido("mat_col_mesa_prof", "#9A633E", roughness=0.48)
     crear_bloque(
         "Mesa_Profesor",
-        dims=(1.15, 0.62, 0.76),
-        ubicacion=(-1.92, 1.85, 0.38),
+        dims=(1.45, 0.72, 0.76),
+        ubicacion=(-2.65, 2.85, 0.38),
         material=mat_mesa_prof,
         coleccion=col,
         bevel=0.025,
     )
+    crear_prop("silla", coleccion=col, ubicacion=(-2.65, 3.70, 0.0), rotacion_z_deg=180.0, escala=1.0, prefijo_nombre="Col_Prop_SillaProf")
+    crear_prop("portatil", coleccion=col, ubicacion=(-2.45, 2.82, 0.76), rotacion_z_deg=15.0, escala=0.92, prefijo_nombre="Col_Prop_PortatilProf")
+    crear_prop("trofeo", coleccion=col, ubicacion=(-3.12, 2.88, 0.76), escala=0.82, prefijo_nombre="Col_Prop_TrofeoProf")
 
-    # Cierre trasero del aula (sombra=False) con tablón de anuncios para planos en contraplano
-    y_sur = -7.85
+    # Decoración adicional en el aula ampliada: estanterías con libros/cajas, mochilas, cuadros, plantas, perchero y mesa auxiliar
+    construir_estanteria_interior("Col_Estanteria_Fondo_Izq", x=-4.95, y=y_fondo - 0.36, coleccion=col, rot_z_deg=0.0, ancho=1.50, alto=2.25, color_madera="#9A633E", semilla=1)
+    construir_estanteria_interior("Col_Estanteria_Der_Sur", x=x_der - 0.36, y=-8.40, coleccion=col, rot_z_deg=90.0, ancho=1.55, alto=2.25, color_madera="#9A633E", semilla=4)
+    construir_estanteria_interior("Col_Estanteria_Lectura", x=x_izq + 0.36, y=-11.80, coleccion=col, rot_z_deg=-90.0, ancho=1.55, alto=2.25, color_madera="#9A633E", semilla=2)
+
+    construir_mesa_auxiliar("Col_Mesa_Aux_Trofeos", x=5.55, y=-2.80, coleccion=col, rot_z_deg=-90.0, color_madera="#9A633E")
+    crear_prop("mochila", coleccion=col, ubicacion=(5.65, 2.25, 0.0), rotacion_z_deg=-70.0, escala=0.95, color_hex="#F97316", prefijo_nombre="Col_Prop_Mochila_1")
+    crear_prop("mochila", coleccion=col, ubicacion=(-3.75, -0.95, 0.0), rotacion_z_deg=35.0, escala=0.92, color_hex="#2563EB", prefijo_nombre="Col_Prop_Mochila_2")
+    crear_prop("pelota", coleccion=col, ubicacion=(-4.65, -9.50, 0.0), escala=1.0, prefijo_nombre="Col_Prop_Pelota")
+
+    construir_perchero_pie("Col_Perchero_Entrada", x=x_der - 0.72, y=-4.15, coleccion=col, color_prenda="#EF4444")
+    construir_papelera_urbana("Col_Papelera_Prof", x=-1.65, y=3.05, coleccion=col, color_cuerpo="#0284C7")
+    construir_lampara_pie("Col_Lampara_Lectura", x=-5.65, y=-10.35, coleccion=col, color_pantalla="#FDE68A")
+
+    construir_planta_maceta("Col_Planta_1", x=-5.75, y=4.65, z_base=0.0, coleccion=col, escala=1.14, color_flor="#F43F5E")
+    construir_planta_maceta("Col_Planta_2", x=5.85, y=4.65, z_base=0.0, coleccion=col, escala=1.12, color_flor="#FACC15")
+    construir_planta_maceta("Col_Planta_3", x=5.75, y=-12.60, z_base=0.0, coleccion=col, escala=1.14, color_flor="#EC4899")
+
+    # Mapas y pósters educativos enmarcados en las paredes
+    for idx_ce, (cx_e, cy_e, cz_e, w_e, h_e, eje_e, sig_e, cf_e, ca_e) in enumerate((
+        (-3.25, y_fondo - 0.14, 2.55, 1.45, 1.02, "Y", 1.0, "#38BDF8", "#22C55E"),
+        (3.65, y_fondo - 0.14, 3.25, 1.65, 0.96, "Y", 1.0, "#F97316", "#FEF08A"),
+        (x_der - 0.14, -2.55, 2.45, 1.55, 1.05, "X", -1.0, "#6366F1", "#FACC15"),
+        (x_der - 0.14, -10.80, 2.45, 1.55, 1.05, "X", -1.0, "#10B981", "#FEF08A"),
+    )):
+        construir_cuadro_pared(
+            f"Col_Poster_Educativo_{idx_ce}",
+            x=cx_e,
+            y=cy_e,
+            z=cz_e,
+            ancho=w_e,
+            alto=h_e,
+            coleccion=col,
+            eje_pared=eje_e,
+            signo_interior=sig_e,
+            color_marco="#B45309",
+            color_fondo=cf_e,
+            color_acento=ca_e,
+        )
+
+    # Cierre trasero del aula muy alejado (sombra=False) con tablón de anuncios y pósters para contraplanos
     crear_bloque(
         "Col_Pared_Sur",
-        dims=(7.0, 0.24, 4.8),
-        ubicacion=(0.08, y_sur, 2.4),
+        dims=(ancho_sala, 0.24, z_techo + 0.4),
+        ubicacion=(x_centro_sala, y_sur, (z_techo + 0.4) * 0.5),
         material=mat_pared_sup,
         coleccion=col,
         bevel=0.01,
@@ -569,8 +672,8 @@ def construir_escenario_colegio(frame_fin=72):
     )
     crear_bloque(
         "Col_Zocalo_Sur",
-        dims=(7.0, 0.27, 1.10),
-        ubicacion=(0.08, y_sur + 0.015, 0.55),
+        dims=(ancho_sala, 0.27, 1.20),
+        ubicacion=(x_centro_sala, y_sur + 0.015, 0.60),
         material=mat_pared_inf,
         coleccion=col,
         bevel=0.01,
@@ -578,13 +681,29 @@ def construir_escenario_colegio(frame_fin=72):
     )
     crear_bloque(
         "Col_Tablon_Corcho_Sur",
-        dims=(2.30, 0.06, 1.15),
-        ubicacion=(0.0, y_sur + 0.16, 1.92),
+        dims=(3.10, 0.06, 1.35),
+        ubicacion=(0.10, y_sur + 0.16, 2.25),
         material=mat_marco_piz,
         coleccion=col,
         bevel=0.02,
         sombra=False,
     )
+    for idx_ps, x_ps in enumerate((-3.85, 4.05)):
+        construir_cuadro_pared(
+            f"Col_Poster_Sur_{idx_ps}",
+            x=x_ps,
+            y=y_sur + 0.15,
+            z=2.35,
+            ancho=1.55,
+            alto=1.05,
+            coleccion=col,
+            eje_pared="Y",
+            signo_interior=-1.0,
+            color_marco="#B45309",
+            color_fondo="#0EA5E9" if idx_ps == 0 else "#FB7185",
+            color_acento="#FEF08A",
+            sombra=False,
+        )
 
     return {
         "modo_luz": "interior",
