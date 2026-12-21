@@ -96,6 +96,7 @@ jobs:
       - name: 1. Generar guion 3D variado (guion.json + metadata.json)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python generar_guion.py
 
       - name: 2. Generar voces y subtítulos con Gemini TTS (fallback edge-tts) y sincronizar duraciones

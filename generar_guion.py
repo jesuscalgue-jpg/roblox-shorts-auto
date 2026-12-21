@@ -102,6 +102,10 @@ TIMEOUT_INTENTO_SEG = int(os.environ.get("GEMINI_TIMEOUT_SEC", "150"))
 ESPERA_REINTENTO_503_SEG = 25
 MAX_TIEMPO_TOTAL_GUION_SEG = 600
 
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL_FALLBACK = "openai/gpt-oss-120b"
+GROQ_TIMEOUT_SEG = 120
+
 CONSULTAS_YOUTUBE = [
     "historias de roblox shorts español",
     "en este pueblo roblox shorts",
@@ -1476,6 +1480,85 @@ def extraer_json_respuesta(texto_crudo: str) -> dict:
         raise
 
 
+def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float) -> dict:
+    datos = extraer_json_respuesta(texto_crudo)
+    escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []))
+
+    titulo = limpiar_titulo_short(str(datos.get("title", "")))
+    if not titulo:
+        raise RuntimeError("El título generado está vacío.")
+
+    descripcion = str(datos.get("description", "")).strip()
+    if "#shorts" not in descripcion.lower():
+        descripcion = f"{descripcion} #Shorts".strip()
+    tags = [str(t).strip().lstrip("#") for t in datos.get("tags", []) if str(t).strip()]
+    premisa = str(datos.get("premisa", "")).strip() or titulo
+
+    palabras_guion = len(guion_texto.split())
+    escenarios_usados = sorted({e["escenario"] for e in escenas})
+    print(
+        f"Guion 3D generado con '{modelo}' en {dur_modelo:.1f}s: "
+        f"{len(escenas)} escenas, {palabras_guion} palabras, "
+        f"escenarios={escenarios_usados}."
+    )
+
+    return {
+        "escenas": escenas,
+        "guion_texto": guion_texto,
+        "premisa": premisa,
+        "metadata": {
+            "title": titulo,
+            "description": descripcion,
+            "tags": tags,
+        },
+    }
+
+
+def generar_contenido_con_groq(
+    groq_api_key: str,
+    system_instruction: str,
+    prompt: str,
+) -> dict:
+    inicio_intento = time.monotonic()
+    print(
+        f"[Fallback Groq] Solicitando guion 3D al modelo '{GROQ_MODEL_FALLBACK}' "
+        f"(timeout {GROQ_TIMEOUT_SEG}s)..."
+    )
+    payload = {
+        "model": GROQ_MODEL_FALLBACK,
+        "messages": [
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": prompt},
+        ],
+        "response_format": {"type": "json_object"},
+    }
+    headers = {
+        "Authorization": f"Bearer {groq_api_key}",
+        "Content-Type": "application/json",
+    }
+    respuesta = requests.post(
+        GROQ_API_URL,
+        headers=headers,
+        json=payload,
+        timeout=GROQ_TIMEOUT_SEG,
+    )
+    if not respuesta.ok:
+        cuerpo_err = respuesta.text.replace("\n", " ")[:240]
+        raise RuntimeError(f"Groq HTTP {respuesta.status_code}: {cuerpo_err}")
+
+    cuerpo = respuesta.json()
+    choices = cuerpo.get("choices") or []
+    if not choices or not isinstance(choices[0], dict):
+        raise RuntimeError("Groq no devolvió choices en la respuesta.")
+    mensaje = choices[0].get("message") or {}
+    texto_crudo = str(mensaje.get("content") or "").strip()
+    if not texto_crudo:
+        raise RuntimeError(f"'{GROQ_MODEL_FALLBACK}' en Groq no devolvió contenido en la respuesta.")
+
+    dur_modelo = time.monotonic() - inicio_intento
+    return _procesar_respuesta_guion(texto_crudo, GROQ_MODEL_FALLBACK, dur_modelo)
+
+
 def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]) -> dict:
     formato_hoy = random.choice(FORMATOS_HISTORIA)
     incluir_mascota_sugerencia = random.random() < 0.55
@@ -1618,41 +1701,13 @@ REGLAS TÉCNICAS Y NARRATIVAS ESTRICTAS (`guion.json` para `generar_voces.py` y 
                 if not interaction.output_text:
                     raise RuntimeError(f"'{modelo}' no devolvió texto en la respuesta.")
 
-                datos = extraer_json_respuesta(interaction.output_text)
-                escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []))
-
-                titulo = limpiar_titulo_short(str(datos.get("title", "")))
-                if not titulo:
-                    raise RuntimeError("El título generado está vacío.")
-
-                descripcion = str(datos.get("description", "")).strip()
-                if "#shorts" not in descripcion.lower():
-                    descripcion = f"{descripcion} #Shorts".strip()
-                tags = [str(t).strip().lstrip("#") for t in datos.get("tags", []) if str(t).strip()]
-                premisa = str(datos.get("premisa", "")).strip() or titulo
-
                 dur_modelo = time.monotonic() - inicio_intento
-                palabras_guion = len(guion_texto.split())
-                escenarios_usados = sorted({e["escenario"] for e in escenas})
-                print(
-                    f"Guion 3D generado con '{modelo}' en {dur_modelo:.1f}s: "
-                    f"{len(escenas)} escenas, {palabras_guion} palabras, "
-                    f"escenarios={escenarios_usados}."
+                resultado_modelo = _procesar_respuesta_guion(
+                    interaction.output_text,
+                    modelo,
+                    dur_modelo,
                 )
-
-                return (
-                    {
-                        "escenas": escenas,
-                        "guion_texto": guion_texto,
-                        "premisa": premisa,
-                        "metadata": {
-                            "title": titulo,
-                            "description": descripcion,
-                            "tags": tags,
-                        },
-                    },
-                    fallos_503,
-                )
+                return resultado_modelo, fallos_503
             except Exception as exc:
                 dur_modelo = time.monotonic() - inicio_intento
                 detalle = str(exc).replace("\n", " ")[:240]
@@ -1693,6 +1748,15 @@ REGLAS TÉCNICAS Y NARRATIVAS ESTRICTAS (`guion.json` para `generar_voces.py` y 
                 f"para esperar {ESPERA_REINTENTO_503_SEG}s y ejecutar la segunda ronda."
             )
 
+    groq_api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if groq_api_key:
+        try:
+            return generar_contenido_con_groq(groq_api_key, system_instruction, prompt)
+        except Exception as exc:
+            detalle = str(exc).replace("\n", " ")[:240]
+            errores_por_modelo.append(f"Groq/{GROQ_MODEL_FALLBACK}: {detalle}")
+            print(f"  Aviso: fallback de Groq '{GROQ_MODEL_FALLBACK}' falló ({detalle}).")
+
     resumen_errores = " | ".join(errores_por_modelo)
     raise RuntimeError(
         f"No se pudo generar guion.json tras probar la cascada de modelos ({modelos_cascada}): {resumen_errores}"
@@ -1722,6 +1786,7 @@ def sanitizar_mensaje_sensible(texto: object, *valores_ocultos: str) -> str:
     mensaje = str(texto)
     mensaje = re.sub(r"bot\d+:[A-Za-z0-9_-]+", "bot[REDACTED]", mensaje)
     mensaje = re.sub(r"AIza[0-9A-Za-z\-_]{20,}", "[REDACTED_API_KEY]", mensaje)
+    mensaje = re.sub(r"gsk_[0-9A-Za-z\-_]{20,}", "[REDACTED_GROQ_API_KEY]", mensaje)
     for secreto in valores_ocultos:
         limpio = (secreto or "").strip()
         if limpio:
@@ -1789,6 +1854,7 @@ if __name__ == "__main__":
         err_seguro = sanitizar_mensaje_sensible(
             exc,
             os.environ.get("GEMINI_API_KEY", ""),
+            os.environ.get("GROQ_API_KEY", ""),
             os.environ.get("TELEGRAM_BOT_TOKEN", ""),
             os.environ.get("TELEGRAM_CHAT_ID", ""),
         )
