@@ -1522,7 +1522,11 @@ def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, 
             "B": r"En este pueblo cada vez que [^,]+, .+",
         }[formato]
         gancho = escenas[0]["texto"].rstrip(".… ")
-        if not re.fullmatch(patron, gancho) or len(gancho.split()) > 9:
+        palabras_gancho = len(gancho.split())
+        if not re.fullmatch(patron, gancho) or palabras_gancho > 30:
+            print(
+                f"  Aviso: gancho rechazado (formato={formato}, palabras={palabras_gancho}): {gancho!r}"
+            )
             raise RuntimeError(f"Gancho incompatible con el formato {formato} o demasiado largo.")
         escenas[0]["texto"] = gancho + "..."
         guion_texto = " ".join(e["texto"] for e in escenas)
@@ -1843,7 +1847,7 @@ HISTORIAL DE HISTORIAS YA PUBLICADAS (PROHIBIDO repetir estas premisas, reglas d
 {bloque_historial}
 
 FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
-1. La escena 1 contiene SOLO el gancho exacto de los primeros 3 segundos (máximo 9 palabras).
+1. La escena 1 contiene SOLO el gancho exacto de los primeros 6 segundos (máximo ~18-20 palabras).
    "{plantilla}" Usa {"una sola palabra para la habilidad" if formato_hoy == "A" else "hasta tres palabras entre acción y consecuencia"}. Sustituye los corchetes, conserva el resto literal. Nunca pronuncies Roblox.
    {desarrollo}
    Evita clichés. Inventa una regla visual original, cambia oficios, escenarios, motivos y giro.
