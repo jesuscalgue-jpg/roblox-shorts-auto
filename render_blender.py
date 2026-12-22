@@ -5629,7 +5629,144 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
             escena=escena,
         )
     if not resultado["trayectoria_despejada"]:
-        raise RuntimeError(f"No se encontró un plano libre para {cfg.get('id', 'la escena')}.")
+        # Última tanda de emergencia: posiciones estáticas más cercanas y frontales/elevadas
+        # respecto al objetivo, eligiendo la que tenga menos rayos obstruidos.
+        escena.frame_set(inicio)
+        escena_id = cfg.get("id", "la escena")
+        escenario_nombre = cfg.get("escenario", "desconocido")
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+
+        objetos_ignorar = set()
+        for actor_p in actores:
+            for obj_p in actor_p.values():
+                if isinstance(obj_p, bpy.types.Object):
+                    objetos_ignorar.add(obj_p.name)
+                    for hijo in obj_p.children_recursive:
+                        objetos_ignorar.add(hijo.name)
+
+        raiz_sujeto = sujeto["root"].matrix_world
+        centro_sujeto = raiz_sujeto.translation.copy()
+        centro_objetivo = centro_sujeto + Vector((0.0, 0.0, 1.15))
+        base_yaw = raiz_sujeto.to_euler().z
+
+        puntos_objetivo = [
+            centro_sujeto + Vector((0.0, 0.0, 1.05)),
+            centro_sujeto + Vector((0.0, 0.0, 1.55)),
+        ]
+        for actor_p in actores:
+            if actor_p is sujeto:
+                continue
+            pos_a = actor_p["root"].matrix_world.translation
+            puntos_objetivo.append(pos_a + Vector((0.0, 0.0, 1.15)))
+
+        mejor_emergencia = None
+        for dist in (2.6, 3.6, 4.8):
+            for elev in (0.45, 1.25, 2.25):
+                for ang_deg in (0, -25, 25, -55, 55, 180):
+                    ang_rad = base_yaw + math.radians(ang_deg)
+                    offset = Vector((
+                        math.sin(ang_rad) * dist,
+                        -math.cos(ang_rad) * dist,
+                        elev,
+                    ))
+                    pos_cam = centro_objetivo + offset
+                    tapados = 0
+                    obstaculos = set()
+                    for punto in puntos_objetivo:
+                        vec = punto - pos_cam
+                        dist_rayo = vec.length
+                        if dist_rayo < 0.05:
+                            continue
+                        dir_rayo = vec / dist_rayo
+                        hit, loc, _norm, _idx, obj_hit, _mat = escena.ray_cast(
+                            depsgraph, pos_cam, dir_rayo, distance=dist_rayo
+                        )
+                        if (
+                            hit
+                            and obj_hit is not None
+                            and obj_hit.name not in objetos_ignorar
+                            and (loc - pos_cam).length < dist_rayo - 0.15
+                        ):
+                            tapados += 1
+                            obstaculos.add(obj_hit.name)
+                    puntaje = (tapados, abs(ang_deg), abs(dist - 3.2), abs(elev - 0.9))
+                    if mejor_emergencia is None or puntaje < mejor_emergencia[0]:
+                        mejor_emergencia = (puntaje, tapados, pos_cam, sorted(obstaculos))
+                    if tapados == 0:
+                        break
+                if mejor_emergencia and mejor_emergencia[1] == 0:
+                    break
+            if mejor_emergencia and mejor_emergencia[1] == 0:
+                break
+
+        rayos_previos = resultado.get("rayos_obstruidos")
+        if mejor_emergencia is not None and (
+            rayos_previos is None or mejor_emergencia[1] <= rayos_previos
+        ):
+            _, tapados_em, pos_em, obs_em = mejor_emergencia
+            camara.animation_data_clear()
+            camara.constraints.clear()
+            camara.location = pos_em
+            dir_mira = (centro_objetivo - pos_em).normalized()
+            camara.rotation_euler = dir_mira.to_track_quat("-Z", "Y").to_euler()
+            camara.data.lens = min(camara.data.lens, 26.0)
+            escena.camera = camara
+            pos_txt = f"({pos_em.x:.2f}, {pos_em.y:.2f}, {pos_em.z:.2f})"
+            if tapados_em == 0:
+                print(
+                    f"[Cámara] AVISO: plano de emergencia estático y despejado usado para {escena_id} "
+                    f"(escenario={escenario_nombre}) en {pos_txt}."
+                )
+            else:
+                # Ocultar temporalmente solo props pequeños pegados justo delante de la lente (< 1.25 m)
+                props_ocultos = []
+                for obj_nombre in obs_em:
+                    obj_obs = bpy.data.objects.get(obj_nombre)
+                    if obj_obs is None or obj_obs.type != "MESH" or obj_obs.hide_render:
+                        continue
+                    raiz_obs = obj_obs
+                    while raiz_obs.parent is not None:
+                        raiz_obs = raiz_obs.parent
+                    es_prop = (
+                        obj_obs.get("tipo_prop") is not None
+                        or raiz_obs.get("tipo_prop") is not None
+                        or obj_obs.name.lower().startswith("prop_")
+                        or raiz_obs.name.lower().startswith("prop_")
+                    )
+                    if not es_prop:
+                        continue
+                    esquinas = [obj_obs.matrix_world @ Vector(v) for v in obj_obs.bound_box]
+                    centro_obs = sum(esquinas, Vector((0.0, 0.0, 0.0))) / 8.0
+                    xs = [p.x for p in esquinas]
+                    ys = [p.y for p in esquinas]
+                    zs = [p.z for p in esquinas]
+                    diag = math.sqrt((max(xs) - min(xs)) ** 2 + (max(ys) - min(ys)) ** 2 + (max(zs) - min(zs)) ** 2)
+                    if diag < 1.2 and (centro_obs - pos_em).length < 1.25:
+                        obj_obs.hide_render = True
+                        props_ocultos.append(obj_obs.name)
+                if props_ocultos:
+                    print(
+                        f"[Cámara] AVISO: ocultados {len(props_ocultos)} props pequeños delante de la lente "
+                        f"en {escena_id} ({escenario_nombre}): {', '.join(props_ocultos)}."
+                    )
+                obs_txt = ", ".join(obs_em[:6]) if obs_em else "desconocido"
+                print(
+                    f"[Cámara] AVISO: sin plano completamente libre para {escena_id} "
+                    f"(escenario={escenario_nombre}); continuando con cámara estática de emergencia en {pos_txt} "
+                    f"({tapados_em} rayos obstruidos por: {obs_txt})."
+                )
+            escena.frame_set(inicio)
+            return
+
+        pos_prev = resultado.get("posicion")
+        obs_prev = resultado.get("obstaculos_restantes") or []
+        print(
+            f"[Cámara] AVISO: sin plano completamente libre para {escena_id} "
+            f"(escenario={escenario_nombre}); conservando cámara estática en {pos_prev} "
+            f"({rayos_previos} rayos obstruidos por: {', '.join(obs_prev[:6]) or 'desconocido'})."
+        )
+        escena.frame_set(inicio)
+        return
     print(f"[Cámara] {plano} -> {resultado['plano_usado']}, libre={resultado['trayectoria_despejada']}")
     escena.frame_set(inicio)
 
