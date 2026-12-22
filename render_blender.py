@@ -26,6 +26,22 @@ import bmesh
 from mathutils import Matrix, Vector
 
 
+DIR_PROYECTO = os.path.dirname(os.path.abspath(__file__))
+if DIR_PROYECTO not in sys.path:
+    sys.path.insert(0, DIR_PROYECTO)
+
+from assets.accesorios import aplicar_accesorio, listar_accesorios, quitar_accesorios
+from assets.animaciones import aplicar_animacion, listar_animaciones, resolver_colisiones_personajes
+from assets.camara import listar_planos, posicionar_camara_segura
+from assets.expresiones import aplicar_expresion, listar_expresiones
+from assets.nino import crear_nino
+from assets.pelos import aplicar_pelo, COLORES_PELO, PEINADOS_SOLO_ADULTOS
+from assets.props import (
+    PROPS_MANO_VALIDOS, acoplar_prop_mano, crear_prop, listar_props,
+    normalizar_nombre_prop, poblar_escena_props,
+)
+
+
 COLORES_PREDEFINIDOS = {
     "rojo": "#E63946",
     "azul": "#1D4ED8",
@@ -2442,27 +2458,33 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo"):
 
     nombre_rol = cfg.get("nombre") or cfg.get("rol") or f"personaje_{indice}"
 
-    with bpy.data.libraries.load(ruta_blend, link=False) as (data_from, data_to):
-        if "PersonajeBase" in data_from.collections:
-            data_to.collections = ["PersonajeBase"]
-        else:
-            data_to.objects = list(data_from.objects)
-
-    col_instancia = bpy.data.collections.new(f"Instancia_{indice}_{nombre_rol}")
-    bpy.context.scene.collection.children.link(col_instancia)
-
-    objetos_importados = []
-    if hasattr(data_to, "collections") and data_to.collections:
-        col_cargada = data_to.collections[0]
-        objetos_importados = list(col_cargada.objects)
-        for obj in objetos_importados:
-            col_instancia.objects.link(obj)
-            col_cargada.objects.unlink(obj)
-        bpy.data.collections.remove(col_cargada)
+    es_nino = cfg.get("tipo") == "nino"
+    if es_nino:
+        raiz = crear_nino(nombre=f"{nombre_rol}_{indice}")
+        col_instancia = raiz.users_collection[0]
+        objetos_importados = list(col_instancia.objects)
     else:
-        objetos_importados = [o for o in data_to.objects if o is not None]
-        for obj in objetos_importados:
-            col_instancia.objects.link(obj)
+        with bpy.data.libraries.load(ruta_blend, link=False) as (data_from, data_to):
+            if "PersonajeBase" in data_from.collections:
+                data_to.collections = ["PersonajeBase"]
+            else:
+                data_to.objects = list(data_from.objects)
+
+        col_instancia = bpy.data.collections.new(f"Instancia_{indice}_{nombre_rol}")
+        bpy.context.scene.collection.children.link(col_instancia)
+
+        objetos_importados = []
+        if hasattr(data_to, "collections") and data_to.collections:
+            col_cargada = data_to.collections[0]
+            objetos_importados = list(col_cargada.objects)
+            for obj in objetos_importados:
+                col_instancia.objects.link(obj)
+                col_cargada.objects.unlink(obj)
+            bpy.data.collections.remove(col_cargada)
+        else:
+            objetos_importados = [o for o in data_to.objects if o is not None]
+            for obj in objetos_importados:
+                col_instancia.objects.link(obj)
 
     # Aislar materiales por instancia para colorear cada personaje libremente
     mapa_materiales = {}
@@ -2493,9 +2515,16 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo"):
         if clave_norm in mapa_materiales:
             aplicar_color_material(mapa_materiales[clave_norm], parsear_color(valor_color))
 
+    peinado = cfg.get("pelo")
+    if isinstance(peinado, str):
+        if es_nino and peinado in PEINADOS_SOLO_ADULTOS:
+            peinado = "flequillo"
+        color = cfg.get("color_pelo")
+        aplicar_pelo(partes, peinado, color if color in COLORES_PELO else None, es_nino=es_nino)
+
     # Normalizar accesorios ('gorra', 'gafas', 'corona', 'auriculares' o lista de ellos)
     accesorios_pedidos = []
-    acc_raw = cfg.get("accesorio")
+    acc_raw = None if "accesorios" in cfg else cfg.get("accesorio")
     if isinstance(acc_raw, (list, tuple)):
         for item_a in acc_raw:
             norm_a = normalizar_nombre_accesorio(str(item_a))
@@ -2541,6 +2570,17 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo"):
                 prefijo=f"Acc_{nombre_rol}_{indice}",
             )
 
+    if "accesorios" in cfg:
+        quitar_accesorios(partes)
+        disponibles = {n for grupo in listar_accesorios().values() for n in grupo}
+        for item in cfg.get("accesorios") or []:
+            if isinstance(item, str):
+                item = {"nombre": item}
+            if isinstance(item, dict):
+                nombre = item.get("nombre") or item.get("tipo")
+                if nombre in disponibles:
+                    aplicar_accesorio(partes, nombre, color=item.get("color"), es_nino=es_nino)
+
     # Prop opcional en mano o mochila a la espalda
     prop_raw = cfg.get("prop_mano") or cfg.get("objeto_mano") or cfg.get("prop")
     if prop_raw:
@@ -2556,18 +2596,27 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo"):
             en_mano_p = bool(cfg.get("en_mano", False))
             texto_p = cfg.get("texto_cartel") or cfg.get("texto_prop")
             color_p = None
-        prop_inst = adjuntar_prop_a_personaje(
-            partes=partes,
-            tipo_prop=tipo_p,
-            coleccion=col_instancia,
-            mano=mano_p,
-            en_mano=en_mano_p,
-            texto=texto_p,
-            color_hex=color_p,
-            prefijo=f"Prop_{nombre_rol}_{indice}",
-        )
-        if prop_inst is not None:
-            partes["prop_objeto"] = prop_inst
+        tipo_p = normalizar_nombre_prop(tipo_p)
+        mochila_antigua = tipo_p == "mochila" and not en_mano_p and "tipo" not in cfg
+        if tipo_p in PROPS_MANO_VALIDOS and not mochila_antigua:
+            prop_inst = crear_prop(
+                tipo_p, coleccion=col_instancia, texto=texto_p, color_hex=color_p,
+                prefijo_nombre=f"Prop_{nombre_rol}_{indice}",
+            )
+            acoplar_prop_mano(partes, prop_inst, mano=mano_p)
+        else:
+            prop_inst = adjuntar_prop_a_personaje(
+                partes=partes,
+                tipo_prop=tipo_p,
+                coleccion=col_instancia,
+                mano=mano_p,
+                en_mano=en_mano_p,
+                texto=texto_p,
+                color_hex=color_p,
+                prefijo=f"Prop_{nombre_rol}_{indice}",
+            )
+            if prop_inst is not None:
+                partes["prop_objeto"] = prop_inst
 
     # Posicionar y orientar el root del personaje (acepta waypoint por nombre o coordenadas [x, y, z])
     wp_ini = cfg.get("waypoint") or cfg.get("inicio")
@@ -2584,7 +2633,7 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo"):
     rot_z_deg = float(cfg.get("rotacion_z", 0.0))
     root = partes.get("root")
     if root is not None:
-        root.location = Vector((float(pos[0]), float(pos[1]), float(pos[2])))
+        root.location = Vector((float(pos[0]), float(pos[1]), 0.0))
         root.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
 
     return partes
@@ -5514,6 +5563,308 @@ def obtener_ruta_guion():
     return parsear_argumentos_cli()["guion"]
 
 
+def despejar_props_guion(props, actores, escenario, inicio, fin):
+    """Reubica los objetos de suelo que invaden el recorrido de los actores."""
+    from assets.escenarios.metadatos import WAYPOINTS_POR_ESCENARIO
+
+    if not props or not actores:
+        return
+    escena = bpy.context.scene
+    recorrido = []
+    for frame in range(inicio, fin + 1):
+        escena.frame_set(frame)
+        recorrido.extend(p["root"].location.xy.copy() for p in actores)
+    escena.frame_set(inicio)
+    sitios = list(WAYPOINTS_POR_ESCENARIO[escenario].values())
+    ocupados = []
+    for objeto in props:
+        origen = objeto.location.xy.copy()
+        radio = max(
+            (((h.matrix_world @ Vector(v)).xy - origen).length
+             for h in objeto.children_recursive if h.type == "MESH" for v in h.bound_box),
+            default=0.3,
+        )
+        candidatos = [origen] + sorted(
+            (Vector(pos[:2]) for pos in sitios), key=lambda punto: (punto - origen).length
+        )
+        for punto in candidatos:
+            if any((punto - pos).length < radio + 1.0 for pos in recorrido):
+                continue
+            if any((punto - pos).length < radio + otro for pos, otro in ocupados):
+                continue
+            objeto.location.xy = punto
+            ocupados.append((punto, radio))
+            break
+        else:
+            print(f"[Props] Sin waypoint libre para {objeto.name}, se omite del plano.")
+            for pieza in objeto.children_recursive:
+                pieza.hide_render = True
+
+
+def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
+    escena = bpy.context.scene
+    datos = bpy.data.cameras.new("CamaraShort")
+    camara = bpy.data.objects.new("CamaraShort", datos)
+    escena.collection.objects.link(camara)
+    escena.camera = camara
+    plano = cfg.get("plano")
+    if plano not in listar_planos():
+        plano = "plano_abierto"
+    foco = objetivos.get(str(cfg.get("enfoque", "")).strip().lower(), {})
+    sujeto = foco["partes"] if foco.get("tipo") == "personaje" else actores[0]
+    if plano == "primer_plano":
+        actores = [sujeto]
+    movimiento = cfg.get("movimiento")
+    modos = {"follow": "seguimiento", "zoom_in": "dolly_in", "zoom_out": "dolly_out",
+             "zoom_dramatico": "dolly_in"}
+    resultado = posicionar_camara_segura(
+        camara, actores, tipo_plano=plano, frame_inicio=inicio, frame_fin=fin,
+        escena=escena, movimiento=modos.get(movimiento, "suave"),
+        intensidad_shake=0.35 if movimiento == "shake" else 0.0,
+    )
+    if not resultado["trayectoria_despejada"] and len(actores) > 1:
+        # Si todo el grupo queda oculto, buscar un encuadre libre del protagonista.
+        resultado = posicionar_camara_segura(
+            camara, [sujeto], tipo_plano="plano_abierto", frame_inicio=inicio, frame_fin=fin,
+            escena=escena,
+        )
+    if not resultado["trayectoria_despejada"]:
+        raise RuntimeError(f"No se encontró un plano libre para {cfg.get('id', 'la escena')}.")
+    print(f"[Cámara] {plano} -> {resultado['plano_usado']}, libre={resultado['trayectoria_despejada']}")
+    escena.frame_set(inicio)
+
+
+_ACCIONES_CON_DESTINO_FALLBACK = ("perseguir", "caminar_a", "correr_a", "girar_hacia", "patear")
+
+_EXPRESIONES_FALLBACK_EMOCION = {
+    "feliz": ("sonrisa_suave", "feliz_abierta", "emocionado", "risa_carcajada", "guino"),
+    "sorprendido": ("sorprendido", "shock", "confundido", "nervioso", "asustado"),
+    "enfadado": ("enfadado", "furioso", "sospecha", "preocupado", "nervioso"),
+    "neutral": ("pensativo", "sospecha", "sonrisa_suave", "confundido", "preocupado", "aburrido"),
+}
+
+_EXPRESIONES_FALLBACK_ACCION = {
+    "asustarse": ("asustado", "aterrorizado", "shock", "nervioso"),
+    "celebrar": ("emocionado", "feliz_abierta", "risa_carcajada"),
+    "pensar": ("pensativo", "confundido", "sospecha"),
+    "cruzar_brazos": ("enfadado", "sospecha", "aburrido", "furioso"),
+    "mirar_lados": ("sospecha", "nervioso", "sorprendido", "confundido"),
+    "senalar": ("emocionado", "sorprendido", "enfadado", "sospecha"),
+    "senalar_lado": ("sorprendido", "emocionado", "sospecha"),
+    "saludar": ("sonrisa_suave", "feliz_abierta", "guino"),
+}
+
+_ANIMACIONES_FALLBACK_ACCION = {
+    "hablar": ("hablar_alterado", "asentir", "encogerse_hombros", "senalar_frente", "hablar_normal"),
+    "gesticular": ("hablar_alterado", "encogerse_hombros", "llamar_mano", "negar_cabeza"),
+    "senalar": ("senalar_frente", "senalar_arriba", "llamar_mano"),
+    "senalar_lado": ("senalar_frente", "mirar_lados", "llamar_mano"),
+    "asustarse": ("susto_salto", "temblar_miedo", "retroceder_miedo", "taparse_cara"),
+    "celebrar": ("celebrar_brazos_arriba", "saltar_alegria", "aplaudir", "reirse_fuerte"),
+    "pensar": ("pensar_barbilla", "encogerse_hombros", "mirar_lados"),
+    "cruzar_brazos": ("enfadarse_puno", "negar_cabeza", "mirar_lados"),
+    "mirar_lados": ("mirar_lados", "espiar_sigilo", "pensar_barbilla"),
+    "saludar": ("saludar", "llamar_mano", "asentir"),
+    "saltar": ("saltar", "saltar_alegria", "susto_salto"),
+    "caminar": ("caminar", "espiar_sigilo"),
+    "idle": ("pensar_barbilla", "mirar_lados", "asentir", "encogerse_hombros", "idle_respirar"),
+}
+
+_ANIMACIONES_FALLBACK_EMOCION = {
+    "feliz": ("celebrar_brazos_arriba", "aplaudir", "reirse_fuerte", "saludar", "asentir"),
+    "sorprendido": ("susto_salto", "mirar_lados", "encogerse_hombros", "hablar_alterado"),
+    "enfadado": ("enfadarse_puno", "negar_cabeza", "senalar_frente", "hablar_alterado"),
+    "neutral": ("pensar_barbilla", "asentir", "mirar_lados", "encogerse_hombros", "saludar"),
+}
+
+_COLORES_ACCESORIOS_FALLBACK = ("#2563EB", "#DC2626", "#0EA5E9", "#16A34A", "#F59E0B", "#7C3AED", "#1F2937")
+
+_PROPS_ESCENA_POR_ESCENARIO = {
+    "pueblo": ("banco_urbano", "maceta", "buzon", "caja_madera", "cono_trafico", "papelera"),
+    "gran_calle": ("cono_trafico", "buzon", "papelera", "macetero_urbano", "barril", "caja_madera"),
+    "parque": ("banco_parque", "papelera_parque", "carrito_helados", "maceta", "caja_misteriosa"),
+    "playa": ("sombrilla", "castillo_arena", "tabla_surf", "tumbona", "toalla", "coco"),
+    "campo_futbol": ("cono_trafico", "trofeo", "banco_espera", "botella", "caja_madera"),
+    "tienda": ("caja_organizadora", "bolsa_compra", "caja_cereales", "tarro", "radio", "maceta"),
+    "aula": ("cuaderno", "libro", "caja_organizadora", "papelera", "reloj_pared"),
+    "hospital": ("silla_acompanante", "maceta", "papelera", "cuaderno"),
+    "mansion": ("pedestal", "anfora", "maceta_lujo", "caja_misteriosa", "trofeo"),
+    "banco": ("macetero_banco", "cordon_vip", "lingote", "caja_misteriosa", "papelera"),
+    "prision": ("barril", "caja_madera", "cubo_basura", "bandeja", "linterna"),
+    "cuarto": ("caja_misteriosa", "libro", "radio", "lampara_mesa", "mochila", "regalo"),
+}
+
+_PROPS_ESCENA_GLOBAL_FALLBACK = (
+    "caja_misteriosa", "maceta", "caja_madera", "regalo", "papelera", "cono_trafico", "mochila", "trofeo",
+)
+
+
+def _hash_estable(*partes):
+    texto = "|".join(str(p or "").strip().lower() for p in partes)
+    return sum((i + 1) * ord(ch) for i, ch in enumerate(texto))
+
+
+def _elegir_accesorios_fallback(nombre_p, es_nino, idx_p, semilla_base):
+    catalogo = listar_accesorios()
+    slot_por_acc = {acc: slot for slot, nombres in catalogo.items() for acc in nombres}
+    nom = str(nombre_p or "").strip().lower()
+
+    candidatos_rol = []
+    if es_nino or any(k in nom for k in ("nino", "niño", "chico", "escolar", "kid")):
+        candidatos_rol = [("mochila_espalda", "gorra_atras"), ("gorro_lana", "mochila_espalda"), ("auriculares", "mochila_espalda")]
+    elif any(k in nom for k in ("vendedor", "tend", "cajero", "oficin", "profesor", "doctor", "medico", "alcalde")):
+        candidatos_rol = [("gafas_normales", "chaleco"), ("corbata", "gafas_normales"), ("chaqueta_abierta", "gafas_normales")]
+    elif any(k in nom for k in ("abuel", "ancian", "viejo", "vieja", "dona", "doña")):
+        candidatos_rol = [("sombrero_elegante", "bufanda"), ("gafas_normales", "bufanda"), ("sombrero_elegante", "gafas_normales")]
+    else:
+        candidatos_rol = [
+            ("gafas_sol", "chaqueta_abierta"),
+            ("gorra_atras", "mochila_espalda"),
+            ("sombrero_elegante", "bufanda"),
+            ("auriculares", "chaleco"),
+            ("gafas_normales", "corbata"),
+            ("gorro_lana", "bufanda"),
+        ]
+
+    h = _hash_estable(nom, "acc") if nom else (_hash_estable("acc", semilla_base) + idx_p)
+    par = candidatos_rol[h % len(candidatos_rol)]
+    seleccion = []
+    slots_usados = set()
+    for offset, acc_nom in enumerate(par):
+        slot = slot_por_acc.get(acc_nom)
+        if slot and slot not in slots_usados:
+            slots_usados.add(slot)
+            color = _COLORES_ACCESORIOS_FALLBACK[(h + offset * 2) % len(_COLORES_ACCESORIOS_FALLBACK)]
+            seleccion.append({"nombre": acc_nom, "color": color})
+    return seleccion
+
+
+def aplicar_fallback_variedad_escena(escena_cfg, esc_canonico, indice_escena):
+    """
+    Fallback de variedad suave para guiones incompletos: rellena expresion,
+    animacion (sin pisar acciones con destino como 'perseguir'), accesorios
+    (respetando es_nino frente a PEINADOS_SOLO_ADULTOS) y props_escena usando
+    exclusivamente los catálogos de assets/.
+    """
+    copia_escena = dict(escena_cfg)
+    expresiones_validas = set(listar_expresiones())
+    animaciones_validas = set(dict(listar_animaciones()).keys())
+    props_catalogo = listar_props()
+    props_escena_validos = {
+        n for n, ficha in props_catalogo.items() if ficha.get("categoria") != "accesorio"
+    }
+
+    personajes_in = list(copia_escena.get("personajes") or [])
+    personajes_out = []
+    detalles = {"expresiones": [], "animaciones": [], "accesorios": [], "props_escena": []}
+    usadas_exp = set()
+    usadas_anim = set()
+
+    for p_idx, p_raw in enumerate(personajes_in):
+        if not isinstance(p_raw, dict):
+            continue
+        p = dict(p_raw)
+        nombre_p = str(p.get("nombre") or p.get("rol") or f"personaje_{p_idx + 1}").strip().lower()
+        es_nino = p.get("tipo") == "nino"
+        accion = str(p.get("accion") or "").strip().lower()
+        emocion = str(p.get("emocion") or "neutral").strip().lower()
+        if emocion not in _EXPRESIONES_FALLBACK_EMOCION:
+            emocion = "neutral"
+
+        # Respetar es_nino para calvo_viejo y cualquier peinado solo de adultos
+        if isinstance(p.get("pelo"), str) and es_nino and p["pelo"] in PEINADOS_SOLO_ADULTOS:
+            p["pelo"] = "flequillo"
+            if p.get("color_pelo") in ("gris_canoso", "blanco_viejo"):
+                p["color_pelo"] = "castano_oscuro"
+
+        # Fallback de accesorios si no se indicaron ni en 'accesorios' ni en 'accesorio' legado
+        acc_lista = p.get("accesorios")
+        sin_acc_modular = (not isinstance(acc_lista, list)) or len(acc_lista) == 0
+        sin_acc_legado = not p.get("accesorio") and not p.get("usar_gorra") and not p.get("gorra")
+        if sin_acc_modular and sin_acc_legado:
+            p["accesorios"] = _elegir_accesorios_fallback(nombre_p, es_nino, p_idx, indice_escena)
+            detalles["accesorios"].append((nombre_p, [a["nombre"] for a in p["accesorios"]]))
+
+        # Fallback de expresion suave y variada
+        exp_actual = p.get("expresion")
+        if exp_actual not in expresiones_validas:
+            pool_exp = list(_EXPRESIONES_FALLBACK_ACCION.get(accion, ()))
+            for cand in _EXPRESIONES_FALLBACK_EMOCION[emocion]:
+                if cand not in pool_exp:
+                    pool_exp.append(cand)
+            pool_exp = [e for e in pool_exp if e in expresiones_validas] or sorted(expresiones_validas)
+            no_usadas = [e for e in pool_exp if e not in usadas_exp]
+            elegibles = no_usadas or pool_exp
+            elegida = elegibles[(indice_escena + p_idx + _hash_estable(nombre_p)) % len(elegibles)]
+            p["expresion"] = elegida
+            usadas_exp.add(elegida)
+            detalles["expresiones"].append((nombre_p, elegida))
+        else:
+            usadas_exp.add(exp_actual)
+
+        # Fallback de animacion solo si no es una acción con destino (para no perder perseguir/caminar_a/etc.)
+        anim_actual = p.get("animacion")
+        tiene_destino = accion in _ACCIONES_CON_DESTINO_FALLBACK or bool(p.get("destino"))
+        if anim_actual not in animaciones_validas and not tiene_destino:
+            pool_anim = list(_ANIMACIONES_FALLBACK_ACCION.get(accion, ()))
+            for cand in _ANIMACIONES_FALLBACK_EMOCION[emocion]:
+                if cand not in pool_anim:
+                    pool_anim.append(cand)
+            pool_anim = [a for a in pool_anim if a in animaciones_validas] or sorted(animaciones_validas)
+            no_usadas = [a for a in pool_anim if a not in usadas_anim]
+            elegibles = no_usadas or pool_anim
+            elegida = elegibles[(indice_escena + p_idx + _hash_estable(nombre_p, accion)) % len(elegibles)]
+            p["animacion"] = elegida
+            usadas_anim.add(elegida)
+            detalles["animaciones"].append((nombre_p, elegida))
+        elif anim_actual in animaciones_validas:
+            usadas_anim.add(anim_actual)
+
+        personajes_out.append(p)
+
+    copia_escena["personajes"] = personajes_out
+
+    # Fallback de props_escena cuando el guion omite o deja vacía la lista
+    props_existentes = (
+        copia_escena.get("props_escena")
+        or copia_escena.get("objetos_escena")
+        or copia_escena.get("props")
+    )
+    if not (isinstance(props_existentes, list) and props_existentes):
+        from assets.escenarios.metadatos import WAYPOINTS_POR_ESCENARIO
+
+        pool_props = [
+            pr for pr in _PROPS_ESCENA_POR_ESCENARIO.get(esc_canonico, _PROPS_ESCENA_GLOBAL_FALLBACK)
+            if pr in props_escena_validos
+        ]
+        if not pool_props:
+            pool_props = [pr for pr in _PROPS_ESCENA_GLOBAL_FALLBACK if pr in props_escena_validos]
+        wps_esc = list((WAYPOINTS_POR_ESCENARIO.get(esc_canonico) or {}).keys())
+        wps_usados_actores = {
+            str(p.get("waypoint") or "").strip().lower() for p in personajes_out if p.get("waypoint")
+        }
+        wps_libres = [w for w in wps_esc if w not in wps_usados_actores and w != "centro"] or wps_esc or ["derecha", "izquierda"]
+        cantidad = min(2 if len(wps_libres) >= 2 else 1, len(pool_props))
+        props_generados = []
+        for k in range(cantidad):
+            tipo_pr = pool_props[(indice_escena + k) % len(pool_props)]
+            wp_pr = wps_libres[(indice_escena + k) % len(wps_libres)]
+            rot_pr = float(((indice_escena * 17 + k * 45) % 90) - 45)
+            props_generados.append({"tipo": tipo_pr, "waypoint": wp_pr, "rotacion_z": rot_pr})
+        if props_generados:
+            copia_escena["props_escena"] = props_generados
+            detalles["props_escena"] = props_generados
+
+    if any(detalles.values()):
+        print(
+            f"[Fallback variedad] Escena {indice_escena} ({esc_canonico}): "
+            f"exp={detalles['expresiones']}, anim={detalles['animaciones']}, "
+            f"acc={detalles['accesorios']}, props={detalles['props_escena']}"
+        )
+
+    return copia_escena
+
+
 def renderizar_guion():
     dir_proyecto = os.path.dirname(os.path.abspath(__file__))
     cli_opts = parsear_argumentos_cli()
@@ -5558,7 +5909,7 @@ def renderizar_guion():
         ruta_mp4_final = os.path.join(output_dir, f"{nombre_escena}.mp4")
         prefijo_tmp = os.path.join(output_dir, f"_tmp_{nombre_escena}_")
 
-        resumen_cam = escena_cfg.get("planos_camara") or escena_cfg.get("camara", "medio")
+        resumen_cam = escena_cfg.get("plano") or escena_cfg.get("planos_camara") or escena_cfg.get("camara", "medio")
         print(
             f"\n=== Preparando {nombre_escena} "
             f"(escenario={escena_cfg.get('escenario')}, camara={resumen_cam}) ==="
@@ -5577,6 +5928,7 @@ def renderizar_guion():
             frame_fin=f_fin,
         )
         configurar_iluminacion(modo=modo_luz)
+        escena_cfg = aplicar_fallback_variedad_escena(escena_cfg, esc_canonico, idx)
 
         # Registro unificado de entidades enfocables por nombre para el constraint Track To
         objetivos_enfoque = {}
@@ -5598,10 +5950,10 @@ def renderizar_guion():
             )
 
         # 3b. Instanciar props opcionales de ambiente en el escenario ('props_escena' / 'props')
+        props_suelo = []
         props_esc_raw = escena_cfg.get("props_escena") or escena_cfg.get("objetos_escena") or escena_cfg.get("props")
         if isinstance(props_esc_raw, list) and props_esc_raw:
             from assets.escenarios.metadatos import resolver_waypoint_escenario
-            from assets.props import crear_prop
 
             col_props = bpy.data.collections.new("Props_Escena")
             bpy.context.scene.collection.children.link(col_props)
@@ -5631,6 +5983,8 @@ def renderizar_guion():
                     prefijo_nombre=f"PropEsc_{idx_pr}",
                 )
                 if obj_pr is not None:
+                    if obj_pr.location.z <= 0.02:
+                        props_suelo.append(obj_pr)
                     clave_pr = (pr_cfg.get("id") or obj_pr["tipo_prop"]).strip().lower()
                     objetivos_enfoque[clave_pr] = {"tipo": "objeto", "objeto": obj_pr}
 
@@ -5671,41 +6025,60 @@ def renderizar_guion():
                 if (accion == "perseguir") != es_pasada_perseguir:
                     continue
                 emocion = p_cfg.get("emocion", "neutral")
-                animar_personaje(
-                    partes=partes,
-                    accion=accion,
-                    frame_inicio=f_ini,
-                    frame_fin=f_fin,
-                    fps=fps,
-                    cfg_personaje=p_cfg,
-                    esc_canonico=esc_canonico,
-                    objetivos_enfoque=objetivos_enfoque,
-                )
-                animar_expresion_facial(
-                    partes=partes,
-                    emocion=emocion,
-                    accion=accion,
-                    frame_inicio=f_ini,
-                    frame_fin=f_fin,
-                    indice_personaje=p_idx,
-                )
+                animacion = p_cfg.get("animacion")
+                if animacion in dict(listar_animaciones()):
+                    aplicar_animacion(partes, animacion, f_ini, f_fin,
+                                      bucle=animacion not in ("desmayarse", "caer_suelo"))
+                else:
+                    animar_personaje(
+                        partes=partes,
+                        accion=accion,
+                        frame_inicio=f_ini,
+                        frame_fin=f_fin,
+                        fps=fps,
+                        cfg_personaje=p_cfg,
+                        esc_canonico=esc_canonico,
+                        objetivos_enfoque=objetivos_enfoque,
+                    )
+                expresion = p_cfg.get("expresion")
+                if expresion in listar_expresiones():
+                    aplicar_expresion(partes, expresion, frame=f_ini, duracion_transicion=0)
+                else:
+                    animar_expresion_facial(
+                        partes=partes,
+                        emocion=emocion,
+                        accion=accion,
+                        frame_inicio=f_ini,
+                        frame_fin=f_fin,
+                        indice_personaje=p_idx,
+                    )
 
-        # 6. Configurar cámara dinámica o secuencia multicámara
-        configurar_camara_dinamica(
-            nombre_escenario=esc_canonico,
-            preset_camara=escena_cfg.get("camara", "medio"),
-            nombre_enfoque=escena_cfg.get("enfoque"),
-            movimiento=escena_cfg.get("movimiento", "fijo"),
-            objetivos_enfoque=objetivos_enfoque,
-            personajes_cfg=personajes_principales or todos_personajes,
-            mascotas_cfg=mascotas_cfg,
-            frame_inicio=f_ini,
-            frame_fin=f_fin,
-            info_escenario=info_esc,
-            escena_cfg=escena_cfg,
-            fps=fps,
-            indice_escena=idx,
-        )
+        actores = [partes for _, _, partes in instancias_personajes]
+        resolver_colisiones_personajes(actores, frame_inicio=f_ini, frame_fin=f_fin)
+        principales = actores[:len(personajes_principales)] or actores
+        if "plano" in escena_cfg and principales:
+            despejar_props_guion(props_suelo, actores, esc_canonico, f_ini, f_fin)
+            configurar_plano_seguro(escena_cfg, principales, objetivos_enfoque, f_ini, f_fin)
+        else:
+            # 6. Configurar cámara dinámica o secuencia multicámara
+            configurar_camara_dinamica(
+                nombre_escenario=esc_canonico,
+                preset_camara=escena_cfg.get("camara", "medio"),
+                nombre_enfoque=escena_cfg.get("enfoque"),
+                movimiento=escena_cfg.get("movimiento", "fijo"),
+                objetivos_enfoque=objetivos_enfoque,
+                personajes_cfg=personajes_principales or todos_personajes,
+                mascotas_cfg=mascotas_cfg,
+                frame_inicio=f_ini,
+                frame_fin=f_fin,
+                info_escenario=info_esc,
+                escena_cfg=escena_cfg,
+                fps=fps,
+                indice_escena=idx,
+            )
+
+        # El poblador mide la geometría animada y el pasillo de cámara en todos los frames.
+        poblar_escena_props(bpy.context.scene, esc_canonico, semilla=idx)
 
         num_mats = len(bpy.data.materials)
         num_objs = len(bpy.data.objects)

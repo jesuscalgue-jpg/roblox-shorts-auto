@@ -1,0 +1,419 @@
+"""Animación corporal de PersonajeBase en Blender 5.3.
+
+    aplicar_animacion(adulto, "caminar", 1, 48)
+    aplicar_animacion(adulto, "saludar", 49, 96)
+    resolver_colisiones_personajes([adulto, nino], 1, 96)
+
+Usar en tramos libres de otras claves corporales. Para varias trayectorias,
+animar primero a todos y resolver el intervalo completo al final. Las raíces
+son independientes, con escala uniforme positiva y frente local -Y.
+"""
+from collections.abc import Mapping
+from itertools import combinations
+from math import cos, sin, tau, radians, isfinite, hypot
+
+# Duraciones de referencia a 24 fps. Se ajustan a ciclos completos por tramo.
+_CATALOGO = {
+    "caminar": (24, "Paso alterno con balanceo de brazos."),
+    "correr": (14, "Zancada rápida con el torso adelantado."),
+    "correr_panico": (11, "Carrera con aspavientos y miradas nerviosas."),
+    "saltar": (25, "Impulso, vuelo y amortiguación."),
+    "saltar_alegria": (21, "Salto abierto con brazos en V."),
+    "retroceder_miedo": (19, "Pasos atrás con los brazos en guardia."),
+    "caer_suelo": (40, "Tropiezo hacia delante con los brazos extendidos."),
+    "hablar_normal": (32, "Gesticula alternando los brazos."),
+    "hablar_alterado": (18, "Enfatiza con ambos brazos y la cabeza."),
+    "senalar_frente": (41, "Indica el frente con el brazo derecho."),
+    "senalar_arriba": (42, "Levanta el brazo y sigue la dirección con la vista."),
+    "saludar": (18, "Agita el brazo derecho levantado."),
+    "negar_cabeza": (20, "Gira la cabeza de lado a lado."),
+    "asentir": (17, "Inclina la cabeza en señal de acuerdo."),
+    "encogerse_hombros": (32, "Levanta los hombros y abre los brazos."),
+    "pensar_barbilla": (56, "Acerca el brazo al mentón e inclina la cabeza."),
+    "aplaudir": (12, "Junta los extremos de los brazos al frente."),
+    "llamar_mano": (18, "Hace señas hacia sí con un brazo."),
+    "celebrar_brazos_arriba": (20, "Eleva y bombea ambos brazos."),
+    "susto_salto": (28, "Da un respingo hacia arriba y se protege."),
+    "temblar_miedo": (7, "Tiembla con los brazos recogidos."),
+    "taparse_cara": (40, "Cruza los brazos ante los ojos."),
+    "enfadarse_puno": (22, "Sacude un brazo como un puño cerrado."),
+    "reirse_fuerte": (16, "Sacude el torso y echa la cabeza atrás."),
+    "desmayarse": (48, "Se tambalea y cae de espaldas."),
+    "mirar_lados": (46, "Inspecciona ambos lados con una pausa."),
+    "espiar_sigilo": (34, "Avanza despacio, inclinado y vigilante."),
+    "idle_respirar": (72, "Respiración suave en reposo."),
+    "sentado_esperar": (60, "Se sienta en el suelo con las piernas al frente."),
+    "agacharse_esconderse": (50, "Baja la cadera y protege la cabeza."),
+}
+# Distancia local por ciclo. El signo positivo corresponde al frente.
+_PASO = {"caminar": 1.45, "correr": 2.45, "correr_panico": 2.65,
+         "retroceder_miedo": -1.05, "espiar_sigilo": .74}
+_CAIDAS = ("caer_suelo", "desmayarse")
+_PIEZAS = ("torso", "cabeza", "brazo_izq", "brazo_der", "pierna_izq", "pierna_der")
+
+
+def listar_animaciones():
+    """Devuelve pares (nombre, descripción) en orden de categoría."""
+    return [(nombre, datos[1]) for nombre, datos in _CATALOGO.items()]
+
+
+def _raiz(personaje):
+    obj = personaje["root"] if isinstance(personaje, Mapping) else personaje
+    if obj.get("parte") != "root" or obj.parent is not None:
+        raise ValueError("Se necesita la raíz independiente de PersonajeBase")
+    return obj
+
+
+def _rango(inicio, fin):
+    if not isinstance(inicio, int) or not isinstance(fin, int) or fin < inicio:
+        raise ValueError("Se requiere un intervalo entero con inicio <= fin")
+    return range(inicio, fin + 1)
+
+
+def _suave(x):
+    x = max(0., min(1., x))
+    return x*x*(3 - 2*x)
+
+
+def _pose(nombre, fase, bucle):
+    """Ángulos XYZ en grados. X negativa adelanta extremidades, Y abre
+    lateralmente y Z dirige el gesto. Piernas relativas al suelo salvo caídas.
+    """
+    s, c = sin(tau*fase), cos(tau*fase)
+    pulso = (1 - c)/2
+    doble = sin(2*tau*fase)
+    torso = cabeza = izq = der = pi = pd = (0, 0, 0)
+    vuelo = hombros = 0.
+
+    if nombre in _PASO:
+        amplitud, balanceo, inclinacion = {
+            "caminar": (26, 22, 4), "correr": (45, 54, 14),
+            "correr_panico": (51, 60, 17), "retroceder_miedo": (-20, 12, -9),
+            "espiar_sigilo": (17, 18, 24),
+        }[nombre]
+        paso = amplitud*s
+        torso = (inclinacion, 2*c, 5*s)
+        cabeza = (-.6*inclinacion + 2*doble, 0, -4*s)
+        pi, pd = (-paso, 0, 0), (paso, 0, 0)
+        izq, der = (balanceo*s, 5, 0), (-balanceo*s, -5, 0)
+        if nombre == "correr_panico":
+            izq, der = (-150+28*s, -26, 0), (-150-28*s, 26, 0)
+            cabeza = (-23, 5*s, 22*c)
+        elif nombre == "retroceder_miedo":
+            izq, der = (-86+6*c, 0, 12), (-86-6*c, 0, -12)
+            cabeza = (7, 0, 12*s)
+        elif nombre == "espiar_sigilo":
+            cabeza = (-15, 6, 32*c)
+            izq, der = (-64+18*s, 0, 10), (-64-18*s, 0, -10)
+    elif nombre in ("saltar", "saltar_alegria", "susto_salto"):
+        u = max(0., min(1., (fase-.2)/.6))
+        arco = 4*u*(1-u)
+        flex = sin(tau*2.5*min(fase, 1-fase))**2 if not 0 < u < 1 else 0
+        altura, brazo, apertura = {
+            "saltar": (.54, 88, 8), "saltar_alegria": (.76, 158, 32),
+            "susto_salto": (.32, 113, 19),
+        }[nombre]
+        vuelo = altura*arco
+        torso = (26*flex - (17 if nombre == "susto_salto" else 4)*arco, 0, 0)
+        cabeza = (-12*arco, 0, 0)
+        pi, pd = (-38*flex, apertura*arco, 0), (-38*flex, -apertura*arco, 0)
+        izq, der = (32*flex-brazo*arco, -20*arco, 0), (32*flex-brazo*arco, 20*arco, 0)
+    elif nombre in _CAIDAS:
+        frente = nombre == "caer_suelo"
+        giro = _suave((fase-.12)/.42)
+        if bucle:
+            giro *= 1-_suave((fase-.76)/.24)
+        torso = ((90 if frente else -90)*giro, 0 if frente else 12*s*(1-giro), 0)
+        cabeza = (0, 0, 65*giro)
+        izq, der = (0, (156 if frente else 47)*giro, 0), (0, -(156 if frente else 47)*giro, 0)
+        pi = pd = (torso[0], 0, 0)
+    elif nombre == "hablar_normal":
+        cabeza, torso = (5*doble, 2*c, 6*s), (3, 0, 4*s)
+        izq, der = (-32+24*s, 8, 8), (-32-24*s, -8, -8)
+    elif nombre == "hablar_alterado":
+        torso, cabeza = (7+9*pulso, 0, 8*s), (9*doble, 0, -12*s)
+        izq, der = (-75+33*s, 12, -18), (-75-33*s, -12, 18)
+    elif nombre == "senalar_frente":
+        der, cabeza = (-92+3*s, 0, -9), (3, 0, 6)
+    elif nombre == "senalar_arriba":
+        der, cabeza = (-163+4*s, 18, 0), (-30, 0, 15)
+    elif nombre == "saludar":
+        der, cabeza = (-166, 25+23*s, 0), (2, -6, 4*s)
+    elif nombre == "negar_cabeza":
+        cabeza = (3, 2*c, 32*s)
+    elif nombre == "asentir":
+        cabeza = (6+15*s, 0, 0)
+    elif nombre == "encogerse_hombros":
+        hombros = .095*pulso
+        izq, der = (-28, 54*pulso, 0), (-28, -54*pulso, 0)
+        cabeza = (9*pulso, 8*s, 0)
+    elif nombre == "pensar_barbilla":
+        der, cabeza = (-100, 0, -48), (9+4*s, 8, 10)
+        izq = (-34, 0, 27)
+    elif nombre == "aplaudir":
+        cierre = 8+29*pulso
+        izq, der = (-88, 0, cierre), (-88, 0, -cierre)
+        cabeza = (5*pulso, 0, 0)
+    elif nombre == "llamar_mano":
+        der, cabeza = (-92-49*pulso, 0, -17), (9*pulso, 0, 6)
+    elif nombre == "celebrar_brazos_arriba":
+        izq, der = (-158, -35+19*s, 0), (-158, 35-19*s, 0)
+        torso, cabeza = (-6, 8*s, 0), (-10, 0, 0)
+    elif nombre == "temblar_miedo":
+        torso, cabeza = (11, 3*s, 3*c), (-8, -5*s, -5*c)
+        izq, der = (-96+5*s, 0, 29), (-96-5*s, 0, -29)
+    elif nombre == "taparse_cara":
+        izq, der = (-120+2*s, 0, 42), (-120-2*s, 0, -42)
+        cabeza = (9, 0, 0)
+    elif nombre == "enfadarse_puno":
+        torso, cabeza = (11, 0, 6*s), (6, 0, -6*s)
+        der, izq = (-126+27*s, 0, -17), (12, 16, 0)
+    elif nombre == "reirse_fuerte":
+        torso, cabeza = (4+13*s, 4*c, 0), (-20+7*doble, 0, 0)
+        izq, der = (-48, 0, 34), (-48, 0, -34)
+    elif nombre == "mirar_lados":
+        cabeza = (0, 0, 58*sin(1.55*s))
+        torso = (0, 0, 11*s)
+    elif nombre == "idle_respirar":
+        torso, cabeza = (1.7*s, 0, 0), (-1.2*s, 0, 2*c)
+        hombros = .018*s
+    elif nombre == "sentado_esperar":
+        pi = pd = (-90, 0, 0)
+        torso, cabeza = (-6+3*s, 0, 0), (7, 0, 15*s)
+        izq, der = (-16, 9, 0), (-16, -9, 0)
+    elif nombre == "agacharse_esconderse":
+        pi, pd = (-64, 13, 0), (-64, -13, 0)
+        torso, cabeza = (42, 0, 0), (-19, 0, 16*s)
+        izq, der = (-123, 0, 28), (-123, 0, -28)
+    return (torso, cabeza, izq, der, pi, pd), vuelo, hombros
+
+def _apoyo(piezas, grafo):
+    # Vértices con bisel evaluado. La cabeza, el pelo y los brazos también
+    # pueden tocar el suelo durante una caída. Coordenadas relativas a la raíz.
+    from mathutils import Matrix
+    torso = piezas[0]
+    objetos = [torso, *torso.children_recursive]
+    vertices = {}
+    for obj in objetos:
+        if obj.type == "MESH" and not obj.hide_render:
+            mesh = obj.evaluated_get(grafo).data
+            vertices[obj] = [v.co.copy() for v in mesh.vertices]
+
+    def altura():
+        matrices = {torso.parent: Matrix.Identity(4)}
+        def matriz(obj):
+            if obj not in matrices:
+                matrices[obj] = matriz(obj.parent) @ obj.matrix_parent_inverse @ obj.matrix_basis
+            return matrices[obj]
+
+        minimo = 0.
+        for obj, puntos in vertices.items():
+            fila = matriz(obj)[2].copy()
+            eje = fila.xyz
+            minimo = min(minimo, fila.w + min(map(eje.dot, puntos), default=0.))
+        return -minimo
+    return altura
+
+
+def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
+                      intensidad=1.0, bucle=True, personajes_escena=None):
+    """Crea claves absolutas por frame para el diccionario del adulto o un Empty.
+
+    bucle repite el gesto según los fps sin reiniciar el desplazamiento.
+    Sin bucle las caídas terminan en el suelo. Se conserva el rumbo inicial.
+    La intensidad se limita a 1.25 para proteger los pivotes.
+    """
+    import bpy
+    from mathutils import Euler
+
+    if nombre_animacion not in _CATALOGO:
+        raise ValueError(f"Animación desconocida: {nombre_animacion}")
+    if not isfinite(intensidad) or intensidad < 0:
+        raise ValueError("intensidad debe ser finita y no negativa")
+    fuerza = min(1.25, intensidad)
+    frames = _rango(frame_inicio, frame_fin)
+    root = _raiz(personaje)
+    partes = {o.get("parte"): o for o in root.children_recursive}
+    piezas = [partes[k] for k in _PIEZAS]
+    torso = piezas[0]
+    escena = bpy.context.scene
+    cursor = escena.frame_current, escena.frame_subframe
+    duracion = max(1, frame_fin-frame_inicio)
+    fps = escena.render.fps / escena.render.fps_base
+    periodo = _CATALOGO[nombre_animacion][0]*fps/24
+    ciclos = max(1, round(duracion/periodo)) if bucle else 1
+    rampa = min(duracion*.22, fps*.2)
+    caida = nombre_animacion in _CAIDAS
+    try:
+        escena.frame_set(frame_inicio)
+        origen = root.location.copy()
+        rumbo = root.rotation_euler.z
+        avance = _PASO.get(nombre_animacion, 0)*root.scale.x*fuerza*ciclos
+        inicial = [p.rotation_euler.copy() for p in piezas]
+        hombros_ini = [p.location.z-.72 for p in piezas[2:4]]
+        altura = _apoyo(piezas, bpy.context.evaluated_depsgraph_get())
+        for f in frames:
+            t = f-frame_inicio
+            u = t/duracion
+            entrada = _suave(t/rampa)
+            salida = 1 if caida and not bucle else _suave((duracion-t)/rampa)
+            fase = u*ciclos % 1 if bucle else u
+            angulos, vuelo, hombros = _pose(nombre_animacion, fase, bucle)
+            peso = entrada*salida
+            # Limitar los giros de contacto para no sobrepasar el suelo
+            # ni cruzar los brazos en los gestos cerrados.
+            amplitud = min(fuerza, 1.) if caida or nombre_animacion in (
+                "sentado_esperar", "aplaudir", "taparse_cara", "pensar_barbilla"
+            ) else fuerza
+            objetivo = [Euler(tuple(radians(a*amplitud) for a in xyz)) for xyz in angulos]
+            inversa = objetivo[0].to_matrix().transposed()
+            for i in (4, 5):
+                objetivo[i] = (inversa @ objetivo[i].to_matrix()).to_euler('XYZ')
+            for obj, antes, pose in zip(piezas, inicial, objetivo):
+                obj.rotation_euler = tuple((1-entrada)*a + peso*b for a, b in zip(antes, pose))
+                obj.keyframe_insert(data_path="rotation_euler", frame=f)
+            for brazo, dz in zip(piezas[2:4], hombros_ini):
+                brazo.location.z = .72 + dz*(1-entrada) + hombros*peso*fuerza
+                brazo.keyframe_insert(data_path="location", index=2, frame=f)
+            torso.location.z = 0
+            torso.location.z = altura() + vuelo*peso*fuerza
+            torso.keyframe_insert(data_path="location", index=2, frame=f)
+            # Velocidad constante en el centro y aceleración suave en los extremos.
+            a = rampa/duracion
+            progreso = (u*u/(2*a) if u < a else
+                        1-a-(1-u)**2/(2*a) if u > 1-a else u-a/2)
+            d = avance*progreso/(1-a)
+            root.location = (origen.x + d*sin(rumbo), origen.y - d*cos(rumbo), 0)
+            root.rotation_euler = (0, 0, rumbo)
+            root.keyframe_insert(data_path="location", frame=f)
+            root.keyframe_insert(data_path="rotation_euler", frame=f)
+        if personajes_escena is not None:
+            resolver_colisiones_personajes([root, *personajes_escena], frame_inicio, frame_fin)
+    finally:
+        escena.frame_set(cursor[0], subframe=cursor[1])
+
+def _radio(root, mallas):
+    """Disco centrado en los pies que contiene las cajas de la pose mundial."""
+    from mathutils import Vector
+
+    centro = root.matrix_world.translation
+    radio = 0.
+    for obj in mallas:
+        if obj.hide_render:
+            continue
+        matriz = obj.matrix_world
+        for esquina in obj.bound_box:
+            p = matriz @ Vector(esquina)
+            radio = max(radio, hypot(p.x-centro.x, p.y-centro.y))
+    return radio
+
+
+def _separar(pos, limites, anterior):
+    """Proyección simétrica iterativa. En cruces, conservar un plano de
+    separación común entre muestras para que no intercambien lados de golpe.
+    """
+    from mathutils import Vector
+
+    for _ in range(max(80, 12*len(pos)**2)):
+        error = 0.
+        for (i, j), minimo in limites.items():
+            delta = pos[j] - pos[i]
+            eje = delta
+            if anterior is not None:
+                previo = anterior[j] - anterior[i]
+                cambio = delta - previo
+                if cambio.length_squared > 1e-12:
+                    t = max(0., min(1., -previo.dot(cambio)/cambio.length_squared))
+                    eje = previo + t*cambio
+                    # Cuando el destino coincide exactamente con el otro
+                    # centro, incluso t=1 necesita el sentido anterior.
+                    if eje.length < 1e-6 or (eje.length < minimo-1e-6 and t < 1):
+                        eje = previo
+            normal = eje.normalized() if eje.length > 1e-7 else Vector((1., 0.))
+            falta = minimo - delta.dot(normal)
+            if falta > 1e-6:
+                ajuste = normal*((falta+1e-5)/2)
+                pos[i] -= ajuste
+                pos[j] += ajuste
+                error = max(error, falta)
+        if error < 1e-5:
+            return
+    if any((pos[j]-pos[i]).length < m-1e-5 for (i, j), m in limites.items()):
+        raise RuntimeError("No se pudo separar el grupo en el plano XY")
+
+
+def resolver_colisiones_personajes(personajes, frame_inicio=1, frame_fin=None,
+                                   distancia_minima=None, margen_brazos=0.25):
+    """Separa raíces en XY. Por defecto suma los radios animados y el margen
+    mundial. Una distancia explícita reemplaza ese cálculo. Mantiene Z=0,
+    pues el vuelo de esta biblioteca se anima sobre el torso.
+    """
+    import bpy
+    from bpy_extras.anim_utils import action_get_channelbag_for_slot
+
+    escena = bpy.context.scene
+    frames = _rango(frame_inicio, escena.frame_end if frame_fin is None else frame_fin)
+    if distancia_minima is not None and (not isfinite(distancia_minima) or distancia_minima <= 0):
+        raise ValueError("distancia_minima debe ser positiva y finita")
+    if not isfinite(margen_brazos) or margen_brazos < 0:
+        raise ValueError("margen_brazos debe ser finito y no negativo")
+    roots = list(dict.fromkeys(_raiz(p) for p in personajes))
+    if len(roots) < 2:
+        return
+    pares = list(combinations(range(len(roots)), 2))
+    mallas = [[o for o in r.children_recursive if o.type == "MESH"] for r in roots]
+    cursor = escena.frame_current, escena.frame_subframe
+    originales, radios = [], []
+    try:
+        # Leer el tramo completo antes de insertar claves para no contaminar
+        # la interpolación de las trayectorias todavía sin evaluar.
+        for f in frames:
+            escena.frame_set(f)
+            originales.append([r.location.xy.copy() for r in roots])
+            if distancia_minima is None:
+                radios.append([_radio(r, grupo) for r, grupo in zip(roots, mallas)])
+
+        limites = []
+        correcciones = []
+        previo = None
+        for k, puntos in enumerate(originales):
+            # Anticipar extensiones rápidas de brazos a ambos lados del frame.
+            ventana = radios[max(0, k-2):k+3]
+            dist = {(i, j): distancia_minima if distancia_minima is not None else
+                    max(fila[i]+fila[j] for fila in ventana)+margen_brazos
+                    for i, j in pares}
+            limites.append(dist)
+            pos = [p.copy() for p in puntos]
+            _separar(pos, dist, previo)
+            correcciones.append([q-p for p, q in zip(puntos, pos)])
+            previo = pos
+
+        # Suavizar solamente la corrección. Volver a proyectar porque el
+        # filtrado temporal puede reintroducir solapes en cambios de dirección.
+        previo = None
+        for k, f in enumerate(frames):
+            vecinos = range(max(0, k-4), min(len(frames), k+5))
+            pesos = [5-abs(k-h) for h in vecinos]
+            total = sum(pesos)
+            pos = [p.copy() for p in originales[k]]
+            for h, peso in zip(vecinos, pesos):
+                for punto, ajuste in zip(pos, correcciones[h]):
+                    punto += ajuste*(peso/total)
+            _separar(pos, limites[k], previo)
+            for root, punto in zip(roots, pos):
+                root.location = (*punto, 0)
+                root.keyframe_insert(data_path="location", frame=f)
+            previo = pos
+
+        # Evitar sobreoscilación Bézier entre muestras consecutivas.
+        for root in roots:
+            anim = root.animation_data
+            bolsa = action_get_channelbag_for_slot(anim.action, anim.action_slot)
+            for curva in bolsa.fcurves:
+                if curva.data_path == "location":
+                    for clave in curva.keyframe_points:
+                        if frames.start <= clave.co.x < frames.stop-1:
+                            clave.interpolation = 'LINEAR'
+                    curva.update()
+    finally:
+        escena.frame_set(cursor[0], subframe=cursor[1])
