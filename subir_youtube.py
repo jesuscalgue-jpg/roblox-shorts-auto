@@ -22,6 +22,7 @@ CHUNK_SIZE = 8 * 1024 * 1024  # 8 MB
 ESTADOS_PRIVACIDAD_VALIDOS = {"public", "unlisted", "private"}
 CODIGOS_REINTENTO_HTTP = {500, 502, 503, 504}
 MAX_REINTENTOS_SUBIDA = 5
+MAX_TELEGRAM_VIDEO_BYTES = 49 * 1024 * 1024  # 49 MB
 
 
 def obtener_env_requerida(nombre: str) -> str:
@@ -203,6 +204,15 @@ def enviar_video_telegram(
     titulo: str,
     enlace_short: str,
 ) -> None:
+    tamano_bytes = ruta_video.stat().st_size
+    if tamano_bytes > MAX_TELEGRAM_VIDEO_BYTES:
+        tamano_mb = tamano_bytes / (1024 * 1024)
+        print(
+            f"Aviso: '{ruta_video.name}' pesa {tamano_mb:.2f} MB y supera el límite de "
+            f"49 MB para Telegram. Se omite el envío del vídeo."
+        )
+        return
+
     url = f"https://api.telegram.org/bot{token}/sendVideo"
     caption = f"🎬 {titulo}\n🔗 {enlace_short}\n📲 Listo para descargar y subir a TikTok."
 
@@ -262,13 +272,20 @@ def main() -> None:
     )
 
     print("Enviando archivo MP4 a Telegram para TikTok...")
-    enviar_video_telegram(
-        telegram_token,
-        telegram_chat_id,
-        RUTA_VIDEO,
-        metadata["title"],
-        enlace_short,
-    )
+    try:
+        enviar_video_telegram(
+            telegram_token,
+            telegram_chat_id,
+            RUTA_VIDEO,
+            metadata["title"],
+            enlace_short,
+        )
+    except Exception as e:
+        err_seguro = sanitizar_mensaje_sensible(e, telegram_token, telegram_chat_id)
+        print(
+            f"Aviso: No se pudo enviar el vídeo MP4 a Telegram ({err_seguro}). "
+            f"Se continúa con el flujo."
+        )
 
     print("Proceso finalizado correctamente.")
 
