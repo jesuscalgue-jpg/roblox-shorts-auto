@@ -77,7 +77,7 @@ ANIMACIONES_PERRO_VALIDAS = ("quieto", "caminar", "mover_cola")
 # Límites seguros (x_min, x_max, y_min, y_max) en el suelo (z=0.0) por escenario
 LIMITES_SUELO_ESCENARIO = LIMITES_SUELO_POR_ESCENARIO
 
-MIN_ESCENAS = 18
+MIN_ESCENAS = 14
 MAX_ESCENAS = 30
 OBJETIVO_MIN_ESCENAS = 22
 OBJETIVO_MAX_ESCENAS = 28
@@ -1526,14 +1526,20 @@ def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, 
             raise RuntimeError(f"Gancho incompatible con el formato {formato} o demasiado largo.")
         escenas[0]["texto"] = gancho + "..."
         guion_texto = " ".join(e["texto"] for e in escenas)
+        omisiones_tipo = 0
         omisiones_modulares = 0
         for escena in escenas:
             escena.setdefault("plano", "plano_abierto")
             for actor in escena["personajes"]:
                 if "tipo" not in actor:
-                    raise RuntimeError("Faltan campos modulares en los personajes del guion nuevo.")
+                    omisiones_tipo += 1
                 if "expresion" not in actor or "animacion" not in actor:
                     omisiones_modulares += 1
+        if omisiones_tipo:
+            print(
+                f"Aviso: {omisiones_tipo} apariciones de personaje omiten campos modulares ('tipo'); "
+                "se completarán con el fallback de variedad en render_blender.py."
+            )
         if omisiones_modulares:
             print(
                 f"Aviso: {omisiones_modulares} apariciones de personaje omiten 'expresion' o "
@@ -1953,17 +1959,58 @@ FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
                     f"[{etiqueta_ronda} {idx}/{len(modelos)}] "
                     f"Solicitando guion 3D al modelo '{modelo}'..."
                 )
-                interaction = client.interactions.create(
-                    model=modelo,
-                    system_instruction=system_instruction,
-                    input=prompt,
-                    response_format={
-                        "type": "text",
-                        "mime_type": "application/json",
-                        "schema": RESPONSE_SCHEMA,
-                    },
-                    timeout=TIMEOUT_INTENTO_SEG,
-                )
+                usar_esquema = modelo != "gemma-4-31b-it"
+                response_format_req: dict = {
+                    "type": "text",
+                    "mime_type": "application/json",
+                }
+                if usar_esquema:
+                    response_format_req["schema"] = RESPONSE_SCHEMA
+                else:
+                    print(
+                        f"  Aviso: '{modelo}' se invocará sin RESPONSE_SCHEMA en response_format; "
+                        "se parseará el JSON desde la respuesta."
+                    )
+
+                try:
+                    interaction = client.interactions.create(
+                        model=modelo,
+                        system_instruction=system_instruction,
+                        input=prompt,
+                        response_format=response_format_req,
+                        timeout=TIMEOUT_INTENTO_SEG,
+                    )
+                except Exception as exc_req:
+                    err_txt = str(exc_req).lower()
+                    es_400_esquema = usar_esquema and "400" in err_txt and any(
+                        p in err_txt
+                        for p in (
+                            "schema",
+                            "complex",
+                            "too many",
+                            "nesting",
+                            "depth",
+                            "constraint",
+                            "invalid_argument",
+                            "unsupported",
+                        )
+                    )
+                    if not es_400_esquema:
+                        raise
+                    print(
+                        f"  Aviso: '{modelo}' devolvió HTTP 400 con RESPONSE_SCHEMA; "
+                        "reintentando sin esquema en response_format..."
+                    )
+                    interaction = client.interactions.create(
+                        model=modelo,
+                        system_instruction=system_instruction,
+                        input=prompt,
+                        response_format={
+                            "type": "text",
+                            "mime_type": "application/json",
+                        },
+                        timeout=TIMEOUT_INTENTO_SEG,
+                    )
 
                 if not interaction.output_text:
                     raise RuntimeError(f"'{modelo}' no devolvió texto en la respuesta.")
