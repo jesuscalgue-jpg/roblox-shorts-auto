@@ -1,1069 +1,134 @@
 [
   {
     "id": "escena_1",
-    "texto": "En este pueblo cada vez que alguien hace el pino, el suelo se ilumina en azul...",
+    "texto": "En este pueblo todo el mundo camina como un robot mecanizado menos yo...",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
     "camara": "plano_general",
-    "enfoque": "abuelita",
-    "movimiento": "fijo",
-    "duracion": 4.833333,
+    "enfoque": "vecino_1",
+    "movimiento": "zoom_dramatico",
+    "duracion": 4.416667,
     "personajes": [
       {
-        "pelo": "coleta",
+        "pelo": "calvo_viejo",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#F59E0B",
-          "mat_pantalon": "#1F2937",
-          "mat_pelo": "#6B7280",
-          "mat_accesorio": "#D1D5DB"
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#222222",
+          "mat_pantalon": "#555555",
+          "mat_pelo": "#CCCCCC",
+          "mat_accesorio": "#FFFFFF"
         },
         "tipo": "adulto",
         "color_pelo": "gris_canoso",
-        "accesorios": [
-          {
-            "nombre": "bufanda",
-            "color": "#D1D5DB"
-          },
-          {
-            "nombre": "sombrero_elegante",
-            "color": "#374151"
-          }
-        ],
-        "nombre": "abuelita",
+        "accesorios": [],
+        "nombre": "vecino_1",
         "posicion": [
-          -3.6,
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "neutral",
+        "animacion": "paso_robot"
+      },
+      {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#8D5524",
+          "mat_camiseta": "#333333",
+          "mat_pantalon": "#666666",
+          "mat_pelo": "#000000",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "negro",
+        "accesorios": [],
+        "nombre": "vecino_2",
+        "posicion": [
+          4.2,
           1.4,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "hablar",
-        "emocion": "sorprendido",
-        "expresion": "sorprendido",
-        "animacion": "andar_haciendo_el_pino"
+        "emocion": "neutral",
+        "expresion": "neutral",
+        "animacion": "paso_robot"
       }
     ],
-    "plano": "plano_general_amplio",
+    "tipo_plano": "plano_general",
+    "objetivo_camara": "vecino_1",
     "props_escena": [
       {
-        "tipo": "cartel_texto",
+        "tipo": "farola",
         "posicion": [
           -3.6,
           1.4,
           0.0
         ],
-        "rotacion_z": 0.0,
-        "texto": "PINO"
+        "rotacion_z": 0.0
       }
     ],
-    "vecinos": 11,
+    "vecinos": 10,
+    "animaciones_nuevas": [
+      {
+        "es_desplazamiento": true,
+        "velocidad_aprox": 1.1,
+        "slug": "paso_robot",
+        "descripcion": "Marcha rígida"
+      }
+    ],
+    "plano": "plano_general",
     "audio": "voz_escena_1.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.006,
-        "texto": "En este pueblo cada"
+        "fin": 1.017,
+        "texto": "En este pueblo todo"
       },
       {
-        "inicio": 1.021,
-        "fin": 1.865,
-        "texto": "vez que alguien hace"
+        "inicio": 1.032,
+        "fin": 1.921,
+        "texto": "el mundo camina como"
       },
       {
-        "inicio": 1.88,
-        "fin": 2.304,
-        "texto": "el pino,"
+        "inicio": 1.936,
+        "fin": 2.959,
+        "texto": "un robot mecanizado"
       },
       {
-        "inicio": 2.561,
-        "fin": 3.495,
-        "texto": "el suelo se ilumina"
-      },
-      {
-        "inicio": 3.51,
-        "fin": 3.996,
-        "texto": "en azul..."
+        "inicio": 2.974,
+        "fin": 3.539,
+        "texto": "menos yo..."
       }
     ]
   },
   {
     "id": "escena_2",
-    "texto": "Una anciana hace el pino y una luz azul vibra bajo sus pies.",
-    "tipo_voz": "personaje",
-    "escenario": "pueblo",
-    "camara": "plano_general",
-    "enfoque": "abuelita",
-    "movimiento": "fijo",
-    "duracion": 3.958333,
-    "personajes": [
-      {
-        "pelo": "coleta",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#F59E0B",
-          "mat_pantalon": "#1F2937",
-          "mat_pelo": "#6B7280",
-          "mat_accesorio": "#D1D5DB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "gris_canoso",
-        "accesorios": [
-          {
-            "nombre": "bufanda",
-            "color": "#D1D5DB"
-          },
-          {
-            "nombre": "sombrero_elegante",
-            "color": "#374151"
-          }
-        ],
-        "nombre": "abuelita",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "feliz_abierta",
-        "animacion": "andar_haciendo_el_pino"
-      }
-    ],
-    "plano": "plano_abierto",
-    "hablante": "abuelita",
-    "vecinos": 11,
-    "audio": "voz_escena_2.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.1,
-        "fin": 1.023,
-        "texto": "Una anciana hace el"
-      },
-      {
-        "inicio": 1.038,
-        "fin": 1.714,
-        "texto": "pino y una luz"
-      },
-      {
-        "inicio": 1.729,
-        "fin": 3.109,
-        "texto": "azul vibra bajo sus pies."
-      }
-    ]
-  },
-  {
-    "id": "escena_3",
-    "texto": "El vendedor del mercado también hace el pino, lanzando una moneda al aire.",
-    "tipo_voz": "personaje",
-    "escenario": "tienda",
-    "camara": "plano_general",
-    "enfoque": "vendedor",
-    "movimiento": "fijo",
-    "duracion": 4.583333,
-    "personajes": [
-      {
-        "pelo": "rizado",
-        "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#F8FAFC",
-          "mat_pantalon": "#334155",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#0EA5E9"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [
-          {
-            "nombre": "gafas_normales",
-            "color": "#111827"
-          },
-          {
-            "nombre": "chaleco",
-            "color": "#0EA5E9"
-          }
-        ],
-        "nombre": "vendedor",
-        "posicion": [
-          1.5,
-          -1.55,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "animacion": "andar_haciendo_el_pino"
-      }
-    ],
-    "plano": "plano_medio_amplio",
-    "hablante": "vendedor",
-    "props_escena": [
-      {
-        "tipo": "dinero",
-        "posicion": [
-          1.5,
-          -1.55,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "audio": "voz_escena_3.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.097,
-        "fin": 1.165,
-        "texto": "El vendedor del mercado"
-      },
-      {
-        "inicio": 1.18,
-        "fin": 2.106,
-        "texto": "también hace el pino,"
-      },
-      {
-        "inicio": 2.363,
-        "fin": 3.742,
-        "texto": "lanzando una moneda al aire."
-      }
-    ]
-  },
-  {
-    "id": "escena_4",
-    "texto": "Un niño con mochila corre haciendo el pino por la gran calle.",
-    "tipo_voz": "personaje",
-    "escenario": "gran_calle",
-    "camara": "plano_general",
-    "enfoque": "niño",
-    "movimiento": "fijo",
-    "duracion": 3.708333,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#3B82F6",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda",
-            "color": "#2563EB"
-          },
-          {
-            "nombre": "gorra_atras",
-            "color": "#DC2626"
-          }
-        ],
-        "nombre": "niño",
-        "posicion": [
-          -4.45,
-          3.2,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "andar_haciendo_el_pino"
-      }
-    ],
-    "plano": "plano_abierto",
-    "hablante": "niño",
-    "vecinos": 11,
-    "audio": "voz_escena_4.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.097,
-        "fin": 1.031,
-        "texto": "Un niño con mochila"
-      },
-      {
-        "inicio": 1.046,
-        "fin": 1.935,
-        "texto": "corre haciendo el pino"
-      },
-      {
-        "inicio": 1.95,
-        "fin": 2.883,
-        "texto": "por la gran calle."
-      }
-    ]
-  },
-  {
-    "id": "escena_5",
-    "texto": "El perro del pueblo también hace el pino, meneando la cola.",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "camara": "plano_general",
-    "enfoque": "perro",
-    "movimiento": "fijo",
-    "duracion": 3.958333,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#F59E0B",
-          "mat_pantalon": "#1F2937",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [],
-        "nombre": "perro",
-        "posicion": [
-          0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "feliz_abierta"
-      }
-    ],
-    "plano": "plano_general_amplio",
-    "vecinos": 11,
-    "audio": "voz_escena_5.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.984,
-        "texto": "El perro del pueblo"
-      },
-      {
-        "inicio": 0.999,
-        "fin": 1.947,
-        "texto": "también hace el pino,"
-      },
-      {
-        "inicio": 2.182,
-        "fin": 3.092,
-        "texto": "meneando la cola."
-      }
-    ]
-  },
-  {
-    "id": "escena_6",
-    "texto": "Nuestro protagonista camina con una caja misteriosa en las manos, sin hacer el pino.",
+    "texto": "Todos se mueven de forma sincronizada y rígida por la calle central.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
     "camara": "plano_general",
-    "enfoque": "prota",
-    "movimiento": "fijo",
-    "duracion": 5.208333,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F9D5A7",
-          "mat_camiseta": "#EF4444",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#D97706",
-          "mat_accesorio": "#FFD700"
-        },
-        "tipo": "adulto",
-        "color_pelo": "rubio",
-        "accesorios": [
-          {
-            "nombre": "corona",
-            "color": "#FFD700"
-          }
-        ],
-        "nombre": "prota",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "caminar",
-        "emocion": "neutral",
-        "expresion": "preocupado",
-        "animacion": "caminar",
-        "prop_mano": "caja_misteriosa"
-      }
-    ],
-    "plano": "plano_elevado",
-    "props_escena": [
-      {
-        "tipo": "caja_misteriosa",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "vecinos": 11,
-    "audio": "voz_escena_6.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.028,
-        "texto": "Nuestro protagonista"
-      },
-      {
-        "inicio": 1.043,
-        "fin": 2.033,
-        "texto": "camina con una caja"
-      },
-      {
-        "inicio": 2.048,
-        "fin": 3.142,
-        "texto": "misteriosa en las manos,"
-      },
-      {
-        "inicio": 3.354,
-        "fin": 4.342,
-        "texto": "sin hacer el pino."
-      }
-    ]
-  },
-  {
-    "id": "escena_7",
-    "texto": "Los vecinos miran al prota y se preguntan qué guarda dentro.",
-    "tipo_voz": "personaje",
-    "escenario": "pueblo",
-    "camara": "plano_general",
-    "enfoque": "vendedor",
-    "movimiento": "fijo",
-    "duracion": 3.666667,
-    "personajes": [
-      {
-        "pelo": "rizado",
-        "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#F8FAFC",
-          "mat_pantalon": "#334155",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#0EA5E9"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [
-          {
-            "nombre": "gafas_normales",
-            "color": "#111827"
-          },
-          {
-            "nombre": "chaleco",
-            "color": "#0EA5E9"
-          }
-        ],
-        "nombre": "vendedor",
-        "posicion": [
-          -3.6,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "mirar_lados",
-        "emocion": "sorprendido",
-        "expresion": "sorprendido",
-        "animacion": "mirar_lados"
-      }
-    ],
-    "plano": "plano_abierto",
-    "hablante": "vendedor",
-    "vecinos": 11,
-    "audio": "voz_escena_7.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.097,
-        "fin": 1.042,
-        "texto": "Los vecinos miran al"
-      },
-      {
-        "inicio": 1.057,
-        "fin": 1.946,
-        "texto": "prota y se preguntan"
-      },
-      {
-        "inicio": 1.961,
-        "fin": 2.827,
-        "texto": "qué guarda dentro."
-      }
-    ]
-  },
-  {
-    "id": "escena_8",
-    "texto": "El niño se acerca y le ofrece ayudar a abrirla.",
-    "tipo_voz": "personaje",
-    "escenario": "pueblo",
-    "camara": "plano_general",
-    "enfoque": "niño",
-    "movimiento": "fijo",
-    "duracion": 3.333333,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#3B82F6",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda",
-            "color": "#2563EB"
-          },
-          {
-            "nombre": "gorra_atras",
-            "color": "#DC2626"
-          }
-        ],
-        "nombre": "niño",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "saludar",
-        "emocion": "neutral",
-        "expresion": "sonrisa_suave",
-        "animacion": "saludar"
-      }
-    ],
-    "plano": "plano_elevado",
-    "hablante": "niño",
-    "vecinos": 11,
-    "audio": "voz_escena_8.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.097,
-        "fin": 1.042,
-        "texto": "El niño se acerca"
-      },
-      {
-        "inicio": 1.057,
-        "fin": 1.846,
-        "texto": "y le ofrece ayudar"
-      },
-      {
-        "inicio": 1.861,
-        "fin": 2.47,
-        "texto": "a abrirla."
-      }
-    ]
-  },
-  {
-    "id": "escena_9",
-    "texto": "El perro ladra y se sube al escenario, intentando hacer el pino sobre la caja.",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "camara": "plano_general",
-    "enfoque": "perro",
-    "movimiento": "fijo",
-    "duracion": 5.083333,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#F59E0B",
-          "mat_pantalon": "#1F2937",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [],
-        "nombre": "perro",
-        "posicion": [
-          0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral"
-      }
-    ],
-    "plano": "plano_abierto",
-    "vecinos": 11,
-    "audio": "voz_escena_9.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.939,
-        "texto": "El perro ladra y"
-      },
-      {
-        "inicio": 0.954,
-        "fin": 1.981,
-        "texto": "se sube al escenario,"
-      },
-      {
-        "inicio": 2.226,
-        "fin": 3.417,
-        "texto": "intentando hacer el pino"
-      },
-      {
-        "inicio": 3.432,
-        "fin": 4.231,
-        "texto": "sobre la caja."
-      }
-    ]
-  },
-  {
-    "id": "escena_10",
-    "texto": "Al tocar la caja, una luz roja se activa y el prota se queda paralizado.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "camara": "plano_general",
-    "enfoque": "prota",
-    "movimiento": "fijo",
-    "duracion": 4.958333,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F9D5A7",
-          "mat_camiseta": "#EF4444",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#D97706",
-          "mat_accesorio": "#FFD700"
-        },
-        "tipo": "adulto",
-        "color_pelo": "rubio",
-        "accesorios": [
-          {
-            "nombre": "corona",
-            "color": "#FFD700"
-          }
-        ],
-        "nombre": "prota",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "asustado",
-        "animacion": "congelarse",
-        "prop_mano": "caja_misteriosa"
-      }
-    ],
-    "plano": "primer_plano",
-    "vecinos": 11,
-    "audio": "voz_escena_10.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.021,
-        "texto": "Al tocar la caja,"
-      },
-      {
-        "inicio": 1.322,
-        "fin": 2.033,
-        "texto": "una luz roja se"
-      },
-      {
-        "inicio": 2.048,
-        "fin": 2.993,
-        "texto": "activa y el prota"
-      },
-      {
-        "inicio": 3.008,
-        "fin": 4.108,
-        "texto": "se queda paralizado."
-      }
-    ]
-  },
-  {
-    "id": "escena_11",
-    "texto": "Los vecinos se acercan, temen que la caja explote si no hacen el pino.",
-    "tipo_voz": "personaje",
-    "escenario": "pueblo",
-    "camara": "plano_general",
-    "enfoque": "abuelita",
-    "movimiento": "fijo",
-    "duracion": 4.416667,
-    "personajes": [
-      {
-        "pelo": "coleta",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#F59E0B",
-          "mat_pantalon": "#1F2937",
-          "mat_pelo": "#6B7280",
-          "mat_accesorio": "#D1D5DB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "gris_canoso",
-        "accesorios": [
-          {
-            "nombre": "bufanda",
-            "color": "#D1D5DB"
-          },
-          {
-            "nombre": "sombrero_elegante",
-            "color": "#374151"
-          }
-        ],
-        "nombre": "abuelita",
-        "posicion": [
-          -3.6,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "mirar_lados",
-        "emocion": "neutral",
-        "expresion": "preocupado",
-        "animacion": "mirar_lados"
-      }
-    ],
-    "plano": "plano_general_amplio",
-    "hablante": "abuelita",
-    "vecinos": 11,
-    "audio": "voz_escena_11.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.1,
-        "fin": 1.283,
-        "texto": "Los vecinos se acercan,"
-      },
-      {
-        "inicio": 1.473,
-        "fin": 2.127,
-        "texto": "temen que la caja"
-      },
-      {
-        "inicio": 2.142,
-        "fin": 2.998,
-        "texto": "explote si no hacen"
-      },
-      {
-        "inicio": 3.013,
-        "fin": 3.589,
-        "texto": "el pino."
-      }
-    ]
-  },
-  {
-    "id": "escena_12",
-    "texto": "El prota, decidido, suelta la caja y se lanza a hacer el pino.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "camara": "plano_general",
-    "enfoque": "prota",
-    "movimiento": "fijo",
-    "duracion": 4.666667,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F9D5A7",
-          "mat_camiseta": "#EF4444",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#D97706",
-          "mat_accesorio": "#FFD700"
-        },
-        "tipo": "adulto",
-        "color_pelo": "rubio",
-        "accesorios": [
-          {
-            "nombre": "corona",
-            "color": "#FFD700"
-          }
-        ],
-        "nombre": "prota",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "animacion": "hacer_el_pino"
-      }
-    ],
-    "plano": "plano_elevado",
-    "vecinos": 11,
-    "audio": "voz_escena_12.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.619,
-        "texto": "El prota,"
-      },
-      {
-        "inicio": 0.876,
-        "fin": 2.401,
-        "texto": "decidido, suelta la caja"
-      },
-      {
-        "inicio": 2.416,
-        "fin": 3.06,
-        "texto": "y se lanza a"
-      },
-      {
-        "inicio": 3.075,
-        "fin": 3.84,
-        "texto": "hacer el pino."
-      }
-    ]
-  },
-  {
-    "id": "escena_13",
-    "texto": "Al tocar el suelo, la luz roja se apaga y todos aplauden.",
-    "tipo_voz": "personaje",
-    "escenario": "pueblo",
-    "camara": "plano_general",
-    "enfoque": "vendedor",
-    "movimiento": "fijo",
-    "duracion": 4.125,
-    "personajes": [
-      {
-        "pelo": "rizado",
-        "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#F8FAFC",
-          "mat_pantalon": "#334155",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#0EA5E9"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [
-          {
-            "nombre": "gafas_normales",
-            "color": "#111827"
-          },
-          {
-            "nombre": "chaleco",
-            "color": "#0EA5E9"
-          }
-        ],
-        "nombre": "vendedor",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "feliz_abierta",
-        "animacion": "aplaudir"
-      }
-    ],
-    "plano": "plano_abierto",
-    "hablante": "vendedor",
-    "vecinos": 11,
-    "audio": "voz_escena_13.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.097,
-        "fin": 1.012,
-        "texto": "Al tocar el suelo,"
-      },
-      {
-        "inicio": 1.236,
-        "fin": 1.935,
-        "texto": "la luz roja se"
-      },
-      {
-        "inicio": 1.95,
-        "fin": 3.262,
-        "texto": "apaga y todos aplauden."
-      }
-    ]
-  },
-  {
-    "id": "escena_14",
-    "texto": "El perro ahora hace el pino al lado de la caja caída, feliz.",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "camara": "plano_general",
-    "enfoque": "perro",
-    "movimiento": "fijo",
-    "duracion": 4.291667,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#F59E0B",
-          "mat_pantalon": "#1F2937",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [],
-        "nombre": "perro",
-        "posicion": [
-          0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "feliz_abierta"
-      }
-    ],
-    "plano": "plano_elevado",
-    "vecinos": 11,
-    "audio": "voz_escena_14.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.062,
-        "texto": "El perro ahora hace"
-      },
-      {
-        "inicio": 1.077,
-        "fin": 1.731,
-        "texto": "el pino al lado"
-      },
-      {
-        "inicio": 1.746,
-        "fin": 2.673,
-        "texto": "de la caja caída,"
-      },
-      {
-        "inicio": 2.885,
-        "fin": 3.427,
-        "texto": "feliz."
-      }
-    ]
-  },
-  {
-    "id": "escena_15",
-    "texto": "El niño celebra con una pelota que rebota mientras todos hacen el pino.",
-    "tipo_voz": "personaje",
-    "escenario": "parque",
-    "camara": "plano_general",
-    "enfoque": "niño",
+    "enfoque": "vecino_3",
     "movimiento": "fijo",
     "duracion": 4.208333,
     "personajes": [
       {
         "pelo": "flequillo",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#3B82F6",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#444444",
+          "mat_pantalon": "#777777",
+          "mat_pelo": "#FFD700",
+          "mat_accesorio": "#FFFFFF"
         },
         "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda",
-            "color": "#2563EB"
-          },
-          {
-            "nombre": "gorra_atras",
-            "color": "#DC2626"
-          }
-        ],
-        "nombre": "niño",
-        "posicion": [
-          -2.35,
-          1.2,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "risa_carcajada",
-        "animacion": "celebrar_saltando",
-        "prop_mano": "pelota"
-      }
-    ],
-    "plano": "plano_abierto",
-    "hablante": "niño",
-    "props_escena": [
-      {
-        "tipo": "pelota",
-        "posicion": [
-          -2.35,
-          1.2,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "vecinos": 11,
-    "audio": "voz_escena_15.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.097,
-        "fin": 1.02,
-        "texto": "El niño celebra con"
-      },
-      {
-        "inicio": 1.035,
-        "fin": 1.957,
-        "texto": "una pelota que rebota"
-      },
-      {
-        "inicio": 1.972,
-        "fin": 2.906,
-        "texto": "mientras todos hacen el"
-      },
-      {
-        "inicio": 2.921,
-        "fin": 3.396,
-        "texto": "pino."
-      }
-    ]
-  },
-  {
-    "id": "escena_16",
-    "texto": "Al final, la cámara se eleva mostrando al pueblo entero en pinos sincronizados.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "camara": "plano_general",
-    "enfoque": "protagonista",
-    "movimiento": "fijo",
-    "duracion": 5.083333,
-    "personajes": [
-      {
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#EAB308",
-          "mat_pantalon": "#1F2937",
-          "mat_pelo": "#5C3A21"
-        },
-        "nombre": "protagonista",
+        "color_pelo": "rubio",
+        "accesorios": [],
+        "nombre": "vecino_3",
         "posicion": [
           0.2,
           0.65,
@@ -1071,69 +136,489 @@
         ],
         "rotacion_z": 0.0,
         "accion": "hablar",
-        "emocion": "sorprendido"
+        "emocion": "neutral",
+        "expresion": "neutral",
+        "animacion": "paso_robot"
+      },
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          4.2,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "sorprendido"
       }
     ],
-    "plano": "plano_elevado",
-    "vecinos": 11,
-    "audio": "voz_escena_16.mp3",
+    "tipo_plano": "plano_medio",
+    "objetivo_camara": "vecino_3",
+    "vecinos": 10,
+    "plano": "plano_medio",
+    "audio": "voz_escena_2.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.608,
-        "texto": "Al final,"
+        "fin": 0.794,
+        "texto": "Todos se mueven de"
       },
       {
-        "inicio": 0.909,
-        "fin": 1.743,
-        "texto": "la cámara se eleva"
+        "inicio": 0.809,
+        "fin": 1.865,
+        "texto": "forma sincronizada y"
       },
       {
-        "inicio": 1.758,
-        "fin": 2.535,
-        "texto": "mostrando al pueblo"
+        "inicio": 1.88,
+        "fin": 2.825,
+        "texto": "rígida por la calle"
       },
       {
-        "inicio": 2.55,
-        "fin": 3.327,
-        "texto": "entero en pinos"
-      },
-      {
-        "inicio": 3.342,
-        "fin": 4.219,
-        "texto": "sincronizados."
+        "inicio": 2.84,
+        "fin": 3.382,
+        "texto": "central."
       }
     ]
   },
   {
-    "id": "escena_17",
-    "texto": "¿Qué llevaba la caja? Un trozo de pastel que todos querían compartir.",
+    "id": "escena_3",
+    "texto": "Intento imitar su marcha pero mis rodillas simplemente no funcionan igual.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
     "camara": "plano_general",
-    "enfoque": "prota",
+    "enfoque": "yo",
     "movimiento": "fijo",
-    "duracion": 5.125,
+    "duracion": 4.583333,
     "personajes": [
       {
         "pelo": "largo_recto",
         "materiales": {
-          "mat_piel": "#F9D5A7",
-          "mat_camiseta": "#EF4444",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#D97706",
-          "mat_accesorio": "#FFD700"
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
         },
         "tipo": "adulto",
-        "color_pelo": "rubio",
-        "accesorios": [
-          {
-            "nombre": "corona",
-            "color": "#FFD700"
-          }
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
         ],
-        "nombre": "prota",
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "preocupado",
+        "animacion": "paso_robot"
+      }
+    ],
+    "tipo_plano": "detalle",
+    "objetivo_camara": "yo",
+    "mascotas": [
+      {
+        "nombre": "perro",
+        "posicion": [
+          2.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "escala": 1.0,
+        "color_pelaje": "#888888",
+        "color_collar": "#FF0000",
+        "animacion": "quieto"
+      }
+    ],
+    "vecinos": 11,
+    "plano": "detalle",
+    "audio": "voz_escena_3.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.307,
+        "texto": "Intento imitar su marcha"
+      },
+      {
+        "inicio": 1.322,
+        "fin": 2.077,
+        "texto": "pero mis rodillas"
+      },
+      {
+        "inicio": 2.092,
+        "fin": 3.316,
+        "texto": "simplemente no funcionan"
+      },
+      {
+        "inicio": 3.331,
+        "fin": 3.728,
+        "texto": "igual."
+      }
+    ]
+  },
+  {
+    "id": "escena_4",
+    "texto": "Es realmente agotador intentar seguir el ritmo de estos extraños habitantes.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "fijo",
+    "duracion": 4.791667,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "nervioso",
+        "animacion": "caer_suelo"
+      }
+    ],
+    "tipo_plano": "plano_entero",
+    "objetivo_camara": "yo",
+    "props_nuevos": [
+      {
+        "nombre_slug": "engranaje_roto",
+        "descripcion": "Engranaje metálico",
+        "tamano_aprox_metros": 0.1,
+        "color_principal": "#AAAAAA",
+        "ubicacion": "suelo"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "engranaje_roto",
+        "waypoint": "derecha"
+      }
+    ],
+    "vecinos": [
+      {
+        "nombre": "vecino_4",
+        "accion": "mirar_lados",
+        "emocion": "neutral",
+        "animacion": "mirar_lados"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "plano": "plano_entero",
+    "audio": "voz_escena_4.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.129,
+        "texto": "Es realmente agotador"
+      },
+      {
+        "inicio": 1.144,
+        "fin": 2.334,
+        "texto": "intentar seguir el ritmo"
+      },
+      {
+        "inicio": 2.349,
+        "fin": 3.272,
+        "texto": "de estos extraños"
+      },
+      {
+        "inicio": 3.287,
+        "fin": 3.974,
+        "texto": "habitantes."
+      }
+    ]
+  },
+  {
+    "id": "escena_5",
+    "texto": "Oye, ¿por qué no te mueves como nosotros en este pueblo?",
+    "tipo_voz": "personaje",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "vecino_1",
+    "movimiento": "fijo",
+    "duracion": 3.625,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#222222",
+          "mat_pantalon": "#555555",
+          "mat_pelo": "#CCCCCC",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "gris_canoso",
+        "accesorios": [],
+        "nombre": "vecino_1",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "sospecha",
+        "animacion": "hablar_normal"
+      },
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          4.2,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "confundido"
+      }
+    ],
+    "tipo_plano": "plano_medio",
+    "objetivo_camara": "vecino_1",
+    "hablante": "vecino_1",
+    "vecinos": 10,
+    "plano": "plano_medio",
+    "audio": "voz_escena_5.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.1,
+        "fin": 1.078,
+        "texto": "Oye, ¿por qué no"
+      },
+      {
+        "inicio": 1.093,
+        "fin": 2.049,
+        "texto": "te mueves como nosotros"
+      },
+      {
+        "inicio": 2.064,
+        "fin": 2.785,
+        "texto": "en este pueblo?"
+      }
+    ]
+  },
+  {
+    "id": "escena_6",
+    "texto": "No sé, mi cuerpo simplemente no logra captar la señal mecánica.",
+    "tipo_voz": "personaje",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "fijo",
+    "duracion": 4.416667,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "triste",
+        "animacion": "hablar_alterado"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "objetivo_camara": "yo",
+    "hablante": "yo",
+    "vecinos": 11,
+    "plano": "primer_plano",
+    "audio": "voz_escena_6.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.1,
+        "fin": 0.58,
+        "texto": "No sé,"
+      },
+      {
+        "inicio": 0.837,
+        "fin": 1.96,
+        "texto": "mi cuerpo simplemente no"
+      },
+      {
+        "inicio": 1.975,
+        "fin": 2.875,
+        "texto": "logra captar la señal"
+      },
+      {
+        "inicio": 2.89,
+        "fin": 3.566,
+        "texto": "mecánica."
+      }
+    ]
+  },
+  {
+    "id": "escena_7",
+    "texto": "Parece que alguien dejó de recibir la actualización del sistema central.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "vecino_1",
+    "movimiento": "zoom_in",
+    "duracion": 4.333333,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#222222",
+          "mat_pantalon": "#555555",
+          "mat_pelo": "#CCCCCC",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "gris_canoso",
+        "accesorios": [],
+        "nombre": "vecino_1",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "sorprendido",
+        "animacion": "senalar_arriba"
+      }
+    ],
+    "tipo_plano": "detalle",
+    "objetivo_camara": "vecino_1",
+    "vecinos": [
+      {
+        "nombre": "v1",
+        "accion": "hablar",
+        "emocion": "neutral"
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "plano": "detalle",
+    "audio": "voz_escena_7.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.106,
+        "texto": "Parece que alguien dejó"
+      },
+      {
+        "inicio": 1.121,
+        "fin": 1.709,
+        "texto": "de recibir la"
+      },
+      {
+        "inicio": 1.724,
+        "fin": 2.513,
+        "texto": "actualización del"
+      },
+      {
+        "inicio": 2.528,
+        "fin": 3.472,
+        "texto": "sistema central."
+      }
+    ]
+  },
+  {
+    "id": "escena_8",
+    "texto": "Eso explicaría por qué me siento tan fuera de lugar aquí.",
+    "tipo_voz": "personaje",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "fijo",
+    "duracion": 3.583333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
         "posicion": [
           0.2,
           0.65,
@@ -1146,10 +631,589 @@
         "animacion": "pensar_barbilla"
       }
     ],
+    "tipo_plano": "plano_medio",
+    "objetivo_camara": "yo",
+    "hablante": "yo",
+    "vecinos": 11,
+    "plano": "plano_medio",
+    "audio": "voz_escena_8.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.097,
+        "fin": 1.176,
+        "texto": "Eso explicaría por qué"
+      },
+      {
+        "inicio": 1.191,
+        "fin": 1.991,
+        "texto": "me siento tan fuera"
+      },
+      {
+        "inicio": 2.006,
+        "fin": 2.749,
+        "texto": "de lugar aquí."
+      }
+    ]
+  },
+  {
+    "id": "escena_9",
+    "texto": "Observé la antena del techo central emitiendo extraños pulsos electromagnéticos.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "vecino_1",
+    "movimiento": "zoom_dramatico",
+    "duracion": 5.083333,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#222222",
+          "mat_pantalon": "#555555",
+          "mat_pelo": "#CCCCCC",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "gris_canoso",
+        "accesorios": [],
+        "nombre": "vecino_1",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "neutral"
+      }
+    ],
+    "tipo_plano": "picado",
+    "justificacion_picado": "Ver antena techo",
+    "fondo_cerrado": true,
+    "vecinos": 11,
+    "plano": "picado",
+    "objetivo_camara": "vecino_1",
+    "audio": "voz_escena_9.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.14,
+        "texto": "Observé la antena del"
+      },
+      {
+        "inicio": 1.155,
+        "fin": 2.256,
+        "texto": "techo central emitiendo"
+      },
+      {
+        "inicio": 2.271,
+        "fin": 3.138,
+        "texto": "extraños pulsos"
+      },
+      {
+        "inicio": 3.153,
+        "fin": 4.242,
+        "texto": "electromagnéticos."
+      }
+    ]
+  },
+  {
+    "id": "escena_10",
+    "texto": "Si logro hackearla, quizás pueda liberarlos a todos del control.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "fijo",
+    "duracion": 4.375,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "enfadado",
+        "animacion": "enfadarse_puno"
+      }
+    ],
+    "tipo_plano": "plano_medio",
+    "objetivo_camara": "yo",
+    "vecinos": 11,
+    "plano": "plano_medio",
+    "audio": "voz_escena_10.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.054,
+        "texto": "Si logro hackearla,"
+      },
+      {
+        "inicio": 1.311,
+        "fin": 2.479,
+        "texto": "quizás pueda liberarlos"
+      },
+      {
+        "inicio": 2.494,
+        "fin": 3.539,
+        "texto": "a todos del control."
+      }
+    ]
+  },
+  {
+    "id": "escena_11",
+    "texto": "Me acerqué sigilosamente a la base principal evitando las cámaras.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "follow",
+    "duracion": 4.25,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "nervioso",
+        "animacion": "espiar_sigilo"
+      }
+    ],
+    "tipo_plano": "plano_entero",
+    "objetivo_camara": "yo",
+    "vecinos": 11,
+    "plano": "plano_entero",
+    "audio": "voz_escena_11.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.374,
+        "texto": "Me acerqué sigilosamente"
+      },
+      {
+        "inicio": 1.389,
+        "fin": 2.222,
+        "texto": "a la base principal"
+      },
+      {
+        "inicio": 2.237,
+        "fin": 3.416,
+        "texto": "evitando las cámaras."
+      }
+    ]
+  },
+  {
+    "id": "escena_12",
+    "texto": "Es peligroso acercarse tanto al emisor, el riesgo es enorme.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "shake",
+    "duracion": 4.25,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "aterrorizado",
+        "animacion": "temblar_miedo"
+      }
+    ],
+    "tipo_plano": "plano_medio",
+    "objetivo_camara": "yo",
+    "mascotas": [
+      {
+        "nombre": "perro",
+        "posicion": [
+          0.0,
+          2.0,
+          0.0
+        ],
+        "rotacion_z": 90.0,
+        "escala": 1.0,
+        "color_pelaje": "#888888",
+        "color_collar": "#FF0000",
+        "animacion": "mover_cola"
+      }
+    ],
+    "vecinos": 11,
+    "plano": "plano_medio",
+    "audio": "voz_escena_12.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.296,
+        "texto": "Es peligroso acercarse"
+      },
+      {
+        "inicio": 1.311,
+        "fin": 2.003,
+        "texto": "tanto al emisor,"
+      },
+      {
+        "inicio": 2.271,
+        "fin": 3.405,
+        "texto": "el riesgo es enorme."
+      }
+    ]
+  },
+  {
+    "id": "escena_13",
+    "texto": "Un guarda me descubrió intentando tocar los cables principales.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "vecino_1",
+    "movimiento": "fijo",
+    "duracion": 4.0,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#222222",
+          "mat_pantalon": "#555555",
+          "mat_pelo": "#CCCCCC",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "gris_canoso",
+        "accesorios": [],
+        "nombre": "vecino_1",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "furioso",
+        "animacion": "hablar_alterado"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "objetivo_camara": "vecino_1",
+    "vecinos": 11,
     "plano": "primer_plano",
+    "audio": "voz_escena_13.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.039,
+        "texto": "Un guarda me descubrió"
+      },
+      {
+        "inicio": 1.054,
+        "fin": 2.089,
+        "texto": "intentando tocar los"
+      },
+      {
+        "inicio": 2.104,
+        "fin": 3.182,
+        "texto": "cables principales."
+      }
+    ]
+  },
+  {
+    "id": "escena_14",
+    "texto": "Detente, nadie puede apagar el sistema de este pueblo nunca.",
+    "tipo_voz": "personaje",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "vecino_1",
+    "movimiento": "fijo",
+    "duracion": 4.041667,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#222222",
+          "mat_pantalon": "#555555",
+          "mat_pelo": "#CCCCCC",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "gris_canoso",
+        "accesorios": [],
+        "nombre": "vecino_1",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "enfadado",
+        "animacion": "senalar_frente"
+      },
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          4.2,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "asustado",
+        "animacion": "retroceder_miedo"
+      }
+    ],
+    "tipo_plano": "detalle",
+    "objetivo_camara": "vecino_1",
+    "hablante": "vecino_1",
+    "vecinos": 10,
+    "plano": "detalle",
+    "audio": "voz_escena_14.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.097,
+        "fin": 1.355,
+        "texto": "Detente, nadie puede"
+      },
+      {
+        "inicio": 1.37,
+        "fin": 2.236,
+        "texto": "apagar el sistema de"
+      },
+      {
+        "inicio": 2.251,
+        "fin": 3.229,
+        "texto": "este pueblo nunca."
+      }
+    ]
+  },
+  {
+    "id": "escena_15",
+    "texto": "Corrí lo más rápido que pude mientras los vecinos me perseguían.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "follow",
+    "duracion": 3.958333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "asustado",
+        "animacion": "correr"
+      }
+    ],
+    "tipo_plano": "plano_general",
+    "objetivo_camara": "yo",
+    "vecinos": 12,
+    "plano": "plano_general",
+    "audio": "voz_escena_15.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.062,
+        "texto": "Corrí lo más rápido"
+      },
+      {
+        "inicio": 1.077,
+        "fin": 1.943,
+        "texto": "que pude mientras los"
+      },
+      {
+        "inicio": 1.958,
+        "fin": 3.126,
+        "texto": "vecinos me perseguían."
+      }
+    ]
+  },
+  {
+    "id": "escena_16",
+    "texto": "El ritmo de mis piernas era desordenado frente a su precisión.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "fijo",
+    "duracion": 3.958333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "nervioso",
+        "animacion": "saltar_en_un_pie"
+      }
+    ],
+    "tipo_plano": "plano_entero",
+    "objetivo_camara": "yo",
+    "vecinos": 11,
+    "plano": "plano_entero",
+    "audio": "voz_escena_16.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.839,
+        "texto": "El ritmo de mis"
+      },
+      {
+        "inicio": 0.854,
+        "fin": 2.044,
+        "texto": "piernas era desordenado"
+      },
+      {
+        "inicio": 2.059,
+        "fin": 3.092,
+        "texto": "frente a su precisión."
+      }
+    ]
+  },
+  {
+    "id": "escena_17",
+    "texto": "Llegué a la plaza y me escondí detrás de la fuente.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "zoom_in",
+    "duracion": 3.333333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "preocupado",
+        "animacion": "agacharse_esconderse"
+      }
+    ],
+    "tipo_plano": "plano_medio",
+    "objetivo_camara": "yo",
     "props_escena": [
       {
-        "tipo": "caja_misteriosa",
+        "tipo": "fuente",
         "posicion": [
           0.2,
           0.65,
@@ -1159,28 +1223,393 @@
       }
     ],
     "vecinos": 11,
+    "plano": "plano_medio",
     "audio": "voz_escena_17.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.032,
-        "texto": "¿Qué llevaba la caja?"
+        "fin": 0.883,
+        "texto": "Llegué a la plaza"
       },
       {
-        "inicio": 1.808,
-        "fin": 2.764,
-        "texto": "Un trozo de pastel"
+        "inicio": 0.898,
+        "fin": 1.821,
+        "texto": "y me escondí detrás"
       },
       {
-        "inicio": 2.779,
-        "fin": 3.59,
-        "texto": "que todos querían"
+        "inicio": 1.836,
+        "fin": 2.467,
+        "texto": "de la fuente."
+      }
+    ]
+  },
+  {
+    "id": "escena_18",
+    "texto": "Si no soy un robot, ¿qué soy entonces en este lugar?",
+    "tipo_voz": "personaje",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "fijo",
+    "duracion": 3.625,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "confundido",
+        "animacion": "pensar_barbilla"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "objetivo_camara": "yo",
+    "hablante": "yo",
+    "vecinos": 11,
+    "plano": "primer_plano",
+    "audio": "voz_escena_18.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.1,
+        "fin": 0.755,
+        "texto": "Si no soy un"
       },
       {
-        "inicio": 3.605,
-        "fin": 4.27,
-        "texto": "compartir."
+        "inicio": 0.77,
+        "fin": 2.027,
+        "texto": "robot, ¿qué soy entonces"
+      },
+      {
+        "inicio": 2.042,
+        "fin": 2.763,
+        "texto": "en este lugar?"
+      }
+    ]
+  },
+  {
+    "id": "escena_19",
+    "texto": "De repente, mi mano empezó a brillar con una luz azul.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "zoom_in",
+    "duracion": 3.875,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "shock",
+        "prop_mano": "brujula_lunar"
+      }
+    ],
+    "tipo_plano": "detalle",
+    "objetivo_camara": "yo",
+    "props_nuevos": [
+      {
+        "nombre_slug": "brujula_lunar",
+        "descripcion": "Brújula brillante",
+        "tamano_aprox_metros": 0.15,
+        "color_principal": "#0000FF",
+        "ubicacion": "mano"
+      }
+    ],
+    "vecinos": 11,
+    "plano": "detalle",
+    "audio": "voz_escena_19.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.72,
+        "texto": "De repente,"
+      },
+      {
+        "inicio": 0.988,
+        "fin": 1.687,
+        "texto": "mi mano empezó a"
+      },
+      {
+        "inicio": 1.702,
+        "fin": 3.014,
+        "texto": "brillar con una luz azul."
+      }
+    ]
+  },
+  {
+    "id": "escena_20",
+    "texto": "Resulta que soy el único usuario humano en este servidor lleno.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "fijo",
+    "duracion": 4.125,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "sorprendido",
+        "animacion": "hablar_alterado"
+      }
+    ],
+    "tipo_plano": "plano_medio",
+    "objetivo_camara": "yo",
+    "vecinos": 11,
+    "plano": "plano_medio",
+    "audio": "voz_escena_20.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.973,
+        "texto": "Resulta que soy el"
+      },
+      {
+        "inicio": 0.988,
+        "fin": 2.156,
+        "texto": "único usuario humano en"
+      },
+      {
+        "inicio": 2.171,
+        "fin": 3.271,
+        "texto": "este servidor lleno."
+      }
+    ]
+  },
+  {
+    "id": "escena_21",
+    "texto": "Ellos no son gente, son solo programas ejecutándose para siempre.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "vecino_1",
+    "movimiento": "fijo",
+    "duracion": 4.458333,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#222222",
+          "mat_pantalon": "#555555",
+          "mat_pelo": "#CCCCCC",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "gris_canoso",
+        "accesorios": [],
+        "nombre": "vecino_1",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "neutral",
+        "animacion": "paso_robot"
+      }
+    ],
+    "tipo_plano": "plano_general",
+    "objetivo_camara": "vecino_1",
+    "vecinos": 11,
+    "plano": "plano_general",
+    "audio": "voz_escena_21.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.099,
+        "texto": "Ellos no son gente,"
+      },
+      {
+        "inicio": 1.356,
+        "fin": 2.256,
+        "texto": "son solo programas"
+      },
+      {
+        "inicio": 2.271,
+        "fin": 3.149,
+        "texto": "ejecutándose para"
+      },
+      {
+        "inicio": 3.164,
+        "fin": 3.639,
+        "texto": "siempre."
+      }
+    ]
+  },
+  {
+    "id": "escena_22",
+    "texto": "Y ahora que lo sé, mi presencia aquí es un error fatal.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "zoom_dramatico",
+    "duracion": 3.875,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "asustado",
+        "animacion": "desmayarse"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "objetivo_camara": "yo",
+    "vecinos": 11,
+    "plano": "primer_plano",
+    "audio": "voz_escena_22.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.716,
+        "texto": "Y ahora que lo"
+      },
+      {
+        "inicio": 0.731,
+        "fin": 2.022,
+        "texto": "sé, mi presencia aquí"
+      },
+      {
+        "inicio": 2.037,
+        "fin": 3.014,
+        "texto": "es un error fatal."
+      }
+    ]
+  },
+  {
+    "id": "escena_23",
+    "texto": "La realidad empieza a borrarse frente a mis ojos ahora mismo.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "camara": "plano_general",
+    "enfoque": "yo",
+    "movimiento": "zoom_out",
+    "duracion": 3.875,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#FFFFFF",
+          "mat_pantalon": "#0000FF",
+          "mat_pelo": "#8B4513",
+          "mat_accesorio": "#FFFFFF"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_claro",
+        "accesorios": [],
+        "nombre": "yo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "neutral",
+        "animacion": "congelarse"
+      }
+    ],
+    "tipo_plano": "detalle",
+    "objetivo_camara": "yo",
+    "vecinos": 11,
+    "plano": "detalle",
+    "audio": "voz_escena_23.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.118,
+        "texto": "La realidad empieza a"
+      },
+      {
+        "inicio": 1.133,
+        "fin": 2.066,
+        "texto": "borrarse frente a mis"
+      },
+      {
+        "inicio": 2.081,
+        "fin": 3.059,
+        "texto": "ojos ahora mismo."
       }
     ]
   }

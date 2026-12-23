@@ -1,0 +1,177 @@
+{
+  "es_desplazamiento": true,
+  "velocidad_aprox": 1.1,
+  "duracion_ciclo": 1.2,
+  "poses": [
+    {
+      "t": 0,
+      "torso": [
+        0,
+        0,
+        0
+      ],
+      "cabeza": [
+        0,
+        0,
+        0
+      ],
+      "brazo_izq": [
+        -45,
+        0,
+        0
+      ],
+      "brazo_der": [
+        45,
+        0,
+        0
+      ],
+      "pierna_izq": [
+        20,
+        0,
+        0
+      ],
+      "pierna_der": [
+        -20,
+        0,
+        0
+      ],
+      "altura_z": 0.2
+    },
+    {
+      "t": 0.25,
+      "torso": [
+        5,
+        0,
+        0
+      ],
+      "cabeza": [
+        0,
+        0,
+        0
+      ],
+      "brazo_izq": [
+        0,
+        45,
+        0
+      ],
+      "brazo_der": [
+        0,
+        -45,
+        0
+      ],
+      "pierna_izq": [
+        -20,
+        0,
+        0
+      ],
+      "pierna_der": [
+        20,
+        0,
+        0
+      ],
+      "altura_z": 0.3
+    },
+    {
+      "t": 0.5,
+      "torso": [
+        0,
+        0,
+        0
+      ],
+      "cabeza": [
+        0,
+        0,
+        0
+      ],
+      "brazo_izq": [
+        45,
+        0,
+        0
+      ],
+      "brazo_der": [
+        -45,
+        0,
+        0
+      ],
+      "pierna_izq": [
+        -20,
+        0,
+        0
+      ],
+      "pierna_der": [
+        20,
+        0,
+        0
+      ],
+      "altura_z": 0.2
+    },
+    {
+      "t": 0.75,
+      "torso": [
+        -5,
+        0,
+        0
+      ],
+      "cabeza": [
+        0,
+        0,
+        0
+      ],
+      "brazo_izq": [
+        0,
+        15,
+        0
+      ],
+      "brazo_der": [
+        0,
+        -15,
+        0
+      ],
+      "pierna_izq": [
+        20,
+        0,
+        0
+      ],
+      "pierna_der": [
+        -20,
+        0,
+        0
+      ],
+      "altura_z": 0.3
+    },
+    {
+      "t": 1,
+      "torso": [
+        0,
+        0,
+        0
+      ],
+      "cabeza": [
+        0,
+        0,
+        0
+      ],
+      "brazo_izq": [
+        -45,
+        0,
+        0
+      ],
+      "brazo_der": [
+        45,
+        0,
+        0
+      ],
+      "pierna_izq": [
+        20,
+        0,
+        0
+      ],
+      "pierna_der": [
+        -20,
+        0,
+        0
+      ],
+      "altura_z": 0.2
+    }
+  ]
+}
