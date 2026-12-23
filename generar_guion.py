@@ -1771,6 +1771,37 @@ def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, 
     }
 
 
+def _es_error_validacion_reparable(exc: Exception) -> bool:
+    if not isinstance(exc, RuntimeError):
+        return False
+    texto = str(exc).lower()
+    patrones = (
+        "palabras",
+        "pocas escenas",
+        "escenas válidas",
+        "gancho incompatible",
+        "título generado",
+    )
+    return any(p in texto for p in patrones)
+
+
+def _mensaje_autorreparacion(error: Exception, formato: str | None = None) -> str:
+    detalle = str(error).strip()
+    extra_gancho = ""
+    if formato and "gancho" in detalle.lower():
+        plantilla, _ = FORMATOS_HISTORIA[formato]
+        extra_gancho = (
+            f' La escena 1 debe seguir exactamente el formato {formato}: '
+            f'"{plantilla}..." (máx 30 palabras).'
+        )
+    return (
+        f"Error de validación en tu intento anterior: {detalle} "
+        "Corrige ese problema y devuelve de nuevo SOLO el JSON válido completo: "
+        "mantén 22-28 escenas (ideal 24-26) con narración completa y "
+        f"220-270 palabras totales.{extra_gancho}"
+    )
+
+
 def generar_contenido_con_groq(
     groq_api_key: str,
     system_instruction: str,
@@ -1842,109 +1873,131 @@ def generar_contenido_con_groq(
     errores_groq: list[str] = []
 
     for idx, modelo_groq in enumerate(GROQ_MODELS_FALLBACK, start=1):
-        inicio_intento = time.monotonic()
-        texto_crudo = ""
-        procesando_respuesta = False
-        try:
-            print(
-                f"[Fallback Groq {idx}/{len(GROQ_MODELS_FALLBACK)}] "
-                f"Solicitando guion 3D al modelo '{modelo_groq}' "
-                f"(timeout {GROQ_TIMEOUT_SEG}s)..."
+        mensaje_reparacion = ""
+        for intento in range(2):
+            inicio_intento = time.monotonic()
+            texto_crudo = ""
+            procesando_respuesta = False
+            prompt_actual = (
+                prompt
+                if intento == 0
+                else f"{prompt}\n\nCORRECCIÓN OBLIGATORIA: {mensaje_reparacion}"
             )
-            payload: dict = {
-                "model": modelo_groq,
-                "messages": [
-                    {"role": "system", "content": system_groq},
-                    {"role": "user", "content": prompt},
-                ],
-                "max_completion_tokens": 24576,
-                "response_format": {"type": "json_object"},
-            }
-            if "gpt-oss" in modelo_groq:
-                payload["reasoning_effort"] = "low"
-
-            respuesta = requests.post(
-                GROQ_API_URL,
-                headers=headers,
-                json=payload,
-                timeout=GROQ_TIMEOUT_SEG,
-            )
-            if not respuesta.ok:
-                cuerpo_err = sanitizar_mensaje_sensible(
-                    respuesta.text.replace("\n", " ")[:240],
-                    groq_api_key,
-                )
-                if respuesta.status_code in (400, 404):
+            try:
+                if intento == 0:
                     print(
-                        f"  Aviso: Groq '{modelo_groq}' devolvió HTTP {respuesta.status_code}: {cuerpo_err}"
+                        f"[Fallback Groq {idx}/{len(GROQ_MODELS_FALLBACK)}] "
+                        f"Solicitando guion 3D al modelo '{modelo_groq}' "
+                        f"(timeout {GROQ_TIMEOUT_SEG}s)..."
                     )
-                raise RuntimeError(f"Groq HTTP {respuesta.status_code}: {cuerpo_err}")
+                else:
+                    print(
+                        f"[Fallback Groq {idx}/{len(GROQ_MODELS_FALLBACK)} - reintento 1/1] "
+                        f"Autorreparando guion 3D con '{modelo_groq}'..."
+                    )
+                payload: dict = {
+                    "model": modelo_groq,
+                    "messages": [
+                        {"role": "system", "content": system_groq},
+                        {"role": "user", "content": prompt_actual},
+                    ],
+                    "max_completion_tokens": 24576,
+                    "response_format": {"type": "json_object"},
+                }
+                if "gpt-oss" in modelo_groq:
+                    payload["reasoning_effort"] = "low"
 
-            cuerpo = respuesta.json()
-            if not isinstance(cuerpo, dict):
-                raise RuntimeError(
-                    f"Respuesta JSON de Groq '{modelo_groq}' no es un objeto dict "
-                    f"(tipo recibido: {type(cuerpo).__name__})."
+                respuesta = requests.post(
+                    GROQ_API_URL,
+                    headers=headers,
+                    json=payload,
+                    timeout=GROQ_TIMEOUT_SEG,
                 )
+                if not respuesta.ok:
+                    cuerpo_err = sanitizar_mensaje_sensible(
+                        respuesta.text.replace("\n", " ")[:240],
+                        groq_api_key,
+                    )
+                    if respuesta.status_code in (400, 404):
+                        print(
+                            f"  Aviso: Groq '{modelo_groq}' devolvió HTTP {respuesta.status_code}: {cuerpo_err}"
+                        )
+                    raise RuntimeError(f"Groq HTTP {respuesta.status_code}: {cuerpo_err}")
 
-            choices = cuerpo.get("choices")
-            if not isinstance(choices, list) or len(choices) == 0 or not isinstance(choices[0], dict):
-                claves_cuerpo = list(cuerpo.keys())
-                tipo_choices = type(choices).__name__
-                raise RuntimeError(
-                    f"Groq '{modelo_groq}' no devolvió 'choices' como lista no vacía "
-                    f"(tipo={tipo_choices}, claves={claves_cuerpo})."
-                )
+                cuerpo = respuesta.json()
+                if not isinstance(cuerpo, dict):
+                    raise RuntimeError(
+                        f"Respuesta JSON de Groq '{modelo_groq}' no es un objeto dict "
+                        f"(tipo recibido: {type(cuerpo).__name__})."
+                    )
 
-            choice0 = choices[0]
-            mensaje = choice0.get("message")
-            if not isinstance(mensaje, dict):
-                raise RuntimeError(
-                    f"Groq '{modelo_groq}' no devolvió 'message' como dict "
-                    f"(claves_cuerpo={list(cuerpo.keys())}, claves_choice0={list(choice0.keys())})."
-                )
+                choices = cuerpo.get("choices")
+                if not isinstance(choices, list) or len(choices) == 0 or not isinstance(choices[0], dict):
+                    claves_cuerpo = list(cuerpo.keys())
+                    tipo_choices = type(choices).__name__
+                    raise RuntimeError(
+                        f"Groq '{modelo_groq}' no devolvió 'choices' como lista no vacía "
+                        f"(tipo={tipo_choices}, claves={claves_cuerpo})."
+                    )
 
-            contenido_raw = mensaje.get("content")
-            if not isinstance(contenido_raw, str) or not contenido_raw.strip():
-                raise RuntimeError(
-                    f"'{modelo_groq}' en Groq no devolvió 'message.content' como string no vacío "
-                    f"(tipo_content={type(contenido_raw).__name__}, "
-                    f"claves_cuerpo={list(cuerpo.keys())}, "
-                    f"claves_choice0={list(choice0.keys())}, "
-                    f"claves_message={list(mensaje.keys())}, "
-                    f"finish_reason={choice0.get('finish_reason')})."
-                )
+                choice0 = choices[0]
+                mensaje = choice0.get("message")
+                if not isinstance(mensaje, dict):
+                    raise RuntimeError(
+                        f"Groq '{modelo_groq}' no devolvió 'message' como dict "
+                        f"(claves_cuerpo={list(cuerpo.keys())}, claves_choice0={list(choice0.keys())})."
+                    )
 
-            texto_crudo = contenido_raw.strip()
-            dur_modelo = time.monotonic() - inicio_intento
-            procesando_respuesta = True
-            return _procesar_respuesta_guion(texto_crudo, modelo_groq, dur_modelo, formato)
-        except Exception as exc:
-            dur_modelo = time.monotonic() - inicio_intento
-            detalle = sanitizar_mensaje_sensible(
-                str(exc).replace("\n", " ")[:240],
-                groq_api_key,
-            )
-            errores_groq.append(f"{modelo_groq}: {detalle}")
-            if procesando_respuesta:
-                tb_corto = sanitizar_mensaje_sensible(
-                    traceback.format_exc(limit=5).strip(),
+                contenido_raw = mensaje.get("content")
+                if not isinstance(contenido_raw, str) or not contenido_raw.strip():
+                    raise RuntimeError(
+                        f"'{modelo_groq}' en Groq no devolvió 'message.content' como string no vacío "
+                        f"(tipo_content={type(contenido_raw).__name__}, "
+                        f"claves_cuerpo={list(cuerpo.keys())}, "
+                        f"claves_choice0={list(choice0.keys())}, "
+                        f"claves_message={list(mensaje.keys())}, "
+                        f"finish_reason={choice0.get('finish_reason')})."
+                    )
+
+                texto_crudo = contenido_raw.strip()
+                dur_modelo = time.monotonic() - inicio_intento
+                procesando_respuesta = True
+                return _procesar_respuesta_guion(texto_crudo, modelo_groq, dur_modelo, formato)
+            except Exception as exc:
+                dur_modelo = time.monotonic() - inicio_intento
+                detalle = sanitizar_mensaje_sensible(
+                    str(exc).replace("\n", " ")[:240],
                     groq_api_key,
                 )
-                muestra_cruda = sanitizar_mensaje_sensible(
-                    texto_crudo[:300],
-                    groq_api_key,
-                )
-                print(
-                    f"  Aviso: error procesando respuesta de Groq '{modelo_groq}' "
-                    f"tras {dur_modelo:.1f}s ({detalle})."
-                )
-                print(f"  Traceback:\n{tb_corto}")
-                print(f"  Primeros 300 chars de respuesta cruda: {muestra_cruda!r}")
-            else:
-                print(
-                    f"  Aviso: Groq '{modelo_groq}' falló tras {dur_modelo:.1f}s ({detalle})."
-                )
+                if intento == 0 and procesando_respuesta and _es_error_validacion_reparable(exc):
+                    mensaje_reparacion = _mensaje_autorreparacion(exc, formato)
+                    print(
+                        f"  [Autorreparación Groq '{modelo_groq}'] Validación falló tras {dur_modelo:.1f}s "
+                        f"({detalle}); reintentando 1 vez en el mismo modelo..."
+                    )
+                    continue
+
+                errores_groq.append(f"{modelo_groq}: {detalle}")
+                if procesando_respuesta:
+                    tb_corto = sanitizar_mensaje_sensible(
+                        traceback.format_exc(limit=5).strip(),
+                        groq_api_key,
+                    )
+                    muestra_cruda = sanitizar_mensaje_sensible(
+                        texto_crudo[:300],
+                        groq_api_key,
+                    )
+                    print(
+                        f"  Aviso: error procesando respuesta de Groq '{modelo_groq}' "
+                        f"tras {dur_modelo:.1f}s ({detalle})."
+                    )
+                    print(f"  Traceback:\n{tb_corto}")
+                    print(f"  Primeros 300 chars de respuesta cruda: {muestra_cruda!r}")
+                else:
+                    print(
+                        f"  Aviso: Groq '{modelo_groq}' falló tras {dur_modelo:.1f}s ({detalle})."
+                    )
+                break
 
     raise RuntimeError(
         f"Todos los modelos de fallback en Groq fallaron ({list(GROQ_MODELS_FALLBACK)}): "
@@ -2025,8 +2078,8 @@ HISTORIAL ({criterio_historial}):
    {originalidad} {nota_mascota} {REGLA_PINO}
 
 2. DURACIÓN Y RITMO:
-   - 22-28 escenas (ideal 24-26). Total: **200-290 palabras** (rango válido 190-310, nunca >1:58).
-   - `narrador`: 8-14 palabras/escena. `personaje`: 3-10 palabras (intercala 5-7 frases con `hablante`).
+   - **Obligatorio**: 22-28 escenas (ideal 24-26) y **220-270 palabras totales** (objetivo ~1:40-1:55; nunca >1:58).
+   - Cada escena debe tener narración completa: `narrador` 8-14 palabras, `personaje` 3-10 palabras (intercala 5-7 frases con `hablante`).
    - `texto` en español natural, sin emojis, comillas, corchetes ni prefijos tipo "Juan:".
 
 3. ESTRUCTURA (4 actos, 4-7 escenarios):
@@ -2108,101 +2161,130 @@ HISTORIAL ({criterio_historial}):
     def _ejecutar_ronda(modelos: list[str], etiqueta_ronda: str) -> tuple[dict | None, list[str]]:
         fallos_503: list[str] = []
         for idx, modelo in enumerate(modelos, start=1):
-            transcurrido_global = time.monotonic() - inicio_global
-            if transcurrido_global >= MAX_TIEMPO_TOTAL_GUION_SEG:
-                print(
-                    f"Alcanzado presupuesto máximo de tiempo ({MAX_TIEMPO_TOTAL_GUION_SEG}s); "
-                    "abortando intentos restantes."
-                )
-                break
-
-            inicio_intento = time.monotonic()
-            try:
-                print(
-                    f"[{etiqueta_ronda} {idx}/{len(modelos)}] "
-                    f"Solicitando guion 3D al modelo '{modelo}'..."
-                )
-                usar_esquema = modelo != "gemma-4-31b-it"
-                response_format_req: dict = {
-                    "type": "text",
-                    "mime_type": "application/json",
-                }
-                if usar_esquema:
-                    response_format_req["schema"] = RESPONSE_SCHEMA
-                else:
+            mensaje_reparacion = ""
+            for intento in range(2):
+                transcurrido_global = time.monotonic() - inicio_global
+                if transcurrido_global >= MAX_TIEMPO_TOTAL_GUION_SEG:
                     print(
-                        f"  Aviso: '{modelo}' se invocará sin RESPONSE_SCHEMA en response_format; "
-                        "se parseará el JSON desde la respuesta."
+                        f"Alcanzado presupuesto máximo de tiempo ({MAX_TIEMPO_TOTAL_GUION_SEG}s); "
+                        "abortando intentos restantes."
                     )
+                    break
 
+                inicio_intento = time.monotonic()
+                procesando_respuesta = False
+                prompt_actual = (
+                    prompt
+                    if intento == 0
+                    else f"{prompt}\n\nCORRECCIÓN OBLIGATORIA: {mensaje_reparacion}"
+                )
                 try:
-                    interaction = client.interactions.create(
-                        model=modelo,
-                        system_instruction=system_instruction,
-                        input=prompt,
-                        response_format=response_format_req,
-                        timeout=TIMEOUT_INTENTO_SEG,
-                    )
-                except Exception as exc_req:
-                    err_txt = str(exc_req).lower()
-                    es_400_esquema = usar_esquema and "400" in err_txt and any(
-                        p in err_txt
-                        for p in (
-                            "schema",
-                            "complex",
-                            "too many",
-                            "nesting",
-                            "depth",
-                            "constraint",
-                            "invalid_argument",
-                            "unsupported",
+                    if intento == 0:
+                        print(
+                            f"[{etiqueta_ronda} {idx}/{len(modelos)}] "
+                            f"Solicitando guion 3D al modelo '{modelo}'..."
                         )
-                    )
-                    if not es_400_esquema:
-                        raise
-                    print(
-                        f"  Aviso: '{modelo}' devolvió HTTP 400 con RESPONSE_SCHEMA; "
-                        "reintentando sin esquema en response_format..."
-                    )
-                    interaction = client.interactions.create(
-                        model=modelo,
-                        system_instruction=system_instruction,
-                        input=prompt,
-                        response_format={
-                            "type": "text",
-                            "mime_type": "application/json",
-                        },
-                        timeout=TIMEOUT_INTENTO_SEG,
-                    )
+                    else:
+                        print(
+                            f"[{etiqueta_ronda} {idx}/{len(modelos)} - reintento 1/1] "
+                            f"Autorreparando guion 3D con '{modelo}'..."
+                        )
+                    usar_esquema = modelo != "gemma-4-31b-it"
+                    response_format_req: dict = {
+                        "type": "text",
+                        "mime_type": "application/json",
+                    }
+                    if usar_esquema:
+                        response_format_req["schema"] = RESPONSE_SCHEMA
+                    elif intento == 0:
+                        print(
+                            f"  Aviso: '{modelo}' se invocará sin RESPONSE_SCHEMA en response_format; "
+                            "se parseará el JSON desde la respuesta."
+                        )
 
-                if not interaction.output_text:
-                    raise RuntimeError(f"'{modelo}' no devolvió texto en la respuesta.")
+                    try:
+                        interaction = client.interactions.create(
+                            model=modelo,
+                            system_instruction=system_instruction,
+                            input=prompt_actual,
+                            response_format=response_format_req,
+                            timeout=TIMEOUT_INTENTO_SEG,
+                        )
+                    except Exception as exc_req:
+                        err_txt = str(exc_req).lower()
+                        es_400_esquema = usar_esquema and "400" in err_txt and any(
+                            p in err_txt
+                            for p in (
+                                "schema",
+                                "complex",
+                                "too many",
+                                "nesting",
+                                "depth",
+                                "constraint",
+                                "invalid_argument",
+                                "unsupported",
+                            )
+                        )
+                        if not es_400_esquema:
+                            raise
+                        print(
+                            f"  Aviso: '{modelo}' devolvió HTTP 400 con RESPONSE_SCHEMA; "
+                            "reintentando sin esquema en response_format..."
+                        )
+                        interaction = client.interactions.create(
+                            model=modelo,
+                            system_instruction=system_instruction,
+                            input=prompt_actual,
+                            response_format={
+                                "type": "text",
+                                "mime_type": "application/json",
+                            },
+                            timeout=TIMEOUT_INTENTO_SEG,
+                        )
 
-                dur_modelo = time.monotonic() - inicio_intento
-                resultado_modelo = _procesar_respuesta_guion(
-                    interaction.output_text,
-                    modelo,
-                    dur_modelo,
-                    formato_hoy,
-                )
-                return resultado_modelo, fallos_503
-            except Exception as exc:
-                dur_modelo = time.monotonic() - inicio_intento
-                detalle = str(exc).replace("\n", " ")[:240]
-                errores_por_modelo.append(f"{etiqueta_ronda}/{modelo}: {detalle}")
-                if es_error_503(exc):
-                    fallos_503.append(modelo)
+                    if not interaction.output_text:
+                        raise RuntimeError(f"'{modelo}' no devolvió texto en la respuesta.")
 
-                if es_error_saturacion_o_cuota(exc):
-                    print(
-                        f"  Aviso: '{modelo}' saturado o sin cuota tras {dur_modelo:.1f}s ({detalle}). "
-                        "Saltando inmediatamente al siguiente modelo..."
+                    dur_modelo = time.monotonic() - inicio_intento
+                    procesando_respuesta = True
+                    resultado_modelo = _procesar_respuesta_guion(
+                        interaction.output_text,
+                        modelo,
+                        dur_modelo,
+                        formato_hoy,
                     )
-                else:
-                    print(
-                        f"  Aviso: fallo o validación en '{modelo}' tras {dur_modelo:.1f}s ({detalle}). "
-                        "Probando siguiente modelo..."
-                    )
+                    return resultado_modelo, fallos_503
+                except Exception as exc:
+                    dur_modelo = time.monotonic() - inicio_intento
+                    detalle = str(exc).replace("\n", " ")[:240]
+                    if (
+                        intento == 0
+                        and procesando_respuesta
+                        and not es_error_503(exc)
+                        and _es_error_validacion_reparable(exc)
+                    ):
+                        mensaje_reparacion = _mensaje_autorreparacion(exc, formato_hoy)
+                        print(
+                            f"  [Autorreparación '{modelo}'] Validación falló tras {dur_modelo:.1f}s "
+                            f"({detalle}); reintentando 1 vez en el mismo modelo..."
+                        )
+                        continue
+
+                    errores_por_modelo.append(f"{etiqueta_ronda}/{modelo}: {detalle}")
+                    if es_error_503(exc):
+                        fallos_503.append(modelo)
+
+                    if es_error_saturacion_o_cuota(exc):
+                        print(
+                            f"  Aviso: '{modelo}' saturado o sin cuota tras {dur_modelo:.1f}s ({detalle}). "
+                            "Saltando inmediatamente al siguiente modelo..."
+                        )
+                    else:
+                        print(
+                            f"  Aviso: fallo o validación en '{modelo}' tras {dur_modelo:.1f}s ({detalle}). "
+                            "Probando siguiente modelo..."
+                        )
+                    break
         return None, fallos_503
 
     resultado, modelos_503 = _ejecutar_ronda(modelos_cascada, "Ronda 1")
