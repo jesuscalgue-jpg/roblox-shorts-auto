@@ -84,12 +84,10 @@ ACCIONES_PERSONAJE_VALIDAS = (
 )
 EMOCIONES_VALIDAS = ("feliz", "sorprendido", "enfadado", "neutral")
 ANIMACIONES_PERRO_VALIDAS = tuple(ANIMACIONES_PERRO)
-GUIA_PERRO = "\n".join(f"- {nombre} — {desc}" for nombre, desc in ANIMACIONES_PERRO.items())
+GUIA_PERRO = ", ".join(ANIMACIONES_PERRO)
 REGLA_PINO = (
-    "Si la premisa pide el pino, usa hacer_el_pino para mantenerlo o andar_haciendo_el_pino "
-    "para avanzar. Deja ambas manos libres (prop_mano ninguno), usa plano_entero y deja "
-    "espacio al frente. Para perros usa solo el catálogo de mascotas en mascotas[].animacion.\n"
-    f"{GUIA_PERRO}\n"
+    f"Pino: hacer_el_pino/andar_haciendo_el_pino, prop_mano=ninguno, plano_entero. "
+    f"Perro (mascotas[].animacion): {GUIA_PERRO}."
 )
 
 # Límites seguros (x_min, x_max, y_min, y_max) en el suelo (z=0.0) por escenario
@@ -99,8 +97,8 @@ MIN_ESCENAS = 14
 MAX_ESCENAS = 30
 OBJETIVO_MIN_ESCENAS = 22
 OBJETIVO_MAX_ESCENAS = 28
-MIN_PALABRAS_TOTALES = 205
-MAX_PALABRAS_TOTALES = 300
+MIN_PALABRAS_TOTALES = 190
+MAX_PALABRAS_TOTALES = 310
 
 ESCENARIOS_CON_MULTITUD = (
     "pueblo",
@@ -111,7 +109,7 @@ ESCENARIOS_CON_MULTITUD = (
 )
 
 MAX_HISTORIAL_GUARDADO = 250
-MAX_HISTORIAL_EN_PROMPT = 60
+MAX_HISTORIAL_EN_PROMPT = 30
 
 # Cascada de modelos actuales en google-genai para evitar bloqueos por saturación (503 / 429)
 MODELOS_GUION_DEFAULT = (
@@ -197,17 +195,12 @@ ACCESORIOS_POR_SLOT = listar_accesorios()
 EXPRESIONES = listar_expresiones()
 CATALOGO_ANIMACIONES = dict(listar_animaciones())
 ANIMACIONES = list(CATALOGO_ANIMACIONES)
-GUIA_ANIMACIONES = "\n".join(
-    f"- {nombre} — {descripcion}" for nombre, descripcion in CATALOGO_ANIMACIONES.items()
-)
+GUIA_ANIMACIONES = ", ".join(ANIMACIONES)
 PLANOS = list(TIPOS_PLANO)
 DIRECCION = (
-    "Alterna tipo_plano entre escenas consecutivas. Usa primer_plano para reacciones, expresiones "
-    "o frases clave, detalle para gestos y objetos, plano_medio para diálogo, plano_entero para "
-    "acciones de cuerpo completo y plano_general para presentar el entorno o la multitud. "
-    "Indica en objetivo_camara el nombre exacto de quien actúa, la mascota o el tipo de prop mostrado. "
-    "Evita picado salvo necesidad expresa con justificacion_picado y fondo_cerrado real. "
-    "Distribuye vecinos por laterales y fondo, dejando libre el paso y la vista del protagonista."
+    "Alterna tipo_plano (primer_plano=reacción, detalle=gesto/objeto, plano_medio=diálogo, "
+    "plano_entero=cuerpo completo, plano_general=entorno/multitud). Indica objetivo_camara exacto. "
+    "Evita picado salvo justificacion_picado+fondo_cerrado. Vecinos en laterales/fondo sin tapar al protagonista."
 )
 PROPS_ESCENA = [n for n, ficha in listar_props().items() if ficha["categoria"] != "accesorio"]
 
@@ -757,7 +750,7 @@ def investigar_historias_virales() -> list[str]:
             tendencias.append(item)
 
     print(f"Referencias recopiladas: {len(tendencias)} ejemplos.")
-    return tendencias[:14]
+    return tendencias[:6]
 
 
 def cargar_historial(ruta: Path) -> list[dict]:
@@ -1790,7 +1783,7 @@ def generar_contenido_con_groq(
             "texto_miniatura": "PIES QUIETOS",
             "description": "En este pueblo nadie puede saltar... hasta hoy. #Shorts #Historias #Animacion3D #Humor",
             "tags": ["historias", "shorts", "animacion3d", "humor", "misterio", "pueblo", "giro", "viral", "comedia", "cuento"],
-            "premisa": "Un niño descubre por qué los vecinos tienen prohibido saltar y el secreto bajo la plaza.",
+            "premisa": "Un niño descubre por qué está prohibido saltar en la plaza.",
             "escenas": [
                 {
                     "texto": "En este pueblo nadie puede saltar jamás.",
@@ -1800,9 +1793,7 @@ def generar_contenido_con_groq(
                     "objetivo_camara": "mateo",
                     "movimiento": "zoom_in",
                     "props_nuevos": [],
-                    "props_escena": [
-                        {"tipo": "cartel_texto", "waypoint": "izquierda", "rotacion_z": 10, "texto": "NO SALTAR"}
-                    ],
+                    "props_escena": [{"tipo": "cartel_texto", "waypoint": "izquierda", "rotacion_z": 10, "texto": "NO SALTAR"}],
                     "personajes": [
                         {
                             "nombre": "mateo",
@@ -1813,10 +1804,7 @@ def generar_contenido_con_groq(
                             "tipo": "nino",
                             "pelo": "flequillo",
                             "color_pelo": "castano_oscuro",
-                            "accesorios": [
-                                {"nombre": "mochila_espalda", "color": "#2563EB"},
-                                {"nombre": "gorra_atras", "color": "#DC2626"},
-                            ],
+                            "accesorios": [{"nombre": "mochila_espalda", "color": "#2563EB"}],
                             "expresion": "sorprendido",
                             "animacion": "mirar_lados",
                             "prop_mano": "linterna",
@@ -1827,31 +1815,7 @@ def generar_contenido_con_groq(
                                 "mat_pelo": "#4A2C11",
                                 "mat_accesorio": "#2563EB",
                             },
-                        },
-                        {
-                            "nombre": "vendedor",
-                            "waypoint": "derecha",
-                            "rotacion_z": -25,
-                            "accion": "senalar",
-                            "emocion": "enfadado",
-                            "tipo": "adulto",
-                            "pelo": "rizado",
-                            "color_pelo": "negro",
-                            "accesorios": [
-                                {"nombre": "gafas_normales", "color": "#111827"},
-                                {"nombre": "chaleco", "color": "#0EA5E9"},
-                            ],
-                            "expresion": "preocupado",
-                            "animacion": "senalar_frente",
-                            "prop_mano": "ninguno",
-                            "materiales": {
-                                "mat_piel": "#E0AC69",
-                                "mat_camiseta": "#F8FAFC",
-                                "mat_pantalon": "#334155",
-                                "mat_pelo": "#111827",
-                                "mat_accesorio": "#0EA5E9",
-                            },
-                        },
+                        }
                     ],
                 }
             ],
@@ -1860,32 +1824,16 @@ def generar_contenido_con_groq(
     )
     system_groq = (
         f"{system_instruction} "
-        "Responde únicamente con un objeto JSON válido que cumpla exactamente el esquema solicitado, "
-        "sin texto extra ni bloques de código markdown. "
-        "Incluye texto_miniatura (opcional, 2-4 palabras en MAYÚSCULAS) y las claves obligatorias: "
-        "\"title\" (30-55 caracteres, sin hashtags, como máximo un emoji al final), "
-        "\"description\" (string con #Shorts y hashtags), "
-        "\"tags\" (lista de 10-15 strings sin #), "
-        "\"premisa\" (string de 1 frase), y "
-        "\"escenas\" (lista obligatoria de entre 22 y 28 objetos de escena). "
-        "Puedes definir escenarios_nuevos, expresiones_nuevas, animaciones_nuevas, ropa_nueva y accesorios_nuevos "
-        "en la raíz y referenciarlos por slug. Personajes y vecinos admiten 'atuendo' opcional y 'accesorios' por nombre. "
-        "PROHIBIDO devolver solo \"title\", \"description\" y \"tags\" omitiendo \"escenas\" o \"premisa\"; "
-        "y PROHIBIDO usar \"scenes\" en lugar de \"escenas\" o traducir las claves de las escenas al inglés. "
-        "Cada objeto dentro de \"escenas\" debe incluir obligatoriamente las claves exactas en español: "
-        "\"texto\", \"tipo_voz\", \"escenario\", \"tipo_plano\", \"objetivo_camara\", \"movimiento\", \"props_escena\", "
-        "\"props_nuevos\" y \"personajes\" con nombre, waypoint, rotacion_z, accion, emocion, tipo, pelo, color_pelo, accesorios, "
-        "expresion, animacion, prop_mano y materiales (mat_piel, mat_camiseta, mat_pantalon, "
-        "mat_pelo, mat_accesorio). Usa listas vacías cuando no haya objetos o accesorios. "
-        "REGLA DE VARIEDAD OBLIGATORIA: "
-        "(1) Cada personaje principal/secundario debe llevar 'pelo' + 'color_pelo' distintos y al menos 1 o 2 "
-        "'accesorios' acordes a su rol (ej. gafas_normales/chaleco para el vendedor, mochila_espalda/gorra_atras "
-        "para el niño, sombrero_elegante/bufanda/pelo gris_canoso para la abuela). Nunca uses calvo_viejo en niños. "
-        "(2) En todo el vídeo usa al menos 4-5 'expresion' distintas (prohibido repetir 'neutral' en varias escenas seguidas) "
-        "y al menos 5-6 'animacion' corporales distintas acordes a la acción (no repitas siempre 'hablar_normal' ni 'idle_respirar'). "
-        "(3) Prioriza el catálogo. Usa 'props_nuevos' solo para objetos de mano o suelo. "
-        f"(4) {DIRECCION} Para multitudes reúne 12-16 personas con cantidad_vecinos o vecinos. "
-        f"EJEMPLO JSON BREVE DE REFERENCIA (respeta todas estas claves en cada una de las 22-28 escenas): {ejemplo_json_groq}"
+        "Responde SOLO un JSON válido sin markdown ni texto extra. "
+        "Claves raíz: title (30-55 chars, sin #, máx 1 emoji final), texto_miniatura (2-4 palabras MAYÚS, opcional), "
+        "description (con #Shorts), tags (10-15 strings sin #), premisa (1 frase), escenas (22-28 objetos). "
+        "Opcionales raíz: escenarios_nuevos, expresiones_nuevas, animaciones_nuevas, ropa_nueva, accesorios_nuevos (por slug). "
+        "PROHIBIDO omitir escenas/premisa o usar claves en inglés. "
+        "Cada escena exige: texto, tipo_voz, escenario, tipo_plano, objetivo_camara, movimiento, props_escena, props_nuevos, personajes. "
+        "Cada personaje exige: nombre, waypoint, rotacion_z, accion, emocion, tipo, pelo, color_pelo, accesorios, expresion, animacion, prop_mano, materiales (mat_piel/camiseta/pantalon/pelo/accesorio). "
+        "Usa listas vacías cuando aplique. Varía pelo/color_pelo/accesorios (sin calvo_viejo en niños), 4-5 expresiones y 5-6 animaciones. "
+        f"Multitudes: 12-16 personas con cantidad_vecinos o vecinos. "
+        f"EJEMPLO: {ejemplo_json_groq}"
     )
     headers = {
         "Authorization": f"Bearer {groq_api_key}",
@@ -2011,186 +1959,110 @@ def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]
     modelos_cascada = obtener_modelos_cascada()
 
     if pendiente is None:
+        referencias_cortas = [str(item).strip()[:100] for item in tendencias[:6] if str(item).strip()]
         origen_historia = (
-            "REFERENCIAS VIRALES DE INSPIRACIÓN (analiza el gancho y el ritmo ágil, PROHIBIDO copiar ninguna literal):\n"
-            + "\n".join(f"- {item}" for item in tendencias)
+            "REFERENCIAS (inspiración, NO copiar):\n"
+            + "\n".join(f"- {item}" for item in referencias_cortas)
         )
-        regla_visual = "Si no puedes escenificarlas, cambia la premisa."
-        originalidad = "Inventa una regla visual original, cambia oficios, escenarios, motivos y giro."
-        criterio_historial = "PROHIBIDO repetir estas premisas, reglas del pueblo, conflictos o giros"
+        regla_visual = "Si no es escenificable, cambia la premisa."
+        originalidad = "Inventa una regla visual original."
+        criterio_historial = "NO repetir"
     else:
         origen_historia = (
-            "ENCARGO DE TELEGRAM: usa el tema como premisa obligatoria de todo el Short. "
-            "Si hay momentos, escenifica los tres. Si hay guion, adáptalo escena a escena "
-            "conservando los sucesos, su orden y el remate. El encargo aporta la historia; "
-            "mantén el esquema de salida y las reglas de variedad de cámaras.\n"
+            "ENCARGO TELEGRAM (adapta el tema/momentos/guion conservando orden, remate y esquema):\n"
             + json.dumps(pendiente, ensure_ascii=False)
         )
-        regla_visual = "Resuelve las acciones difíciles con el encuadre, los props y la narración."
-        originalidad = "Adapta la regla visual al tema y respeta los detalles del encargo."
-        criterio_historial = "varía la puesta en escena sin sustituir el tema solicitado"
+        regla_visual = "Resuelve acciones difíciles con encuadre, props y narración."
+        originalidad = "Respeta los detalles del encargo."
+        criterio_historial = "varía puesta en escena"
     recientes = historial[-MAX_HISTORIAL_EN_PROMPT:]
     if recientes:
-        bloque_historial = "\n".join(
-            f"- {item.get('titulo', '')}: {item.get('premisa', '')}".strip(" :")
-            for item in recientes
-        )
+        items_hist = []
+        for item in recientes:
+            t = re.sub(r"\s*#shorts\b", "", str(item.get("titulo") or ""), flags=re.IGNORECASE).strip()
+            etiqueta = t if t else str(item.get("premisa") or "").strip()[:80]
+            if etiqueta:
+                items_hist.append(f"- {etiqueta}")
+        bloque_historial = "\n".join(items_hist) if items_hist else "(ninguno)"
     else:
-        bloque_historial = "(Aún no hay temas previos registrados)"
+        bloque_historial = "(ninguno)"
 
     nota_mascota = (
-        "En la historia de hoy SÍ aparece una mascota perro (en la lista opcional `mascotas`) en al menos 2-4 escenas."
+        "Incluye un perro en `mascotas` en 2-4 escenas."
         if incluir_mascota_sugerencia
-        else "La lista `mascotas` es opcional: úsala solo si encaja de forma natural en la trama (o déjala vacía `[]`)."
+        else "`mascotas` es opcional (`[]` si no encaja)."
     )
 
     system_instruction = (
-        "Eres un guionista y director de animación 3D en Blender experto en YouTube Shorts virales "
-        "en español de casi 2 minutos (~1:40 a 1:55) del formato 'En este pueblo...'. Creas historias "
-        "adictivas, sin relleno, con altísima retención, multitudes vivas en pantalla, giros finales "
-        "memorables y puesta en escena cinematográfica. PROHIBIDO mencionar la palabra 'Roblox' en "
-        "ninguna línea hablada."
+        "Guionista y director 3D en Blender para YouTube Shorts virales (~1:40-1:55) formato 'En este pueblo...'. "
+        "Historias ágiles sin relleno, multitudes vivas y giro final. PROHIBIDO decir 'Roblox' en el texto hablado."
     )
 
     guia_escenarios = "\n".join(
-        f"   - {esc} -> waypoints: {', '.join(WAYPOINTS_POR_ESCENARIO[esc])}"
+        f"- {esc}: {','.join(WAYPOINTS_POR_ESCENARIO[esc])}"
         for esc in ESCENARIOS_VALIDOS
     )
+    esc_cache = ", ".join(sorted(catalogo_escenarios().cache)) or "ninguno"
+    ropa_cache = ", ".join(sorted(catalogo_ropa().cache)) or "ninguno"
+    acc_cache = ", ".join(sorted(catalogo_accesorios().cache)) or "ninguno"
+    exp_cache = ", ".join(sorted(catalogo_expresiones().cache)) or "ninguna"
+    anim_cache = ", ".join(sorted(catalogo_animaciones().cache)) or "ninguna"
+    gen_cache = ", ".join(listar_generados()) or "ninguno"
 
-    prompt = f"""Crea un paquete completo 100% original para un YouTube Short 3D vertical renderizado en Blender de casi 2 minutos (~1:40 a 1:55).
+    prompt = f"""Crea un YouTube Short 3D vertical en Blender (~1:40-1:55), 100% original.
 
 {origen_historia}
 
-HISTORIAL DE HISTORIAS YA PUBLICADAS ({criterio_historial}):
+HISTORIAL ({criterio_historial}):
 {bloque_historial}
 
-FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
-1. La escena 1 contiene SOLO el gancho exacto de los primeros 6 segundos (máximo ~18-20 palabras).
-   "{plantilla}" Usa {"una sola palabra para la habilidad" if formato_hoy == "A" else "hasta tres palabras entre acción y consecuencia"}. Sustituye los corchetes, conserva el resto literal. Nunca pronuncies Roblox.
+1. FORMATO {formato_hoy}:
+   Escena 1 = solo gancho (máx 18-20 palabras): "{plantilla}" ({"1 palabra para la habilidad" if formato_hoy == "A" else "hasta 3 palabras entre acción y consecuencia"}). Nunca pronuncies Roblox.
    {desarrollo}
-   En A y B la regla rara, su causa y su efecto deben poder mostrarse sin narración usando
-   animaciones y expresiones existentes o nuevas con objetos existentes o nuevos. Prohibido inventar acciones
-   físicas o transformaciones imposibles. {regla_visual}
-   Asigna a cada vecino que demuestra la regla la animacion exacta (p. ej. caminar_de_lado
-   para avanzar de costado). Si la regla exige el mismo gesto, repítelo y varía las expresiones.
-   Si la premisa pide «hush hush hush», usa sfx="hush_hush_hush" en las escenas que
-   muestran el gesto y animacion="hush_hush_hush" en quienes lo ejecutan desde el inicio.
-   Usa siempre varios SFX distintos del catálogo en cada vídeo. Repártelos entre los momentos de comedia,
-   tensión, transición o reacción que encajen con la historia. No hace falta usar todo el catálogo.
-   Elige pausa o fondo según el momento. Catálogo (sonido, descripción, uso y modo por defecto):
-   {chr(10).join(f"- {nombre}: {f.descripcion}. {f.uso}. Modo: {f.modo}." for nombre, f in EFECTOS.items())}
-   Puedes cambiar modo_sfx: pausa reserva el sonido sin voz y fondo lo superpone a la narración.
-   Usa momento_sfx="inicio" para una entrada o "tras_frase" para una reacción al terminar la
-   primera frase hablada. Hush siempre coincide con el primer fotograma de su gesto.
-   Evita clichés. {originalidad}
-   {nota_mascota}
-   {REGLA_PINO}
+   Regla, causa y efecto deben mostrarse visualmente sin acciones imposibles. {regla_visual}
+   Si hay «hush hush hush», usa sfx y animacion="hush_hush_hush" desde el inicio.
+   SFX disponibles (varía varios por vídeo; modo_sfx: pausa|fondo; momento_sfx: inicio|tras_frase): {", ".join(EFECTOS)}.
+   {originalidad} {nota_mascota} {REGLA_PINO}
 
-2. DURACIÓN OBJETIVO (~1:40 a 1:55, SIEMPRE POR DEBAJO DE 2:00) Y RITMO ÁGIL:
-   - Genera entre **22 y 28 escenas** dinámicas (ideal: 24–26 escenas).
-   - Mantén frases cortas, directas y con mucho ritmo (CERO relleno, no estires escenas):
-     * `tipo_voz: "narrador"`: **8 a 14 palabras** por escena.
-     * `tipo_voz: "personaje"`: **3 a 10 palabras** por escena (**intercala entre 5 y 7 frases cortas**, graciosas, exageradas o dramáticas dichas directamente por personajes con `hablante: "<nombre_del_personaje>"`).
-   - La suma total de `texto` de todas las escenas DEBE estar entre **230 y 290 palabras** (NUNCA superar 300 palabras, para no pasarse jamás de 1:58).
-   - `texto` contiene ÚNICAMENTE lo que se pronuncia en español natural: sin emojis, sin nombres con dos puntos ("Juan:"), sin comillas, sin corchetes ni acotaciones.
+2. DURACIÓN Y RITMO:
+   - 22-28 escenas (ideal 24-26). Total: **200-290 palabras** (rango válido 190-310, nunca >1:58).
+   - `narrador`: 8-14 palabras/escena. `personaje`: 3-10 palabras (intercala 5-7 frases con `hablante`).
+   - `texto` en español natural, sin emojis, comillas, corchetes ni prefijos tipo "Juan:".
 
-3. ESTRUCTURA OBLIGATORIA EN 4 ACTOS (SIN RELLENO, CON PISTAS Y GIRO FINAL):
-   - Escenas 1 a 5. Tras el gancho, encadena tres cortes rápidos con tres vecinos distintos
-     (dos adultos y un nino), luego el protagonista. Planta una pista visual para el final.
-     Ejemplos de reparto que puedes variar: abuela con coleta gris_canoso, vendedor con
-     gafas_normales y chaleco, niño con mochila_espalda y gorro_lana.
-   - Desarrolla el conflicto brevemente, aumenta el riesgo, lleva al protagonista al límite
-     y recupera la pista en el giro final del formato elegido. Recorre 4 a 7 escenarios.
+3. ESTRUCTURA (4 actos, 4-7 escenarios):
+   - Escenas 1-5: gancho, 3 cortes rápidos con 3 vecinos (2 adultos, 1 niño) y protagonista; planta una pista visual.
+   - Escala conflicto y riesgo; recupera la pista en el giro final.
 
-4. {DIRECCION}
-   En escenas colectivas reúne a 12-16 personas. Usa cantidad_vecinos o una lista vecinos
-   con animacion y expresion. Da a cada uno un conjunto distinto de camiseta y pantalón.
+4. CÁMARA Y MULTITUD: {DIRECCION}
+   En escenas colectivas usa 12-16 personas (`cantidad_vecinos` o `vecinos` con animacion/expresion y ropa distinta).
 
-
-5. Escenarios preferentes y sus waypoints. Reutiliza el catálogo cuando encaje:
+5. ESCENARIOS (slug: waypoints):
 {guia_escenarios}
-   Escenarios modulares ya guardados (slug, tipo, momento):
-   {', '.join(f"{slug} ({r['tipo']}, {r['momento_dia']})" for slug, r in sorted(catalogo_escenarios().cache.items())) or '(ninguno)'}.
-   Si la historia necesita otro lugar, declara en la raíz la lista opcional escenarios_nuevos.
-   Ejemplo: [{{"slug":"mercado_de_flores","tipo":"exterior","descripcion":"Plaza de floristas, toldos coral y jardineras",
-   "momento_dia":"atardecer"}}]. tipo interior o exterior, momento_dia dia, atardecer o noche.
-   Usa un slug nuevo de hasta 64 caracteres (letra inicial, a-z, dígitos y guion bajo), sin código.
-   En escenario usa el slug exacto, tanto para guardados como nuevos. Sus waypoints son
-   {', '.join(WAYPOINTS_POR_ESCENARIO[PLANTA_MODULAR])}. Usa un slug distinto si cambia el momento del día.
+   Guardados: {esc_cache}.
+   Nuevos opcionales en raíz `escenarios_nuevos`: [{{"slug":"mercado_de_flores","tipo":"exterior","descripcion":"Plaza de floristas","momento_dia":"atardecer"}}]. tipo=interior|exterior, momento_dia=dia|atardecer|noche. Waypoints modulares: {','.join(WAYPOINTS_POR_ESCENARIO[PLANTA_MODULAR])}.
 
-6. Apariencia, movimiento y VARIEDAD OBLIGATORIA. Conserva nombre en minúsculas sin espacios, apariencia y materiales
-   #RRGGBB de cada personaje. tipo adulto o nino.
-   - Cada personaje principal/secundario DEBE llevar `pelo` + `color_pelo` distintos y al menos 1 o 2 `accesorios`
-     acordes a su rol (ej. gafas_normales/chaleco para el vendedor, mochila_espalda/gorra_atras para el niño,
-     sombrero_elegante/bufanda/pelo gris_canoso para la abuela).
-   - En todo el vídeo deben usarse AL MENOS 4-5 `expresion` distintas (no repitas `neutral` en varias escenas
-     seguidas) y AL MENOS 5-6 `animacion` corporales distintas acordes a la acción (no repitas siempre
-     `hablar_normal` o `idle_respirar`).
-   - Incluye `prop_mano` cuando encaje con la acción y `props_escena` variados.
-   pelo de {', '.join(PEINADOS)}.
-   EXCLUSIVOS de adultos o ancianos, NUNCA en niños: {', '.join(sorted(PEINADOS_SOLO_ADULTOS))}.
-   color_pelo de {', '.join(COLORES_PELO)}.
-   accesorios es una lista de objetos como {{"nombre":"chaleco","color":"#0077CC"}}.
-   Color opcional, máximo uno por slot. Slots: {json.dumps(ACCESORIOS_POR_SLOT)}.
-   Prioriza la ropa base de materiales, las prendas y los accesorios del catálogo cuando encajen.
-   Atuendos guardados: {', '.join(sorted(catalogo_ropa().cache)) or '(ninguno)'}.
-   Accesorios vestibles guardados: {', '.join(f"{slug} ({r['punto_anclaje']})" for slug, r in sorted(catalogo_accesorios().cache.items())) or '(ninguno)'}.
-   Si falta vestuario, declara en la raíz estas listas opcionales con slugs únicos en snake_case ASCII:
-   ropa_nueva: [{{"slug":"pirata","descripcion":"Abrigo pirata con rayas, cinturón y botas",
-   "estilo":"aventura","colores_sugeridos":["#A82030","#FFF5DD","#243652"]}}].
-   accesorios_nuevos: [{{"slug":"parche_ojo","descripcion":"Parche de cuero izquierdo con remaches",
-   "punto_anclaje":"ojo_izq"}}]. Anclajes permitidos: {', '.join(ANCLAJES)}.
-   En personajes y vecinos, usa por ejemplo "atuendo":"pirata","accesorios":[{{"nombre":"parche_ojo"}}].
-   Repite solo el slug en planos posteriores. Cada atuendo conserva materiales como respaldo.
-   Reserva props_nuevos para objetos independientes de mano o suelo. Evita duplicar prendas en varios campos.
-   Expresiones integradas preferentes: {', '.join(EXPRESIONES)}.
-   Expresiones guardadas: {', '.join(sorted(catalogo_expresiones().cache)) or '(ninguna)'}.
-   Cuando dos o más personajes conversen o reaccionen entre sí, incluye el campo opcional
-   "conversacion_entre" con 2 a 4 nombres o IDs únicos de personajes de la misma escena.
-   Mantén el orden de izquierda a derecha en turnos consecutivos. Usa una frase por escena,
-   tipo_voz="personaje" y hablante con el nombre de quien toma la palabra. Alterna el hablante
-   o cambia las reacciones en el siguiente turno. Omite el campo fuera de conversaciones.
-   Cada participante, incluidos los oyentes, debe tener su propia animacion y expresion válidas.
-   Por ejemplo, en ["ana","leo","sol"], Ana usa hablar_alterado con enfadado, Leo usa
-   rascarse_cabeza con confundido y Sol usa negar_cabeza con sorprendido. En la réplica,
-   Leo puede usar senalar_frente y Ana encogerse_hombros. Prioriza gestos en el sitio.
-   Usa plano_medio para dos o plano_general para el grupo.
-   Reutiliza las expresiones y animaciones corporales cuando encajen. Si falta un gesto, puedes definir
-   estas listas opcionales en la raíz del JSON (al mismo nivel que escenas), sin código ni poses:
-   expresiones_nuevas: [{{"slug":"duda_picarona","descripcion":"Una ceja levantada y media sonrisa","uso":"Al oír la pista"}}].
-   animaciones_nuevas: [{{"slug":"paso_robot","descripcion":"Marcha rígida con brazos alternos",
-   "es_desplazamiento":true,"velocidad_aprox":1.1}}].
-   Usa velocidad_aprox de 0.1 a 4 m/s si avanza y 0 si es_desplazamiento=false.
-   Usa movimientos en bucle realizables con torso, cabeza, brazos y piernas rígidos, sin dedos ni codos.
-   Las caras pueden mover cejas, ojos, pupilas, boca y comisuras. Usa slug único en minúsculas ASCII
-   con guiones bajos. En personajes y vecinos indica en animacion y expresion el identificador exacto
-   existente o el slug declarado. Para desplazamientos puedes añadir destino con un waypoint del escenario.
-   Animaciones guardadas: {', '.join(sorted(catalogo_animaciones().cache)) or '(ninguna)'}.
-   El campo accion solo indica la intención general y debe ser uno de {', '.join(ACCIONES_PERSONAJE_VALIDAS)}.
-   Animaciones integradas preferentes para personajes y vecinos
-{GUIA_ANIMACIONES}
-   Usa al menos un objeto de mano y uno de escena con función narrativa.
-   Los objetos y accesorios existentes son referencias preferentes. Reutilízalos cuando encajen.
-   Para prop_mano puedes usar ninguno, un slug o un objeto de mano conocido: {', '.join(PROPS_MANO_VALIDOS)}.
-   props_escena es una lista de 0 a 2 objetos con tipo y waypoint libre, fuera del recorrido.
-   Tipos conocidos: {', '.join(PROPS_ESCENA)}. Para cartel_texto añade texto (texto_cartel en mano) de hasta 14 caracteres.
-   Modelos guardados para mano o suelo: {', '.join(listar_generados()) or '(ninguno aún)'}.
-   Inventa los objetos de mano o suelo que falten. Decláralos en props_nuevos de la escena
-   (lista vacía si no hay nuevos). Ejemplo: [{{"nombre_slug":"brujula_lunar",
-   "descripcion":"Brújula redonda con aguja de media luna","tamano_aprox_metros":0.22,
-   "color_principal":"#3388AA","ubicacion":"mano"}}].
-   Usa un slug estable de hasta 64 caracteres, empezando por letra, solo a-z, dígitos y guion bajo.
-   Indica la dimensión mayor en metros. Para ubicacion="mano" pon el slug en prop_mano del portador.
-   Para ubicacion="suelo" ponlo en props_escena[].tipo y elige waypoint. En escenas posteriores
-   puedes repetir solo el slug.
+6. APARIENCIA, GESTOS Y PROPS (conserva nombre/apariencia/materiales #RRGGBB; varía pelo/color/1-2 accesorios, 4-5 expresiones y 5-6 animaciones):
+   - `tipo`: adulto|nino. `pelo`: {', '.join(PEINADOS)} (solo adultos: {', '.join(sorted(PEINADOS_SOLO_ADULTOS))}). `color_pelo`: {', '.join(COLORES_PELO)}.
+   - `accesorios` (máx 1/slot): {json.dumps(ACCESORIOS_POR_SLOT)}.
+   - Guardados ropa: {ropa_cache}. Accesorios: {acc_cache}.
+   - Opcionales raíz: `ropa_nueva`: [{{"slug":"pirata","descripcion":"Abrigo pirata","estilo":"aventura","colores_sugeridos":["#A82030","#FFF5DD"]}}].
+     `accesorios_nuevos`: [{{"slug":"parche_ojo","descripcion":"Parche cuero izq","punto_anclaje":"ojo_izq"}}]. Anclajes: {', '.join(ANCLAJES)}.
+   - `expresiones` integradas: {', '.join(EXPRESIONES)}. Guardadas: {exp_cache}.
+   - `accion` (intención): {', '.join(ACCIONES_PERSONAJE_VALIDAS)}.
+   - `animaciones` integradas: {GUIA_ANIMACIONES}. Guardadas: {anim_cache}.
+   - `conversacion_entre` (opcional, 2-4 nombres izq→der, tipo_voz="personaje", plano_medio/general; cada uno con animacion y expresion).
+   - Opcionales raíz (sin código): `expresiones_nuevas`: [{{"slug":"duda_picarona","descripcion":"Ceja levantada y media sonrisa","uso":"Al oír la pista"}}].
+     `animaciones_nuevas`: [{{"slug":"paso_robot","descripcion":"Marcha rígida","es_desplazamiento":true,"velocidad_aprox":1.1}}] (velocidad_aprox 0 si no avanza, 0.1-4 si avanza; sin dedos/codos).
+   - `prop_mano`: ninguno, slug o {', '.join(PROPS_MANO_VALIDOS)}.
+   - `props_escena` (0-2 por escena, tipo+waypoint): {', '.join(PROPS_ESCENA)}. Para `cartel_texto` usa texto/texto_cartel ≤14 chars.
+   - Modelos guardados: {gen_cache}.
+   - `props_nuevos` por escena ([] si no hay): [{{"nombre_slug":"brujula_lunar","descripcion":"Brújula redonda","tamano_aprox_metros":0.22,"color_principal":"#3388AA","ubicacion":"mano"}}]. ubicacion=mano|suelo (slug snake_case ASCII ≤64 chars).
 
-7. TÍTULOS Y METADATA YOUTUBE SHORTS:
-   - `title`: frase completa de 30 a 55 caracteres contando espacios. Usa curiosidad, contraste o humor directo. Oculta el desenlace y el giro. Cero hashtags y como máximo un emoji relevante al final.
-   - Alterna estas cuatro fórmulas: prohibición («PROHIBIDO hacer X aquí»), consecuencia («Si haces X en este pueblo…»), pregunta («¿Por qué TODOS hacen X aquí?») o situación extrema («El pueblo donde hasta el perro hace X»). Elige la menos reciente del historial y adapta la frase a la regla de hoy.
-   - `texto_miniatura` (opcional): propón de 2 a 4 palabras en MAYÚSCULAS sobre el detalle visual más gracioso. Complementa el título sin copiar una frase suya ni revelar el giro.
-   - `description`: 1-2 frases atractivas en español donde SÍ vayan los hashtags (`#Shorts #Historias #Animacion3D #Humor`).
-   - `tags`: entre 10 y 15 etiquetas en español sin `#`.
-   - `premisa`: 1 frase resumiendo la regla del pueblo + conflicto + giro final."""
+7. METADATA:
+   - `title`: 30-55 chars, sin #, máx 1 emoji final, sin revelar el giro (alterna prohibición/consecuencia/pregunta/situación extrema).
+   - `texto_miniatura` (opcional): 2-4 palabras MAYÚS sin copiar el título.
+   - `description`: 1-2 frases + `#Shorts #Historias #Animacion3D #Humor`.
+   - `tags`: 10-15 sin `#`. `premisa`: 1 frase (regla + conflicto + giro)."""
 
     errores_por_modelo: list[str] = []
     groq_api_key = os.environ.get("GROQ_API_KEY", "").strip()
