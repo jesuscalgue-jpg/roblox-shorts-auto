@@ -32,11 +32,15 @@ _PLANOS = {
     "plano_americano": _Plano("Diálogo desde los muslos, conservando las manos.", .87, 3, .26),
     "plano_medio_amplio": _Plano("Torso, rostro y gestos de los brazos.", .92, 2, .41),
     "plano_accion_3_4": _Plano("Seguimiento de cuerpo entero en tres cuartos.", .71, 6, angulo=34),
+    "plano_lateral": _Plano("Perfil del grupo a cuerpo entero.", .74, 6, angulo=90),
+    "plano_contrapicado": _Plano("Vista baja hacia arriba.", .74, -5, angulo=20),
+    "plano_elevado": _Plano("Vista alta de la multitud en tres cuartos.", .73, 28, angulo=34),
     "primer_plano": _Plano("Rostro para una reacción o susto puntual.", .83, 1, .70),
 }
 _GEOMETRIA = {"MESH", "CURVE", "SURFACE", "FONT", "META", "VOLUME"}
-_RESPALDOS = ("plano_abierto", "plano_medio_amplio", "plano_americano",
-              "plano_accion_3_4", "plano_general_amplio", "primer_plano")
+_RESPALDOS = ("plano_general_amplio", "plano_abierto", "plano_medio_amplio",
+              "plano_accion_3_4", "plano_elevado", "plano_lateral",
+              "plano_contrapicado", "plano_americano")
 
 
 class _SinTrayectoria(RuntimeError):
@@ -81,7 +85,7 @@ class _Muestra:
     barridos: list = field(default_factory=list)  # volumen de obstáculos móviles entre claves
 
 
-def _actor(muestra, indice, familia, grafo, plano):
+def _actor(muestra, indice, familia, grafo, plano, multitud=False):
     from mathutils import Vector
 
     raiz = familia[0].evaluated_get(grafo)
@@ -139,6 +143,10 @@ def _actor(muestra, indice, familia, grafo, plano):
     if not retrato and "torso" not in piezas:
         objetivos.append(centro)
     muestra.caras.append((cara, frente))
+    # En multitudes exigir caras libres, sin vetar un plano por cada
+    # mano o pierna que se cruce. Las siluetas completas siguen en puntos.
+    if multitud:
+        objetivos = []
     muestra.destinos.extend((indice, p) for p in [cara, *objetivos])
     muestra.puntos.extend(objetivos)
 
@@ -152,8 +160,8 @@ def _muestrear(escena, capa, frames, familias, excluir, plano):
         grafo = capa.depsgraph
         muestra, actuales = _Muestra(), {}
         for i, familia in enumerate(familias):
-            _actor(muestra, i, familia, grafo, plano)
-        if len(familias) > 1:
+            _actor(muestra, i, familia, grafo, plano, len(familias) >= 3)
+        if len(familias) == 2:
             bajo, alto = _limites(muestra.puntos)
             # Comprobar el hueco de la acción entre actores, solo contra decorado.
             muestra.destinos.append((None, (bajo + alto) * .5))
@@ -338,9 +346,10 @@ def _candidatos(plano, lens, dialogo):
     opciones = []
     minima = min(1., 10/lens)
     focales = {max(minima, f) for f in (1., .85, .7, .55, .4, .3, .2, 0.)}
-    for angulo in (0, 10, 20, 30, 34, 40, 50, 60, 72):
+    for angulo in (0, 10, 20, 30, 34, 40, 50, 60, 72, 90):
         for lado in ((1, -1) if angulo else (1,)):
-            for altura in (0, 7, -5, 15, 24):
+            alturas = (0, 2, 3, 4) if plano.inclinacion < 0 else (0, 7, -5, 15, 24)
+            for altura in alturas:
                 for focal in focales:
                     coste = abs(angulo - plano.angulo) + 1.4*abs(altura) + 65*(1-focal)
                     opciones.append((coste, lado*angulo, altura, focal))
@@ -353,7 +362,7 @@ def _buscar(muestras, recorrido, escala, plano, datos, escena):
     optica = _optica(datos, escena)
     evitados = set()
     dialogo = all(_cara_a_cara(m.caras) for m in muestras)
-    coseno_objetivo = 0. if dialogo else .55
+    coseno_objetivo = -1. if plano.angulo == 90 else (0. if dialogo else .55)
 
     def evaluar(angulo, altura, focal):
         bases, distancia, tope, radio = _trayectoria(
@@ -365,6 +374,9 @@ def _buscar(muestras, recorrido, escala, plano, datos, escena):
             ruta, frontal = [], 1.
             for muestra, (centro, eje, rot, dolly) in zip(muestras, bases):
                 pos = centro + eje * (distancia * dolly * factor)
+                # Con grupos anchos, incluso 5 grados pueden dejar la lente bajo tierra.
+                if plano.inclinacion < 0 and pos.z < radio:
+                    break
                 anterior = ruta[-1][0] if ruta else pos
                 bloqueo = _bloqueo(muestra, pos, anterior, max(radio, .04*escala), .006*escala)
                 if bloqueo:
@@ -577,7 +589,7 @@ def _respaldo_estatico(escena, camara, frames, tipo_plano, muestras):
     mejor = None
     focales = {1., .55, min(1., 10/datos.lens)}
     for coste, angulo, altura, focal in _candidatos(plano, datos.lens, False):
-        if abs(angulo) not in (0, 34, 60) or altura not in (0, 15) or focal not in focales:
+        if abs(angulo) not in (0, 34, 60, 90) or altura not in (0, 4, 15) or focal not in focales:
             continue
         bases, distancia, tope, radio = _trayectoria(
             [caja], recorrido, plano, optica, radians(angulo),
@@ -586,10 +598,12 @@ def _respaldo_estatico(escena, camara, frames, tipo_plano, muestras):
         # Si la cámara cae dentro de geometría, buscar espacio más atrás.
         while distancia < tope:
             pos = centro + eje * distancia
+            if plano.inclinacion < 0 and pos.z < radio:
+                break
             medida = _medir_estatica(muestras, pos, max(radio, .04*escala), .006*escala)
             if medida is not None:
                 tapados, frontal, objetos = medida
-                precio = (tapados, coste + 160*max(0., .55-frontal))
+                precio = (tapados, coste if plano.angulo == 90 else coste + 160*max(0., .55-frontal))
                 if mejor is None or precio < mejor[0]:
                     ruta = [(pos, rot)] * len(frames)
                     mejor = (precio, (ruta, datos.lens*focal, frontal, angulo, []), objetos)

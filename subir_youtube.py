@@ -166,6 +166,7 @@ def enviar_mensaje_telegram(
     titulo: str,
     enlace_short: str,
     privacy_status: str,
+    miniatura: Path | None = None,
 ) -> None:
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     texto = (
@@ -176,6 +177,19 @@ def enviar_mensaje_telegram(
     )
 
     try:
+        if miniatura and miniatura.is_file():
+            try:
+                with miniatura.open("rb") as foto:
+                    previa = requests.post(
+                        f"https://api.telegram.org/bot{token}/sendPhoto",
+                        data={"chat_id": chat_id, "caption": texto},
+                        files={"photo": (miniatura.name, foto, "image/jpeg")}, timeout=30,
+                    )
+                if previa.ok:
+                    return
+            except (OSError, requests.RequestException):
+                pass
+            print("No se pudo enviar la portada. Se enviará la confirmación por texto.")
         respuesta = requests.post(
             url,
             json={
@@ -269,6 +283,7 @@ def main() -> None:
         metadata["title"],
         enlace_short,
         privacy_status,
+        RUTA_VIDEO.with_name("miniatura.jpg"),
     )
 
     print("Enviando archivo MP4 a Telegram para TikTok...")

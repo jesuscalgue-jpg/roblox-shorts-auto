@@ -31,7 +31,11 @@ if DIR_PROYECTO not in sys.path:
     sys.path.insert(0, DIR_PROYECTO)
 
 from assets.accesorios import aplicar_accesorio, listar_accesorios, quitar_accesorios
-from assets.animaciones import aplicar_animacion, listar_animaciones, resolver_colisiones_personajes
+from assets.animaciones import (
+    ANIMACIONES_PERRO, animar_pino_perro,
+    aplicar_animacion, listar_animaciones, participantes_conversacion, resolver_colisiones_personajes,
+)
+from assets.sfx import HUSH, actores_hush, evento_escena
 from assets.camara import listar_planos, posicionar_camara_segura
 from assets.expresiones import aplicar_expresion, listar_expresiones
 from assets.nino import crear_nino
@@ -2542,9 +2546,7 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo"):
             accesorios_pedidos.append("gorra")
 
     lleva_gorra = "gorra" in accesorios_pedidos
-    if lleva_gorra:
-        mostrar_pelo = False
-    elif "pelo" in cfg:
+    if "pelo" in cfg:
         mostrar_pelo = bool(cfg["pelo"])
     elif "usar_pelo" in cfg:
         mostrar_pelo = bool(cfg["usar_pelo"])
@@ -2555,6 +2557,9 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo"):
         partes["pelo"].hide_render = not mostrar_pelo
         partes["pelo"].hide_viewport = not mostrar_pelo
     if "accesorio" in partes:
+        if lleva_gorra:
+            from assets.accesorios import ajustar_gorra_base
+            ajustar_gorra_base(partes["accesorio"], partes.get("pelo"))
         partes["accesorio"].hide_render = not lleva_gorra
         partes["accesorio"].hide_viewport = not lleva_gorra
 
@@ -3967,10 +3972,12 @@ def cargar_perro(ruta_perro_blend, cfg, indice):
 
 def animar_perro(partes, animacion, frame_inicio, frame_fin, fps=24, indice_mascota=1):
     """
-    Anima el perro estilizado para los modos 'quieto', 'caminar' y 'mover_cola',
+    Anima el perro estilizado según el catálogo canino,
     incluyendo parpadeo natural automático, movimiento de orejas, cabeza y cola.
     """
     modo = (animacion or "quieto").strip().lower()
+    if modo not in ANIMACIONES_PERRO:
+        modo = "quieto"
     root = partes.get("root")
     cuerpo = partes.get("cuerpo")
     cabeza = partes.get("cabeza")
@@ -4006,7 +4013,9 @@ def animar_perro(partes, animacion, frame_inicio, frame_fin, fps=24, indice_masc
             ojo_izq.keyframe_insert(data_path="scale", frame=f)
             ojo_der.keyframe_insert(data_path="scale", frame=f)
 
-    if modo == "caminar":
+    if modo in ("hacer_el_pino_perro", "andar_haciendo_el_pino_perro"):
+        animar_pino_perro(partes, modo, frame_inicio, frame_fin, fps)
+    elif modo == "caminar":
         distancia = 1.05 * escala_media
         periodo = 12.0
         for f in range(frame_inicio, frame_fin + 1, 2):
@@ -4270,10 +4279,22 @@ def resolver_vecinos_escena(escena_cfg, info_escenario, esc_canonico="pueblo"):
     combinándola con los puntos de acera/puerta/plaza predefinidos del escenario
     (gran_calle, pueblo, parque, playa, campo_futbol o cualquier escenario con límites seguros).
     """
-    vecinos_raw = escena_cfg.get("vecinos")
-    if not vecinos_raw and escena_cfg.get("cantidad_vecinos"):
-        vecinos_raw = escena_cfg.get("cantidad_vecinos")
-    if not vecinos_raw:
+    principales = escena_cfg.get("personajes") or []
+    exterior = esc_canonico in (*PUNTOS_VECINOS_POR_ESCENARIO_DEFECTO, "gran_calle")
+    colectiva = "todo el pueblo" in str(escena_cfg.get("texto", "")).lower()
+    minimo = max(8, 12 - len(principales)) if exterior or colectiva else 0
+    pedido = escena_cfg.get("vecinos", escena_cfg.get("cantidad_vecinos"))
+    if pedido is False:
+        return []
+    fichas = [p for p in pedido if isinstance(p, dict)] if isinstance(pedido, list) else []
+    cantidad = max(minimo, len(fichas))
+    if isinstance(pedido, list) and isinstance(escena_cfg.get("cantidad_vecinos"), (int, float)):
+        cantidad = max(cantidad, int(escena_cfg["cantidad_vecinos"]))
+    if pedido is True:
+        cantidad = max(4, cantidad)
+    elif isinstance(pedido, (int, float)):
+        cantidad = max(cantidad, int(pedido))
+    if not cantidad:
         return []
 
     plantillas = (
@@ -4315,49 +4336,73 @@ def resolver_vecinos_escena(escena_cfg, info_escenario, esc_canonico="pueblo"):
                 }
             )
 
-    # Evitar solapar vecinos con los personajes principales de la escena
-    ocupados = [
-        p.get("posicion")
-        for p in (escena_cfg.get("personajes") or [])
-        if isinstance(p, dict) and isinstance(p.get("posicion"), (list, tuple)) and len(p.get("posicion")) >= 2
-    ]
+    from assets.escenarios.metadatos import LIMITES_SUELO_POR_ESCENARIO, resolver_waypoint_escenario
 
-    def _despejar_posicion_vecino(cfg_v, semilla_idx):
-        copia = dict(cfg_v)
-        pos_v = list(copia.get("posicion", [0.0, 0.0, 0.0]))
-        if len(pos_v) >= 2:
-            for op in ocupados:
-                if math.hypot(float(pos_v[0]) - float(op[0]), float(pos_v[1]) - float(op[1])) < 0.72:
-                    salto_x = 0.85 if (semilla_idx % 2 == 0) else -0.85
-                    pos_v[0] = round(float(pos_v[0]) + salto_x, 2)
-                    pos_v[1] = round(float(pos_v[1]) + 0.45, 2)
-            copia["posicion"] = pos_v
-            ocupados.append(pos_v)
-        return copia
-
-    if vecinos_raw is True:
-        cantidad = min(4, len(plantillas))
-        return [_despejar_posicion_vecino(plantillas[i], i) for i in range(cantidad)]
-
-    if isinstance(vecinos_raw, (int, float)):
-        cantidad = max(0, min(int(vecinos_raw), len(plantillas)))
-        return [_despejar_posicion_vecino(plantillas[i], i) for i in range(cantidad)]
-
+    xmin, xmax, ymin, ymax = LIMITES_SUELO_POR_ESCENARIO[esc_canonico]
+    ocupados = [resolver_waypoint_escenario(esc_canonico,
+                p.get("waypoint") or p.get("inicio") or p.get("posicion", [0, 0])) for p in principales]
+    nombres = {str(p.get("nombre") or p.get("rol")).lower() for p in principales}
+    # Filas alternas; cuando se reutiliza una plantilla elegir el hueco libre más cercano.
+    huecos = []
+    for fila in range(1 + int((ymax - ymin) / 1.65)):
+        y = ymin + fila * 1.65
+        x = xmin + (fila % 2) * 0.9
+        while x <= xmax:
+            huecos.append([round(x, 2), round(y, 2), 0.0])
+            x += 1.8
     resultado = []
-    if isinstance(vecinos_raw, list):
-        for idx, item in enumerate(vecinos_raw[:6]):
-            base = dict(plantillas[idx % len(plantillas)])
-            if isinstance(item, dict):
-                mezclado = dict(base)
-                if "materiales" in base and "materiales" in item:
-                    mats = dict(base["materiales"])
-                    mats.update(item["materiales"])
-                    mezclado.update(item)
-                    mezclado["materiales"] = mats
-                else:
-                    mezclado.update(item)
-                resultado.append(_despejar_posicion_vecino(mezclado, idx))
+    for i in range(min(cantidad, 18)):
+        base = plantillas[i % len(plantillas)]
+        ficha = fichas[i] if i < len(fichas) else {}
+        vecino = {**base, **ficha}
+        vecino["materiales"] = {**base.get("materiales", {}), **ficha.get("materiales", {})}
+        if "pelo" not in ficha:
+            vecino["pelo"] = True
+        waypoint = vecino.pop("waypoint", None)
+        inicio = vecino.pop("inicio", None)
+        origen = resolver_waypoint_escenario(esc_canonico, waypoint or inicio or vecino["posicion"])
+        candidatos = [origen, *sorted(huecos, key=lambda p: math.dist(p[:2], origen[:2]))]
+        for x, y, z in candidatos:
+            if any(x0-.52 < x < x1+.52 and y0-.52 < y < y1+.52
+                   for x0, x1, y0, y1 in info_escenario.get("obstaculos_2d", ())):
+                continue
+            if all(math.hypot(x-q[0], y-q[1]) >= 1.55 for q in ocupados):
+                vecino["posicion"] = [x, y, z]
+                ocupados.append(vecino["posicion"])
+                break
+        else:
+            raise ValueError(f"No hay espacio libre para el vecino {i+1} en {esc_canonico}")
+        nombre = str(vecino.get("nombre") or f"vecino_{i+1}")
+        while nombre.lower() in nombres:
+            nombre = f"{nombre}_{i+1}"
+        vecino["nombre"] = nombre
+        nombres.add(nombre.lower())
+        resultado.append(vecino)
     return resultado
+
+
+def personalizar_reparto(personajes):
+    camisetas = ("#C24150", "#278477", "#477AC1", "#E0AA36", "#8556A0", "#D76D3F", "#57905F", "#DB799A")
+    pantalones = ("#233650", "#514039", "#444955", "#364D41", "#615466", "#967956")
+    estilos = ("flequillo", "coleta", "afro", "largo_recto", "rizado")
+    usados = set()
+    for i, p in enumerate(personajes):
+        semilla = _hash_estable(p.get("nombre") or p.get("rol") or i)
+        mats = dict(p.get("materiales") or p.get("colores") or {})
+        camisa = mats.get("mat_camiseta", mats.get("camiseta", camisetas[semilla % len(camisetas)]))
+        pantalon = mats.get("mat_pantalon", mats.get("pantalon", pantalones[semilla % len(pantalones)]))
+        for intento in range(len(camisetas) * len(pantalones) + 1):
+            clave = (parsear_color(camisa), parsear_color(pantalon))
+            if clave not in usados:
+                usados.add(clave)
+                break
+            k = semilla + intento
+            camisa = camisetas[k % len(camisetas)]
+            pantalon = pantalones[(k // len(camisetas)) % len(pantalones)]
+        p["materiales"] = dict(mats, mat_camiseta=camisa, mat_pantalon=pantalon)
+        if p.get("pelo", p.get("usar_pelo", True)) is not False and p.get("pelo") not in (*estilos, "calvo_viejo"):
+            p["pelo"] = estilos[semilla % len(estilos)]
+            p["color_pelo"] = tuple(COLORES_PELO)[semilla % len(COLORES_PELO)]
 
 
 # ---------------------------------------------------------------------------
@@ -5601,6 +5646,21 @@ def despejar_props_guion(props, actores, escenario, inicio, fin):
                 pieza.hide_render = True
 
 
+def colocar_conversacion(grupo):
+    """Conserva el centro de los waypoints y abre la formación hacia la cámara (-Y)."""
+    cantidad = len(grupo)
+    centro = sum((p["root"].location for p in grupo), Vector((0, 0, 0))) / cantidad
+    radio = .85 if cantidad == 2 else min(2.2, 1.65 + .45*(cantidad-3))
+    for i, partes in enumerate(grupo):
+        angulo = math.pi * (i/(cantidad-1) - .5)
+        dx, dy = radio*math.sin(angulo), radio*math.cos(angulo)
+        root = partes["root"]
+        root.location = (centro.x + dx, centro.y + dy, 0)
+        # El frente local es -Y. Girarlo hacia el vector (-dx, -dy).
+        root.rotation_euler = (0, 0, math.atan2(-dx, dy))
+    bpy.context.view_layer.update()
+
+
 def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
     escena = bpy.context.scene
     datos = bpy.data.cameras.new("CamaraShort")
@@ -5608,6 +5668,17 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
     escena.collection.objects.link(camara)
     escena.camera = camara
     plano = cfg.get("plano")
+    conversacion = bool(cfg.get("conversacion_entre"))
+    amplios = ("plano_elevado", "plano_general_amplio", "plano_abierto")
+    multitud = len(actores) >= 8 and plano != "primer_plano"
+    if multitud:
+        datos.clip_end = max(datos.clip_end, 300.0)
+        plano = plano if plano in amplios else "plano_elevado"
+    elif conversacion and plano != "primer_plano":
+        if plano not in ("plano_abierto", "plano_accion_3_4", "plano_lateral", "plano_medio_amplio"):
+            plano = "plano_medio_amplio" if len(actores) == 2 else "plano_abierto"
+        if plano == "plano_medio_amplio" and len(actores) > 2:
+            plano = "plano_abierto"
     if plano not in listar_planos():
         plano = "plano_abierto"
     foco = objetivos.get(str(cfg.get("enfoque", "")).strip().lower(), {})
@@ -5617,18 +5688,67 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
     movimiento = cfg.get("movimiento")
     modos = {"follow": "seguimiento", "zoom_in": "dolly_in", "zoom_out": "dolly_out",
              "zoom_dramatico": "dolly_in"}
+    # Si el plano falla por obstrucción, priorizar primero ángulos/planos de distancia similar
+    # (generales/abiertos o medios) sin caer en primer_plano por defecto.
+    respaldos_por_plano = {
+        "plano_general_amplio": (
+            "plano_abierto", "plano_elevado", "plano_accion_3_4",
+            "plano_lateral", "plano_contrapicado", "plano_medio_amplio", "plano_americano",
+        ),
+        "plano_abierto": (
+            "plano_general_amplio", "plano_accion_3_4", "plano_elevado",
+            "plano_lateral", "plano_contrapicado", "plano_medio_amplio", "plano_americano",
+        ),
+        "plano_elevado": (
+            "plano_general_amplio", "plano_abierto", "plano_accion_3_4",
+            "plano_lateral", "plano_contrapicado", "plano_medio_amplio", "plano_americano",
+        ),
+        "plano_accion_3_4": (
+            "plano_abierto", "plano_general_amplio", "plano_lateral",
+            "plano_elevado", "plano_contrapicado", "plano_medio_amplio", "plano_americano",
+        ),
+        "plano_lateral": (
+            "plano_accion_3_4", "plano_abierto", "plano_general_amplio",
+            "plano_contrapicado", "plano_elevado", "plano_medio_amplio", "plano_americano",
+        ),
+        "plano_contrapicado": (
+            "plano_accion_3_4", "plano_abierto", "plano_lateral",
+            "plano_general_amplio", "plano_elevado", "plano_medio_amplio", "plano_americano",
+        ),
+        "plano_medio_amplio": (
+            "plano_americano", "plano_abierto", "plano_accion_3_4",
+            "plano_general_amplio", "plano_lateral", "plano_contrapicado", "plano_elevado",
+        ),
+        "plano_americano": (
+            "plano_medio_amplio", "plano_abierto", "plano_accion_3_4",
+            "plano_general_amplio", "plano_lateral", "plano_contrapicado", "plano_elevado",
+        ),
+        "primer_plano": (
+            "plano_medio_amplio", "plano_americano", "plano_abierto",
+            "plano_accion_3_4", "plano_general_amplio", "plano_lateral",
+            "plano_contrapicado", "plano_elevado",
+        ),
+    }
+    orden_respaldo = amplios if multitud else respaldos_por_plano.get(plano)
     resultado = posicionar_camara_segura(
         camara, actores, tipo_plano=plano, frame_inicio=inicio, frame_fin=fin,
         escena=escena, movimiento=modos.get(movimiento, "suave"),
         intensidad_shake=0.35 if movimiento == "shake" else 0.0,
+        orden_respaldo=orden_respaldo,
     )
-    if not resultado["trayectoria_despejada"] and len(actores) > 1:
-        # Si todo el grupo queda oculto, buscar un encuadre libre del protagonista.
+    if multitud and resultado["plano_usado"] == "camara_actual":
+        raise RuntimeError("No hay espacio físico para encuadrar la multitud en " + str(cfg.get("id")))
+    # El estático ya minimiza las oclusiones del grupo en TODOS los frames.
+    # Reducir el reparto solo si no existe espacio físico para la cámara.
+    if resultado["plano_usado"] == "camara_actual" and len(actores) > 1 and not conversacion:
+        # Si todo el grupo queda oculto, buscar un encuadre libre del protagonista
+        # manteniendo el mismo tipo de plano / distancia similar (sin forzar primer_plano).
+        plano_sujeto = plano if plano != "primer_plano" else "plano_medio_amplio"
         resultado = posicionar_camara_segura(
-            camara, [sujeto], tipo_plano="plano_abierto", frame_inicio=inicio, frame_fin=fin,
-            escena=escena,
+            camara, [sujeto], tipo_plano=plano_sujeto, frame_inicio=inicio, frame_fin=fin,
+            escena=escena, orden_respaldo=respaldos_por_plano.get(plano_sujeto),
         )
-    if not resultado["trayectoria_despejada"]:
+    if resultado["plano_usado"] == "camara_actual":
         # Última tanda de emergencia: posiciones estáticas más cercanas y frontales/elevadas
         # respecto al objetivo, eligiendo la que tenga menos rayos obstruidos.
         escena.frame_set(inicio)
@@ -5646,8 +5766,10 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
 
         raiz_sujeto = sujeto["root"].matrix_world
         centro_sujeto = raiz_sujeto.translation.copy()
+        if conversacion:
+            centro_sujeto = sum((p["root"].matrix_world.translation for p in actores), Vector()) / len(actores)
         centro_objetivo = centro_sujeto + Vector((0.0, 0.0, 1.15))
-        base_yaw = raiz_sujeto.to_euler().z
+        base_yaw = 0 if conversacion else raiz_sujeto.to_euler().z
 
         puntos_objetivo = [
             centro_sujeto + Vector((0.0, 0.0, 1.05)),
@@ -5660,7 +5782,7 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
             puntos_objetivo.append(pos_a + Vector((0.0, 0.0, 1.15)))
 
         mejor_emergencia = None
-        for dist in (2.6, 3.6, 4.8):
+        for dist in (5.5, 4.8, 3.6):
             for elev in (0.45, 1.25, 2.25):
                 for ang_deg in (0, -25, 25, -55, 55, 180):
                     ang_rad = base_yaw + math.radians(ang_deg)
@@ -5769,6 +5891,7 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
         return
     print(f"[Cámara] {plano} -> {resultado['plano_usado']}, libre={resultado['trayectoria_despejada']}")
     escena.frame_set(inicio)
+    return resultado
 
 
 _ACCIONES_CON_DESTINO_FALLBACK = ("perseguir", "caminar_a", "correr_a", "girar_hacia", "patear")
@@ -5791,19 +5914,23 @@ _EXPRESIONES_FALLBACK_ACCION = {
     "saludar": ("sonrisa_suave", "feliz_abierta", "guino"),
 }
 
+CATALOGO_ANIMACIONES = dict(listar_animaciones())
+_SIN_BUCLE = {HUSH, "desmayarse", "caer_suelo", "reverencia", "mirar_atras_asustado", "congelarse"}
+
 _ANIMACIONES_FALLBACK_ACCION = {
     "hablar": ("hablar_alterado", "asentir", "encogerse_hombros", "senalar_frente", "hablar_normal"),
     "gesticular": ("hablar_alterado", "encogerse_hombros", "llamar_mano", "negar_cabeza"),
     "senalar": ("senalar_frente", "senalar_arriba", "llamar_mano"),
     "senalar_lado": ("senalar_frente", "mirar_lados", "llamar_mano"),
-    "asustarse": ("susto_salto", "temblar_miedo", "retroceder_miedo", "taparse_cara"),
-    "celebrar": ("celebrar_brazos_arriba", "saltar_alegria", "aplaudir", "reirse_fuerte"),
-    "pensar": ("pensar_barbilla", "encogerse_hombros", "mirar_lados"),
+    "asustarse": ("susto_salto", "temblar_miedo", "retroceder_miedo", "taparse_cara",
+                  "mirar_atras_asustado", "taparse_ojos", "congelarse"),
+    "celebrar": ("celebrar_brazos_arriba", "saltar_alegria", "aplaudir", "reirse_fuerte", "celebrar_saltando"),
+    "pensar": ("pensar_barbilla", "encogerse_hombros", "mirar_lados", "rascarse_cabeza"),
     "cruzar_brazos": ("enfadarse_puno", "negar_cabeza", "mirar_lados"),
     "mirar_lados": ("mirar_lados", "espiar_sigilo", "pensar_barbilla"),
-    "saludar": ("saludar", "llamar_mano", "asentir"),
-    "saltar": ("saltar", "saltar_alegria", "susto_salto"),
-    "caminar": ("caminar", "espiar_sigilo"),
+    "saludar": ("saludar", "llamar_mano", "asentir", "reverencia"),
+    "saltar": ("saltar", "saltar_alegria", "susto_salto", "saltar_en_un_pie"),
+    "caminar": ("caminar", "espiar_sigilo", "caminar_agachado"),
     "idle": ("pensar_barbilla", "mirar_lados", "asentir", "encogerse_hombros", "idle_respirar"),
 }
 
@@ -5885,7 +6012,7 @@ def aplicar_fallback_variedad_escena(escena_cfg, esc_canonico, indice_escena):
     """
     copia_escena = dict(escena_cfg)
     expresiones_validas = set(listar_expresiones())
-    animaciones_validas = set(dict(listar_animaciones()).keys())
+    animaciones_validas = CATALOGO_ANIMACIONES.keys()
     props_catalogo = listar_props()
     props_escena_validos = {
         n for n, ficha in props_catalogo.items() if ficha.get("categoria") != "accesorio"
@@ -6057,6 +6184,9 @@ def renderizar_guion():
 
         # 2. Configurar tiempos y parámetros EEVEE + AgX
         duracion = float(escena_cfg.get("duracion", 3))
+        evento = evento_escena(escena_cfg)
+        if evento:
+            duracion = max(duracion, evento.inicio + evento.duracion)
         f_ini, f_fin, fps = configurar_render_eevee(duracion, prefijo_tmp)
 
         # 3. Construir escenario (con respaldo automático a 'pueblo') e iluminación acorde
@@ -6127,8 +6257,12 @@ def renderizar_guion():
 
         # 4. Instanciar todos los personajes y mascotas antes de animar para que puedan referenciarse entre sí
         personajes_principales = list(escena_cfg.get("personajes") or [])
+        indices = participantes_conversacion(escena_cfg.get("conversacion_entre"), personajes_principales)
         vecinos_extra = resolver_vecinos_escena(escena_cfg, info_esc, esc_canonico=esc_canonico)
         todos_personajes = personajes_principales + vecinos_extra
+        personalizar_reparto(todos_personajes)
+        if not indices and evento and evento.ruta.stem == HUSH and not actores_hush(todos_personajes):
+            todos_personajes = [dict(p, animacion=HUSH) for p in todos_personajes]
 
         instancias_personajes = []
         for p_idx, p_cfg in enumerate(todos_personajes, start=1):
@@ -6136,6 +6270,10 @@ def renderizar_guion():
             nom_p = (p_cfg.get("nombre") or p_cfg.get("rol") or f"personaje_{p_idx}").strip().lower()
             objetivos_enfoque[nom_p] = {"tipo": "personaje", "partes": partes}
             instancias_personajes.append((p_idx, p_cfg, partes))
+
+        grupo = [instancias_personajes[i][2] for i in indices]
+        if grupo:
+            colocar_conversacion(grupo)
 
         # 5. Instanciar y animar mascotas opcionales (perro_base.blend)
         mascotas_cfg = list(escena_cfg.get("mascotas") or [])
@@ -6163,9 +6301,9 @@ def renderizar_guion():
                     continue
                 emocion = p_cfg.get("emocion", "neutral")
                 animacion = p_cfg.get("animacion")
-                if animacion in dict(listar_animaciones()):
+                if animacion in CATALOGO_ANIMACIONES:
                     aplicar_animacion(partes, animacion, f_ini, f_fin,
-                                      bucle=animacion not in ("desmayarse", "caer_suelo"))
+                                      bucle=animacion not in _SIN_BUCLE, en_sitio=p_idx-1 in indices)
                 else:
                     animar_personaje(
                         partes=partes,
@@ -6180,7 +6318,7 @@ def renderizar_guion():
                 expresion = p_cfg.get("expresion")
                 if expresion in listar_expresiones():
                     aplicar_expresion(partes, expresion, frame=f_ini, duracion_transicion=0)
-                else:
+                elif animacion != "congelarse":
                     animar_expresion_facial(
                         partes=partes,
                         emocion=emocion,
@@ -6191,11 +6329,20 @@ def renderizar_guion():
                     )
 
         actores = [partes for _, _, partes in instancias_personajes]
-        resolver_colisiones_personajes(actores, frame_inicio=f_ini, frame_fin=f_fin)
+        resolver_colisiones_personajes(actores, frame_inicio=f_ini, frame_fin=f_fin, fijos=grupo)
         principales = actores[:len(personajes_principales)] or actores
-        if "plano" in escena_cfg and principales:
+        multitud = len(actores) >= 8
+        if multitud and "plano" not in escena_cfg and escena_cfg.get("camara") in ("primer_plano", "cara", "close_up"):
+            escena_cfg["plano"] = "primer_plano"
+        camara_explicita = any(escena_cfg.get(k) for k in (
+            "camara", "planos_camara", "secuencia_camaras", "cortes_camara", "camaras"
+        ))
+        if actores and (multitud or grupo or "plano" in escena_cfg or not camara_explicita):
             despejar_props_guion(props_suelo, actores, esc_canonico, f_ini, f_fin)
-            configurar_plano_seguro(escena_cfg, principales, objetivos_enfoque, f_ini, f_fin)
+            medio = escena_cfg.get("plano") in ("plano_medio_amplio", "plano_americano", "primer_plano")
+            objetivos_plano = actores if multitud else (grupo or (principales if medio else actores))
+            configurar_plano_seguro(escena_cfg, objetivos_plano,
+                                    objetivos_enfoque, f_ini, f_fin)
         else:
             # 6. Configurar cámara dinámica o secuencia multicámara
             configurar_camara_dinamica(

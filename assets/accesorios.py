@@ -130,15 +130,23 @@ def _seguir_pelo(obj, eje, pelo, expresion, **rutas):
     driver.expression = expresion
 
 
-def _ajustar_cabeza(raiz, pelo):
-    # La base inferior del sombrero es Z local 0. Con calvicie o pelo oculto
-    # se apoya en la propia coronilla. No ensancharlo por la cola trasera.
-    # Una holgura mínima evita caras coplanares con los mechones planos.
-    _seguir_pelo(raiz, ("location", 2), pelo, "0 if oculto else max(0, cima) + 0.001",
+def _ajustar_cabeza(raiz, pelo, base=0.0):
+    # Slot_Cabeza coincide con la coronilla. Hundir el borde en el pelo,
+    # especialmente en peinados altos, sin escalar otra vez al niño.
+    raiz.location.z = base - .025
+    raiz.scale = (1.025, 1.025, .94)
+    _seguir_pelo(raiz, ("location", 2), pelo,
+                 f"{base} + (-0.025 if oculto else max(-0.025, cima * 0.65 - 0.035))",
                  cima="bound_box[6][2]")
     for i in (0, 1):
-        _seguir_pelo(raiz, ("scale", i), pelo, "1 if oculto else min(1.24, max(1, ancho / 0.30))",
+        _seguir_pelo(raiz, ("scale", i), pelo,
+                     "1.025 if oculto else min(1.20, max(1.025, ancho / 0.275))",
                      ancho="bound_box[6][0]")
+
+
+def ajustar_gorra_base(gorra, pelo):
+    # La copa de la gorra integrada empieza en Z=-0.025.
+    _ajustar_cabeza(gorra, pelo, base=.025)
 
 
 class _Prenda:

@@ -16,9 +16,16 @@ import glob
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
+from pathlib import Path
+
+from assets.multimedia import encontrar_binario_multimedia
+from assets.miniatura import generar_miniatura
+from assets.sfx import evento_escena
+
+# Recortar cuatro segundos de la pista invertida elimina la cola antes del bucle.
+BUCLE_MUSICA = "areverse,atrim=start=4,areverse,asetpts=N/SR/TB,aloop=loop=-1:size=2147483647"
 
 VOLUMEN_MUSICA_DEFECTO = 0.15
 VOLUMEN_VOZ_DEFECTO = 1.0
@@ -50,36 +57,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 _PATRON_TIEMPO_SRT = re.compile(
     r"(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})"
 )
-
-
-def encontrar_binario_multimedia(nombre):
-    """Localiza ffmpeg o ffprobe en PATH (Linux/macOS/Windows) o WinGet local en Windows."""
-    binario = shutil.which(nombre)
-    if binario:
-        return binario
-
-    if os.name == "nt":
-        exe = f"{nombre}.exe"
-        local_appdata = os.environ.get("LOCALAPPDATA", "")
-        if local_appdata:
-            link_winget = os.path.join(local_appdata, "Microsoft", "WinGet", "Links", exe)
-            if os.path.exists(link_winget):
-                return link_winget
-
-            patron_pkg = os.path.join(
-                local_appdata,
-                "Microsoft",
-                "WinGet",
-                "Packages",
-                "*FFmpeg*",
-                "**",
-                exe,
-            )
-            hallados = sorted(glob.glob(patron_pkg, recursive=True))
-            if hallados:
-                return hallados[-1]
-
-    return None
 
 
 def encontrar_ffmpeg():
@@ -205,6 +182,7 @@ def preparar_subtitulos_quemados(
     escenas_guion,
     ruta_subtitulos_arg=None,
     desactivar_subtitulos=False,
+    efectos=None,
 ):
     """
     Prepara el archivo .ass final en 1080x1920 alineado al milisegundo con la
@@ -239,6 +217,7 @@ def preparar_subtitulos_quemados(
 
     for idx, (clip_rel, dur_clip) in enumerate(zip(clips_relativos, duraciones_clips), start=1):
         bloques_escena = []
+        esc = {}
         if escenas_guion and idx - 1 < len(escenas_guion):
             esc = escenas_guion[idx - 1]
             if isinstance(esc, dict) and isinstance(esc.get("subtitulos"), list):
@@ -257,6 +236,16 @@ def preparar_subtitulos_quemados(
                 texto = str(b["texto"]).strip()
             except (KeyError, TypeError, ValueError):
                 continue
+            # Las marcas de voces ya incluyen la pausa calculada al sintetizar.
+            # Si el archivo cambió o falta en montaje, ajustar solo la diferencia.
+            if efectos is not None and isinstance(esc, dict):
+                evento = efectos[idx - 1]
+                pausa_anterior = esc.get("pausa_sfx", 0.0)
+                inicio = esc.get("inicio_sfx", 0.0)
+                if ini_rel >= inicio + pausa_anterior - 0.001:
+                    ajuste = (evento.pausa if evento else 0.0) - pausa_anterior
+                    ini_rel += ajuste
+                    fin_rel += ajuste
             if not texto or ini_rel >= dur_clip:
                 continue
             ini_abs = offset_escena + ini_rel
@@ -497,6 +486,9 @@ def unir_clips(
         )
     else:
         escenas_guion, _ = cargar_escenas_guion(dir_proyecto, ruta_guion_arg=ruta_guion)
+        if escenas_guion:
+            por_clip = {f"escena_{i}.mp4": esc for i, esc in enumerate(escenas_guion, 1)}
+            escenas_guion = [por_clip.get(os.path.basename(clip), {}) for clip in clips_relativos]
 
     ffmpeg_bin = encontrar_ffmpeg()
     ffprobe_bin = encontrar_binario_multimedia("ffprobe")
@@ -532,6 +524,7 @@ def unir_clips(
     ]
     duracion_total = sum(duraciones_clips)
     rutas_voz, hay_voces = resolver_audios_por_escena(output_dir, clips_relativos, escenas_guion)
+    efectos = [evento_escena(esc) for esc in escenas_guion] if escenas_guion else [None] * len(rutas_voz)
     existe_musica = os.path.exists(ruta_musica)
     en_ci = os.environ.get("GITHUB_ACTIONS") == "true"
 
@@ -543,6 +536,7 @@ def unir_clips(
         escenas_guion=escenas_guion,
         ruta_subtitulos_arg=ruta_subtitulos,
         desactivar_subtitulos=desactivar_subtitulos,
+        efectos=efectos,
     )
 
     if ruta_ass_quemar:
@@ -569,7 +563,7 @@ def unir_clips(
             for clip in clips_relativos:
                 f.write(f"file '{clip}'\n")
 
-        if hay_voces:
+        if hay_voces or any(efectos):
             comando = [
                 ffmpeg_bin,
                 "-y",
@@ -587,19 +581,43 @@ def unir_clips(
 
             for idx_esc, (ruta_voz, dur_clip) in enumerate(zip(rutas_voz, duraciones_clips), start=1):
                 etiqueta = f"[va{idx_esc}]"
+                evento = efectos[idx_esc - 1]
                 if ruta_voz is not None:
                     comando.extend(["-i", ruta_voz])
-                    filtros.append(
-                        f"[{siguiente_input_idx}:a]aresample=44100,"
-                        f"aformat=sample_fmts=fltp:channel_layouts=stereo,"
-                        f"apad,atrim=0:{dur_clip:.6f},asetpts=PTS-STARTPTS{etiqueta}"
-                    )
+                    voz = (f"[{siguiente_input_idx}:a]aresample=44100,"
+                           "aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=N/SR/TB,apad")
+                    if evento and evento.pausa:
+                        muestras = round(evento.pausa * 44100)
+                        corte = round(evento.inicio * 44100)
+                        if corte:
+                            filtros.extend([
+                                f"{voz},asplit=2[pre{idx_esc}][post{idx_esc}]",
+                                f"[pre{idx_esc}]atrim=end_sample={corte},apad=pad_len={muestras}[antes{idx_esc}]",
+                                f"[post{idx_esc}]atrim=start_sample={corte},asetpts=N/SR/TB[despues{idx_esc}]",
+                            ])
+                            voz = f"[antes{idx_esc}][despues{idx_esc}]concat=n=2:v=0:a=1"
+                        else:
+                            voz += f",adelay={muestras}S:all=1"
+                    filtros.append(f"{voz},atrim=duration={dur_clip:.6f}{etiqueta}")
                     siguiente_input_idx += 1
                 else:
                     filtros.append(
                         f"anullsrc=r=44100:cl=stereo,"
                         f"atrim=0:{dur_clip:.6f},asetpts=PTS-STARTPTS{etiqueta}"
                     )
+                if evento:
+                    comando.extend(["-i", str(evento.ruta)])
+                    mezcla = f"[escena_sfx{idx_esc}]"
+                    volumen = 0.28 if evento.modo == "fondo" else 0.85
+                    filtros.append(
+                        f"[{siguiente_input_idx}:a]aresample=44100,volume={volumen},"
+                        f"adelay={round(evento.inicio * 44100)}S:all=1[fx{idx_esc}]"
+                    )
+                    filtros.append(
+                        f"{etiqueta}[fx{idx_esc}]amix=inputs=2:duration=first:normalize=0{mezcla}"
+                    )
+                    siguiente_input_idx += 1
+                    etiqueta = mezcla
                 etiquetas_escenas.append(etiqueta)
 
             entradas_concat = "".join(etiquetas_escenas)
@@ -609,10 +627,10 @@ def unir_clips(
             )
 
             if existe_musica:
-                comando.extend(["-stream_loop", "-1", "-i", ruta_musica])
+                comando.extend(["-i", ruta_musica])
                 idx_musica = siguiente_input_idx
                 filtros.append(
-                    f"[{idx_musica}:a]aresample=44100,"
+                    f"[{idx_musica}:a]{BUCLE_MUSICA},aresample=44100,"
                     f"aformat=sample_fmts=fltp:channel_layouts=stereo,"
                     f"volume={volumen_musica},atrim=0:{duracion_total:.6f},"
                     f"asetpts=PTS-STARTPTS[musica]"
@@ -670,8 +688,6 @@ def unir_clips(
                 "0",
                 "-i",
                 ruta_lista,
-                "-stream_loop",
-                "-1",
                 "-i",
                 ruta_musica,
                 "-map",
@@ -680,7 +696,7 @@ def unir_clips(
                 "1:a:0",
                 *args_video,
                 "-af",
-                f"volume={volumen_musica}",
+                f"{BUCLE_MUSICA},volume={volumen_musica},atrim=duration={duracion_total:.6f}",
                 "-c:a",
                 "aac",
                 "-b:a",
@@ -717,6 +733,12 @@ def unir_clips(
 
         subprocess.run(comando, check=True)
         print(f"[OK] Short final generado en: {ruta_salida}")
+        ruta_metadata = (Path(dir_proyecto) / (ruta_guion or "guion.json")).with_name("metadata.json")
+        metadata = json.loads(ruta_metadata.read_text(encoding="utf-8")) if ruta_metadata.exists() else {}
+        generar_miniatura(
+            ffmpeg_bin, [Path(output_dir) / clip for clip in clips_relativos],
+            duraciones_clips, escenas_guion, metadata, Path(ruta_salida).with_name("miniatura.jpg"),
+        )
     finally:
         if os.path.exists(ruta_lista):
             os.remove(ruta_lista)

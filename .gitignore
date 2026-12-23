@@ -20,6 +20,8 @@ temp/
 output/
 *.mp4
 *.blend1
+.telegram_cola/
+tema_pendiente.json
 
 # Subir explícitamente los modelos 3D base y la música de fondo
 !assets/musica_fondo.mp3

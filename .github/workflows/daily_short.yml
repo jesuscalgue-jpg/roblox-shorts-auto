@@ -93,11 +93,36 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Restaurar cola de Telegram
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .telegram_cola
+            tema_pendiente.json
+          key: telegram-cola-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: telegram-cola-v1-
+
+      - name: Leer propuestas de Telegram
+        id: leer-cola
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python leer_cola_telegram.py
+
       - name: 1. Generar guion 3D variado (guion.json + metadata.json)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python generar_guion.py
+
+      - name: Conservar la cola y cualquier tema pendiente de reintento
+        if: ${{ !cancelled() && steps.leer-cola.outcome == 'success' && hashFiles('.telegram_cola/offset', 'tema_pendiente.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .telegram_cola
+            tema_pendiente.json
+          key: telegram-cola-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: 2. Generar voces y subtítulos con Gemini TTS (fallback edge-tts) y sincronizar duraciones
         env:

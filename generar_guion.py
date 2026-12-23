@@ -10,6 +10,7 @@ import time
 import traceback
 from pathlib import Path
 
+import emoji
 import requests
 from google import genai
 from google.genai import types
@@ -23,7 +24,9 @@ from assets.escenarios.metadatos import (
     resolver_waypoint_escenario,
 )
 from assets.accesorios import listar_accesorios
-from assets.animaciones import listar_animaciones
+from assets.miniatura import elegir_texto_miniatura
+from assets.animaciones import ANIMACIONES_PERRO, listar_animaciones, participantes_conversacion
+from assets.sfx import EFECTOS, efecto_escena, modo_escena
 from assets.camara import listar_planos
 from assets.expresiones import listar_expresiones
 from assets.props import (
@@ -38,6 +41,7 @@ RUTA_HISTORIAL = BASE_DIR / "historial_temas.json"
 RUTA_GUION_JSON = BASE_DIR / "guion.json"
 RUTA_GUION_TXT = BASE_DIR / "guion.txt"
 RUTA_METADATA = BASE_DIR / "metadata.json"
+RUTA_TEMA_PENDIENTE = BASE_DIR / "tema_pendiente.json"
 
 ESCENARIOS_VALIDOS = ESCENARIOS_CANONICOS
 MOVIMIENTOS_VALIDOS = (
@@ -72,7 +76,14 @@ ACCIONES_PERSONAJE_VALIDAS = (
     "perseguir",
 )
 EMOCIONES_VALIDAS = ("feliz", "sorprendido", "enfadado", "neutral")
-ANIMACIONES_PERRO_VALIDAS = ("quieto", "caminar", "mover_cola")
+ANIMACIONES_PERRO_VALIDAS = tuple(ANIMACIONES_PERRO)
+GUIA_PERRO = "\n".join(f"- {nombre} — {desc}" for nombre, desc in ANIMACIONES_PERRO.items())
+REGLA_PINO = (
+    "Si la premisa pide el pino, usa hacer_el_pino para mantenerlo o andar_haciendo_el_pino "
+    "para avanzar. Deja ambas manos libres (prop_mano ninguno), usa plano_abierto y deja "
+    "espacio al frente. Para perros usa solo el catálogo de mascotas en mascotas[].animacion.\n"
+    f"{GUIA_PERRO}\n"
+)
 
 # Límites seguros (x_min, x_max, y_min, y_max) en el suelo (z=0.0) por escenario
 LIMITES_SUELO_ESCENARIO = LIMITES_SUELO_POR_ESCENARIO
@@ -146,7 +157,7 @@ FALLBACK_TENDENCIAS_VIRALES = [
 FORMATOS_HISTORIA = {
     "A": (
         "En este pueblo todo el mundo [habilidad, acción o regla] menos yo...",
-        "Los tres vecinos hacen lo mismo con animaciones y expresiones distintas. "
+        "Los tres vecinos hacen lo mismo con la animación de la regla y expresiones distintas. "
         "Después muéstrame intentando hacerlo sin éxito. Revela por qué soy la excepción "
         "con un giro inesperado y termina en suspenso o con un remate impactante.",
     ),
@@ -178,7 +189,11 @@ PEINADOS, COLORES_PELO, PEINADOS_SOLO_ADULTOS = catalogos_pelo()
 ACCESORIOS_POR_SLOT = listar_accesorios()
 SLOT_POR_ACCESORIO = {n: slot for slot, nombres in ACCESORIOS_POR_SLOT.items() for n in nombres}
 EXPRESIONES = listar_expresiones()
-ANIMACIONES = [nombre for nombre, _ in listar_animaciones()]
+CATALOGO_ANIMACIONES = dict(listar_animaciones())
+ANIMACIONES = list(CATALOGO_ANIMACIONES)
+GUIA_ANIMACIONES = "\n".join(
+    f"- {nombre} — {descripcion}" for nombre, descripcion in CATALOGO_ANIMACIONES.items()
+)
 PLANOS = list(listar_planos())
 PROPS_ESCENA = [n for n, ficha in listar_props().items() if ficha["categoria"] != "accesorio"]
 
@@ -228,15 +243,53 @@ PALETAS_PERSONAJES_RESPALDO = [
     },
 ]
 
+CAMPOS_APARIENCIA = {
+    "tipo": {"type": "string", "enum": ["adulto", "nino"]},
+    "pelo": {"type": "string", "enum": PEINADOS},
+    "color_pelo": {"type": "string", "enum": COLORES_PELO},
+    "accesorios": {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "nombre": {"type": "string", "enum": list(SLOT_POR_ACCESORIO)},
+                "color": {"type": "string", "description": "#RRGGBB"},
+            },
+            "required": ["nombre"],
+        },
+    },
+    "materiales": {
+        "type": "object",
+        "properties": {
+            "mat_piel": {"type": "string"},
+            "mat_camiseta": {"type": "string"},
+            "mat_pantalon": {"type": "string"},
+            "mat_pelo": {"type": "string"},
+            "mat_accesorio": {"type": "string"},
+        },
+        "required": [
+            "mat_piel",
+            "mat_camiseta",
+            "mat_pantalon",
+            "mat_pelo",
+            "mat_accesorio",
+        ],
+    },
+}
+
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
         "title": {
             "type": "string",
             "description": (
-                "Título corto, muy llamativo y COMPLETO en español (máximo 5 a 7 palabras, "
-                "sin frases cortadas ni puntos suspensivos truncados, SIN #Shorts en el título)."
+                "Título completo de 30 a 55 caracteres en español. Crea curiosidad, contraste o humor "
+                "sin revelar el giro. Sin hashtags. Como máximo un emoji relevante al final."
             ),
+        },
+        "texto_miniatura": {
+            "type": "string",
+            "description": "Gancho visual de 2 a 4 palabras en MAYÚSCULAS que complementa el título sin copiarlo.",
         },
         "description": {
             "type": "string",
@@ -275,12 +328,28 @@ RESPONSE_SCHEMA = {
                             "La escena 1 debe empezar literalmente con 'En este pueblo'."
                         ),
                     },
+                    "sfx": {
+                        "type": "string", "enum": list(EFECTOS),
+                        "description": "Efecto opcional para el momento dramático de la escena.",
+                    },
+                    "modo_sfx": {"type": "string", "enum": ["pausa", "fondo"]},
+                    "momento_sfx": {"type": "string", "enum": ["inicio", "tras_frase"]},
                     "tipo_voz": {
                         "type": "string",
                         "enum": ["narrador", "personaje"],
                         "description": (
                             "'narrador' para narración rápida (voz Puck) o 'personaje' "
                             "para una frase corta hablada/gritada por un personaje (voz Fenrir)."
+                        ),
+                    },
+                    "conversacion_entre": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "minItems": 2,
+                        "maxItems": 4,
+                        "description": (
+                            "Opcional. Nombres o IDs distintos de personajes de esta escena, en orden "
+                            "de izquierda a derecha. Cada uno requiere animacion y expresion propias."
                         ),
                     },
                     "hablante": {
@@ -314,7 +383,7 @@ RESPONSE_SCHEMA = {
                         "type": "array",
                         "description": (
                             "Opcional (úsalo en 5-8 escenas clave): lista de 2 o 3 puntos de vista para alternar "
-                            "planos abiertos de multitud y planos cercanos dentro de la misma escena con 't' en [0.0..0.75] "
+                            "planos abiertos y elevados de multitud dentro de la misma escena con 't' en [0.0..0.75] "
                             "y transicion 'corte' o 'suave'."
                         ),
                         "items": {
@@ -345,6 +414,7 @@ RESPONSE_SCHEMA = {
                             "type": "object",
                             "properties": {
                                 "nombre": {"type": "string"},
+                                "id": {"type": "string", "description": "Identificador único opcional del personaje."},
                                 "waypoint": {
                                     "type": "string",
                                     "description": "Nombre de waypoint inicial válido del escenario (ej. 'entrada', 'centro', 'mostrador').",
@@ -360,6 +430,7 @@ RESPONSE_SCHEMA = {
                                 },
                                 "accion": {
                                     "type": "string",
+                                    "enum": list(ACCIONES_PERSONAJE_VALIDAS),
                                     "description": (
                                         "hablar, gesticular, senalar, senalar_lado, asustarse, celebrar, pensar, "
                                         "cruzar_brazos, mirar_lados, idle, saludar, saltar, patear, caminar, "
@@ -377,20 +448,7 @@ RESPONSE_SCHEMA = {
                                     "type": "string",
                                     "enum": list(EMOCIONES_VALIDAS),
                                 },
-                                "tipo": {"type": "string", "enum": ["adulto", "nino"]},
-                                "pelo": {"type": "string", "enum": PEINADOS},
-                                "color_pelo": {"type": "string", "enum": COLORES_PELO},
-                                "accesorios": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "nombre": {"type": "string", "enum": list(SLOT_POR_ACCESORIO)},
-                                            "color": {"type": "string", "description": "#RRGGBB"},
-                                        },
-                                        "required": ["nombre"],
-                                    },
-                                },
+                                **CAMPOS_APARIENCIA,
                                 "expresion": {"type": "string", "enum": EXPRESIONES},
                                 "animacion": {"type": "string", "enum": ANIMACIONES},
                                 "prop_mano": {"type": "string", "enum": ["ninguno", *PROPS_MANO_VALIDOS]},
@@ -398,23 +456,7 @@ RESPONSE_SCHEMA = {
                                     "type": "string",
                                     "description": "Texto corto (máx 14 caracteres) solo si prop_mano es 'cartel_texto'.",
                                 },
-                                "materiales": {
-                                    "type": "object",
-                                    "properties": {
-                                        "mat_piel": {"type": "string"},
-                                        "mat_camiseta": {"type": "string"},
-                                        "mat_pantalon": {"type": "string"},
-                                        "mat_pelo": {"type": "string"},
-                                        "mat_accesorio": {"type": "string"},
-                                    },
-                                    "required": [
-                                        "mat_piel",
-                                        "mat_camiseta",
-                                        "mat_pantalon",
-                                        "mat_pelo",
-                                        "mat_accesorio",
-                                    ],
-                                },
+
                             },
                             "required": [
                                 "nombre",
@@ -497,22 +539,26 @@ RESPONSE_SCHEMA = {
                     "cantidad_vecinos": {
                         "type": "integer",
                         "description": (
-                            "Opcional (recomendado 1 a 3 en exteriores como pueblo, gran_calle, parque, playa o campo_futbol): "
+                            "Opcional (recomendado 10 a 14 en exteriores como pueblo, gran_calle, parque, playa o campo_futbol): "
                             "número de habitantes secundarios de fondo para dar vida y multitud al escenario."
                         ),
                     },
                     "vecinos": {
                         "type": "array",
                         "description": (
-                            "Lista opcional de 1 a 6 vecinos/habitantes secundarios en pantalla (especialmente en exteriores: "
+                            "Lista opcional de hasta 18 vecinos/habitantes secundarios en pantalla (especialmente en exteriores: "
                             "pueblo, gran_calle, parque, playa, campo_futbol) para mostrar multitudes y reacciones colectivas."
                         ),
                         "items": {
                             "type": "object",
                             "properties": {
+                                **CAMPOS_APARIENCIA,
                                 "nombre": {"type": "string"},
+                                "animacion": {"type": "string", "enum": ANIMACIONES},
+                                "expresion": {"type": "string", "enum": EXPRESIONES},
                                 "accion": {
                                     "type": "string",
+                                    "enum": list(ACCIONES_PERSONAJE_VALIDAS),
                                     "description": (
                                         "Acción del vecino secundario (ej. saludar, hablar, caminar, mirar_lados, "
                                         "asustarse, celebrar, gesticular, senalar, cruzar_brazos, idle)."
@@ -733,23 +779,19 @@ def asegurar_gancho_en_este_pueblo(texto_escena_1: str) -> str:
 
 
 def limpiar_titulo_short(titulo_raw: str) -> str:
-    """Normaliza el título para que sea corto, completo (5-7 palabras ideal, máx 9 palabras) y sin '#Shorts'."""
+    """Conserva la frase completa y coloca como máximo un emoji al final."""
     t = str(titulo_raw or "").strip()
     # Quitar hashtags del título (#Shorts va en description)
     t = re.sub(r"#\S+", "", t).strip()
     # Quitar comillas o adornos y espacios dobles
     t = t.replace('"', "").replace("“", "").replace("”", "").replace("*", "")
-    t = " ".join(t.split()).strip(" -—|,;:")
-    # Evitar finales truncados con puntos suspensivos seguidos de palabra suelta o vacíos
-    t = re.sub(r"\.{2,}\s*$", "", t).strip()
-    palabras = t.split()
-    if len(palabras) > 9:
-        stopwords_fin = {"de", "del", "la", "el", "los", "las", "y", "o", "en", "con", "por", "para", "que", "a", "un", "una"}
-        recorte = palabras[:8]
-        while len(recorte) > 5 and recorte[-1].lower().strip("¡!¿?,.:;") in stopwords_fin:
-            recorte.pop()
-        t = " ".join(recorte).rstrip(",;:")
-    return t
+    iconos = emoji.emoji_list(t)
+    frase = " ".join(emoji.replace_emoji(t, replace=" ").split()).strip(" -—|,;:")
+    if iconos and frase:
+        con_emoji = frase + " " + iconos[-1]["emoji"]
+        if len(con_emoji) <= 55:
+            return con_emoji
+    return frase
 
 
 def recortar_escenas_exceso_palabras(escenas: list[dict], max_palabras: int = MAX_PALABRAS_TOTALES) -> list[dict]:
@@ -943,7 +985,7 @@ def normalizar_posicion_suelo(pos_raw: object, escenario: str, respaldo_x: float
     return resolver_waypoint_escenario(escenario, [respaldo_x, 0.0, 0.0])
 
 
-def separar_posiciones_cercanas(actores: list[dict], escenario: str, dist_min: float = 0.65) -> None:
+def separar_posiciones_cercanas(actores: list[dict], escenario: str, dist_min: float = 1.55) -> None:
     """Evita que dos personajes arranquen solapados en el mismo punto exacto."""
     xmin, xmax, ymin, ymax = LIMITES_SUELO_ESCENARIO.get(
         escenario,
@@ -951,31 +993,39 @@ def separar_posiciones_cercanas(actores: list[dict], escenario: str, dist_min: f
     )
     for i in range(1, len(actores)):
         pos_i = actores[i]["posicion"]
-        for j in range(i):
-            pos_j = actores[j]["posicion"]
-            dx = pos_i[0] - pos_j[0]
-            dy = pos_i[1] - pos_j[1]
-            dist = math.hypot(dx, dy)
-            if dist < dist_min:
-                salto = dist_min if (i % 2 == 1) else -dist_min
-                nuevo_x = pos_j[0] + salto
-                if nuevo_x > xmax or nuevo_x < xmin:
-                    nuevo_x = pos_j[0] - salto
-                pos_i[0] = round(max(xmin, min(xmax, nuevo_x)), 2)
+        anteriores = [p["posicion"] for p in actores[:i]]
+        candidatos = [(pos_i[0], pos_i[1])]
+        for radio in range(1, len(actores) + 1):
+            for paso in range(12):
+                angulo = paso * math.pi / 6
+                candidatos.append((round(pos_i[0] + radio * dist_min * math.cos(angulo), 2),
+                                   round(pos_i[1] + radio * dist_min * math.sin(angulo), 2)))
+        for x, y in candidatos:
+            if xmin <= x <= xmax and ymin <= y <= ymax and all(
+                math.hypot(x - p[0], y - p[1]) >= dist_min for p in anteriores
+            ):
+                pos_i[:2] = [x, y]
+                break
 
 
 def sanitizar_vecinos_escena(raw_escena: dict, escenario: str) -> int | bool | list[dict] | None:
     """
     Sanitiza el campo 'vecinos' (o 'cantidad_vecinos') siendo 100% compatible con
     resolver_vecinos_escena en render_blender.py (acepta bool, int o list[dict]).
-    En exteriores y zonas públicas fomenta multitudes (3 a 6 vecinos) para dar vida al pueblo.
+    En exteriores y zonas públicas fomenta multitudes (12 o más personajes) para dar vida al pueblo.
     """
     vecinos_in = raw_escena.get("vecinos")
+    colectiva = "todo el pueblo" in str(raw_escena.get("texto", "")).lower()
+    reparto = raw_escena.get("personajes")
+    principales = max(1, sum(isinstance(p, dict) for p in reparto[:4])) if isinstance(reparto, list) else 1
+    minimo = max(8, 12 - principales) if escenario in ESCENARIOS_CON_MULTITUD or colectiva else 0
     cant_in = raw_escena.get("cantidad_vecinos")
 
+    pedido = cant_in if isinstance(cant_in, (int, float)) else 0
+    objetivo = max(minimo, min(18, int(pedido)))
     if isinstance(vecinos_in, list) and vecinos_in:
         vecinos_limpios: list[dict] = []
-        for idx_v, v_raw in enumerate(vecinos_in[:6]):
+        for idx_v, v_raw in enumerate(vecinos_in[:18]):
             if not isinstance(v_raw, dict):
                 continue
             acc_v = normalizar_accion_personaje(v_raw.get("accion") or "saludar")
@@ -998,51 +1048,34 @@ def sanitizar_vecinos_escena(raw_escena: dict, escenario: str) -> int | bool | l
             )
             if "tipo" in v_raw or "accesorios" in v_raw or isinstance(v_raw.get("pelo"), str):
                 vecinos_limpios[-1].update(apariencia_modular(v_raw))
+            if v_raw.get("pelo") is False:
+                vecinos_limpios[-1]["pelo"] = False
+            if isinstance(v_raw.get("materiales"), dict):
+                vecinos_limpios[-1]["materiales"] = {
+                    k: normalizar_hex(v, "") for k, v in v_raw["materiales"].items()
+                    if k in CAMPOS_APARIENCIA["materiales"]["properties"] and normalizar_hex(v, "")
+                }
             for clave, catalogo in (("animacion", ANIMACIONES), ("expresion", EXPRESIONES)):
                 if v_raw.get(clave) in catalogo:
                     vecinos_limpios[-1][clave] = v_raw[clave]
         if vecinos_limpios:
+            vecinos_limpios.extend({} for _ in range(objetivo - len(vecinos_limpios)))
             return vecinos_limpios
 
-    if isinstance(vecinos_in, bool):
-        if vecinos_in:
-            return 4 if escenario == "gran_calle" else [
-                {"nombre": f"vecino_{i + 1}", "accion": acc, "emocion": emo}
-                for i, (acc, emo) in enumerate(
-                    (("mirar_lados", "sorprendido"), ("hablar", "neutral"), ("saludar", "feliz"), ("gesticular", "sorprendido"))
-                )
-            ]
-        return None
+    if vecinos_in is False:
+        return False
+    if isinstance(vecinos_in, (int, float)) and vecinos_in is not True:
+        return max(minimo, min(18, int(vecinos_in)))
+    return objetivo or (4 if vecinos_in is True else None)
 
-    if isinstance(vecinos_in, (int, float)) and int(vecinos_in) > 0:
-        n_vec = max(1, min(6, int(vecinos_in)))
-    elif isinstance(cant_in, (int, float)) and int(cant_in) > 0:
-        n_vec = max(1, min(6, int(cant_in)))
-    elif escenario in ESCENARIOS_CON_MULTITUD:
-        n_vec = 4 if escenario in ("gran_calle", "pueblo", "parque") else 3
-    else:
-        return None
-
-    if escenario == "gran_calle":
-        return n_vec
-
-    acciones_amb = ("mirar_lados", "hablar", "gesticular", "saludar", "cruzar_brazos", "asustarse")
-    emociones_amb = ("sorprendido", "neutral", "feliz", "sorprendido", "enfadado", "sorprendido")
-    return [
-        {
-            "nombre": f"vecino_{i + 1}",
-            "accion": acciones_amb[i % len(acciones_amb)],
-            "emocion": emociones_amb[i % len(emociones_amb)],
-        }
-        for i in range(n_vec)
-    ]
 
 
 def apariencia_modular(personaje):
     tipo = "nino" if personaje.get("tipo") == "nino" else "adulto"
     pelo = personaje.get("pelo")
-    if pelo not in PEINADOS or (tipo == "nino" and pelo in PEINADOS_SOLO_ADULTOS):
-        pelo = "flequillo"
+    if pelo is not False and (pelo not in PEINADOS or (tipo == "nino" and pelo in PEINADOS_SOLO_ADULTOS)):
+        estilos = [p for p in PEINADOS if p not in PEINADOS_SOLO_ADULTOS]
+        pelo = estilos[sum(map(ord, str(personaje.get("nombre", "")))) % len(estilos)]
     color = personaje.get("color_pelo")
     if color not in COLORES_PELO:
         color = "blanco_viejo" if pelo == "calvo_viejo" else "castano_oscuro"
@@ -1181,6 +1214,8 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                 p_dict["expresion"] = p_raw["expresion"]
             if p_raw.get("animacion") in ANIMACIONES:
                 p_dict["animacion"] = p_raw["animacion"]
+            if raw.get("conversacion_entre") and isinstance(p_raw.get("id"), str):
+                p_dict["id"] = "_".join(p_raw["id"].lower().split())
 
             # Prop opcional en mano o mochila (fallback seguro a None si no existe)
             prop_mano_norm = normalizar_nombre_prop(p_raw.get("prop_mano"))
@@ -1314,6 +1349,16 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
             elif personajes_out:
                 hablante = personajes_out[0]["nombre"]
 
+        grupo = participantes_conversacion(raw.get("conversacion_entre"), personajes_out)
+        for indice in grupo:
+            actor = personajes_out[indice]
+            if "animacion" not in actor or "expresion" not in actor:
+                raise ValueError(f"Escena {idx_esc}: {actor['nombre']} requiere animacion y expresion del catálogo")
+        if grupo and tipo_voz == "personaje":
+            hablante = next((personajes_out[i]["nombre"] for i in grupo
+                             if hablante_raw in (personajes_out[i]["nombre"], personajes_out[i].get("id"))),
+                            personajes_out[grupo[0]]["nombre"])
+
         # Estimación preliminar de duración (generar_voces.py la ajustará al milisegundo real del TTS)
         palabras_escena = max(1, len(texto.split()))
         duracion_estimada = round(max(1.8, palabras_escena / 3.2 + 0.15), 2)
@@ -1332,10 +1377,17 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
             "duracion": duracion_estimada,
             "personajes": personajes_out,
         }
-        if "plano" in raw:
-            escena_obj["plano"] = raw["plano"] if raw["plano"] in PLANOS else "plano_abierto"
+        plano = raw.get("plano")
+        if not plano and raw.get("camara") and camara == "primer_plano":
+            plano = "primer_plano"
+        if plano in PLANOS:
+            escena_obj["plano"] = plano
+        elif not raw.get("planos_camara"):
+            escena_obj["plano"] = "plano_elevado" if escenario in ESCENARIOS_CON_MULTITUD else "plano_abierto"
         if hablante:
             escena_obj["hablante"] = hablante
+        if grupo:
+            escena_obj["conversacion_entre"] = [personajes_out[i]["nombre"] for i in grupo]
 
         # Sanitizar secuencia multicámara opcional ('planos_camara')
         planos_in = raw.get("planos_camara")
@@ -1418,6 +1470,12 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
         if vecinos_sanitizados is not None:
             escena_obj["vecinos"] = vecinos_sanitizados
 
+        efecto = efecto_escena({**escena_obj, "sfx": raw.get("sfx")})
+        if efecto:
+            escena_obj["sfx"] = efecto
+            escena_obj["modo_sfx"] = modo_escena(raw, efecto)
+            if raw.get("momento_sfx") == "tras_frase":
+                escena_obj["momento_sfx"] = "tras_frase"
         escenas_limpias.append(escena_obj)
 
     if len(escenas_limpias) < MIN_ESCENAS:
@@ -1427,6 +1485,28 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
 
     # Control de seguridad: nunca superar ~300 palabras para quedar siempre por debajo de 1:58
     escenas_limpias = recortar_escenas_exceso_palabras(escenas_limpias, max_palabras=MAX_PALABRAS_TOTALES)
+    # Tras los recortes pueden quedar juntos dos planos idénticos.
+    amplios = ("plano_elevado", "plano_general_amplio", "plano_abierto")
+    for i, escena in enumerate(escenas_limpias):
+        vecinos = escena.get("vecinos", 0)
+        cantidad = len(vecinos) if isinstance(vecinos, list) else vecinos
+        multitud = cantidad + len(escena["personajes"]) >= 8
+        anterior = escenas_limpias[i-1].get("plano") if i else None
+        plano = escena.get("plano")
+        if plano == "primer_plano" and plano != anterior:
+            continue
+        if multitud:
+            opciones = amplios
+        elif not plano and escena.get("planos_camara"):
+            continue
+        elif escena.get("conversacion_entre"):
+            opciones = ("plano_abierto", "plano_medio_amplio", "plano_accion_3_4")
+        else:
+            opciones = ("plano_abierto", "plano_general_amplio", "plano_medio_amplio", "plano_elevado")
+            if plano and plano != anterior:
+                continue
+        if plano not in opciones or plano == anterior:
+            escena["plano"] = next(p for p in opciones if p != anterior)
     # Reasegurar que la escena 1 empieza literalmente por 'En este pueblo'
     escenas_limpias[0]["texto"] = asegurar_gancho_en_este_pueblo(escenas_limpias[0]["texto"])
 
@@ -1533,7 +1613,6 @@ def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, 
         omisiones_tipo = 0
         omisiones_modulares = 0
         for escena in escenas:
-            escena.setdefault("plano", "plano_abierto")
             for actor in escena["personajes"]:
                 if "tipo" not in actor:
                     omisiones_tipo += 1
@@ -1551,8 +1630,8 @@ def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, 
             )
 
     titulo = limpiar_titulo_short(str(datos.get("title", "")))
-    if not titulo:
-        raise RuntimeError("El título generado está vacío.")
+    if not 30 <= len(titulo) <= 55:
+        raise RuntimeError("El título generado debe tener entre 30 y 55 caracteres.")
 
     descripcion = str(datos.get("description", "")).strip()
     if "#shorts" not in descripcion.lower():
@@ -1574,6 +1653,7 @@ def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, 
         "premisa": premisa,
         "metadata": {
             "title": titulo,
+            "texto_miniatura": elegir_texto_miniatura(datos.get("texto_miniatura"), titulo),
             "description": descripcion,
             "tags": tags,
         },
@@ -1588,7 +1668,8 @@ def generar_contenido_con_groq(
 ) -> dict:
     ejemplo_json_groq = json.dumps(
         {
-            "title": "El pueblo donde nadie salta",
+            "title": "¿Por qué nadie se atreve a saltar aquí?",
+            "texto_miniatura": "PIES QUIETOS",
             "description": "En este pueblo nadie puede saltar... hasta hoy. #Shorts #Historias #Animacion3D #Humor",
             "tags": ["historias", "shorts", "animacion3d", "humor", "misterio", "pueblo", "giro", "viral", "comedia", "cuento"],
             "premisa": "Un niño descubre por qué los vecinos tienen prohibido saltar y el secreto bajo la plaza.",
@@ -1662,8 +1743,8 @@ def generar_contenido_con_groq(
         f"{system_instruction} "
         "Responde únicamente con un objeto JSON válido que cumpla exactamente el esquema solicitado, "
         "sin texto extra ni bloques de código markdown. "
-        "OBLIGATORIO en la raíz del JSON incluir EXACTAMENTE las 5 claves que lee el procesador: "
-        "\"title\" (string corto 5-7 palabras sin #Shorts), "
+        "Incluye texto_miniatura (opcional, 2-4 palabras en MAYÚSCULAS) y las claves obligatorias: "
+        "\"title\" (30-55 caracteres, sin hashtags, como máximo un emoji al final), "
         "\"description\" (string con #Shorts y hashtags), "
         "\"tags\" (lista de 10-15 strings sin #), "
         "\"premisa\" (string de 1 frase), y "
@@ -1682,8 +1763,10 @@ def generar_contenido_con_groq(
         "(2) En todo el vídeo usa al menos 4-5 'expresion' distintas (prohibido repetir 'neutral' en varias escenas seguidas) "
         "y al menos 5-6 'animacion' corporales distintas acordes a la acción (no repitas siempre 'hablar_normal' ni 'idle_respirar'). "
         "(3) Incluye 'prop_mano' cuando encaje con la acción y 'props_escena' variados del catálogo de props. "
-        "(4) Varía los 'plano' combinando plano_general_amplio, plano_abierto, plano_americano, plano_medio_amplio "
-        "y plano_accion_3_4, dejando primer_plano solo para reacciones o sustos. "
+        "(4) Prioriza plano_general_amplio, plano_abierto y plano_medio_amplio en el arranque y escenas de multitud, "
+        "En exteriores y reglas de todo el pueblo reúne a 12-16 personas, con cantidad_vecinos o vecinos. "
+        "Usa plano_elevado para ver las filas del fondo. Cada conjunto de camiseta y pantalón debe ser único. "
+        "Reserva primer_plano para un detalle puntual pedido expresamente con enfoque. "
         f"EJEMPLO JSON BREVE DE REFERENCIA (respeta todas estas claves en cada una de las 22-28 escenas): {ejemplo_json_groq}"
     )
     headers = {
@@ -1803,13 +1886,31 @@ def generar_contenido_con_groq(
     )
 
 
-def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]) -> dict:
+def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict], pendiente: dict | None = None) -> dict:
     formato_hoy = random.choice(list(FORMATOS_HISTORIA))
     plantilla, desarrollo = FORMATOS_HISTORIA[formato_hoy]
     incluir_mascota_sugerencia = random.random() < 0.55
     modelos_cascada = obtener_modelos_cascada()
 
-    bloque_tendencias = "\n".join(f"- {item}" for item in tendencias)
+    if pendiente is None:
+        origen_historia = (
+            "REFERENCIAS VIRALES DE INSPIRACIÓN (analiza el gancho y el ritmo ágil, PROHIBIDO copiar ninguna literal):\n"
+            + "\n".join(f"- {item}" for item in tendencias)
+        )
+        regla_visual = "Si no puedes escenificarlas, cambia la premisa."
+        originalidad = "Inventa una regla visual original, cambia oficios, escenarios, motivos y giro."
+        criterio_historial = "PROHIBIDO repetir estas premisas, reglas del pueblo, conflictos o giros"
+    else:
+        origen_historia = (
+            "ENCARGO DE TELEGRAM: usa el tema como premisa obligatoria de todo el Short. "
+            "Si hay momentos, escenifica los tres. Si hay guion, adáptalo escena a escena "
+            "conservando los sucesos, su orden y el remate. El encargo aporta la historia; "
+            "mantén el esquema de salida, el catálogo real de animaciones y las reglas de variedad de cámaras.\n"
+            + json.dumps(pendiente, ensure_ascii=False)
+        )
+        regla_visual = "Resuelve las acciones difíciles con el encuadre, los props y la narración."
+        originalidad = "Adapta la regla visual al tema y respeta los detalles del encargo."
+        criterio_historial = "varía la puesta en escena sin sustituir el tema solicitado"
     recientes = historial[-MAX_HISTORIAL_EN_PROMPT:]
     if recientes:
         bloque_historial = "\n".join(
@@ -1840,18 +1941,32 @@ def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]
 
     prompt = f"""Crea un paquete completo 100% original para un YouTube Short 3D vertical renderizado en Blender de casi 2 minutos (~1:40 a 1:55).
 
-REFERENCIAS VIRALES DE INSPIRACIÓN (analiza el gancho y el ritmo ágil, PROHIBIDO copiar ninguna literal):
-{bloque_tendencias}
+{origen_historia}
 
-HISTORIAL DE HISTORIAS YA PUBLICADAS (PROHIBIDO repetir estas premisas, reglas del pueblo, conflictos o giros):
+HISTORIAL DE HISTORIAS YA PUBLICADAS ({criterio_historial}):
 {bloque_historial}
 
 FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
 1. La escena 1 contiene SOLO el gancho exacto de los primeros 6 segundos (máximo ~18-20 palabras).
    "{plantilla}" Usa {"una sola palabra para la habilidad" if formato_hoy == "A" else "hasta tres palabras entre acción y consecuencia"}. Sustituye los corchetes, conserva el resto literal. Nunca pronuncies Roblox.
    {desarrollo}
-   Evita clichés. Inventa una regla visual original, cambia oficios, escenarios, motivos y giro.
+   En A y B la regla rara, su causa y su efecto deben poder mostrarse sin narración usando
+   solo animaciones, expresiones o props existentes del catálogo. Prohibido inventar acciones
+   físicas o transformaciones imposibles. {regla_visual}
+   Asigna a cada vecino que demuestra la regla la animacion exacta (p. ej. caminar_de_lado
+   para avanzar de costado). Si la regla exige el mismo gesto, repítelo y varía las expresiones.
+   Si la premisa pide «hush hush hush», usa sfx="hush_hush_hush" en las escenas que
+   muestran el gesto y animacion="hush_hush_hush" en quienes lo ejecutan desde el inicio.
+   Usa siempre varios SFX distintos del catálogo en cada vídeo. Repártelos entre los momentos de comedia,
+   tensión, transición o reacción que encajen con la historia. No hace falta usar todo el catálogo.
+   Elige pausa o fondo según el momento. Catálogo (sonido, descripción, uso y modo por defecto):
+   {chr(10).join(f"- {nombre}: {f.descripcion}. {f.uso}. Modo: {f.modo}." for nombre, f in EFECTOS.items())}
+   Puedes cambiar modo_sfx: pausa reserva el sonido sin voz y fondo lo superpone a la narración.
+   Usa momento_sfx="inicio" para una entrada o "tras_frase" para una reacción al terminar la
+   primera frase hablada. Hush siempre coincide con el primer fotograma de su gesto.
+   Evita clichés. {originalidad}
    {nota_mascota}
+   {REGLA_PINO}
 
 2. DURACIÓN OBJETIVO (~1:40 a 1:55, SIEMPRE POR DEBAJO DE 2:00) Y RITMO ÁGIL:
    - Genera entre **22 y 28 escenas** dinámicas (ideal: 24–26 escenas).
@@ -1864,16 +1979,20 @@ FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
 3. ESTRUCTURA OBLIGATORIA EN 4 ACTOS (SIN RELLENO, CON PISTAS Y GIRO FINAL):
    - Escenas 1 a 5. Tras el gancho, encadena tres cortes rápidos con tres vecinos distintos
      (dos adultos y un nino), luego el protagonista. Planta una pista visual para el final.
-     Ejemplos de reparto que puedes variar: abuela calvo_viejo gris_canoso, vendedor con
+     Ejemplos de reparto que puedes variar: abuela con coleta gris_canoso, vendedor con
      gafas_normales y chaleco, niño con mochila_espalda y gorro_lana.
    - Desarrolla el conflicto brevemente, aumenta el riesgo, lleva al protagonista al límite
      y recupera la pista en el giro final del formato elegido. Recorre 4 a 7 escenarios.
 
-4. VARIEDAD DE PLANOS: Elige un plano por escena de {', '.join(PLANOS)}, combinando
-   plano_general_amplio, plano_abierto, plano_americano, plano_medio_amplio y plano_accion_3_4.
-   Reserva primer_plano solo para reacciones o sustos e indica el nombre en enfoque.
-   Usa movimiento fijo, follow, zoom_in, zoom_out o shake. Incluye 2 a 4 personajes en general,
-   con waypoints distintos. En exteriores puedes añadir cantidad_vecinos de 1 a 3.
+4. VARIEDAD DE PLANOS: Elige un plano por escena de {', '.join(PLANOS)}.
+   Prioriza plano_general_amplio, plano_abierto y plano_medio_amplio en el arranque, en escenas
+   de multitud y cuando haya que mostrar la acción de todo el pueblo.
+   Alterna planos abiertos y elevados para mostrar también las filas del fondo.
+   Reserva primer_plano para un detalle puntual pedido expresamente e indica su nombre en enfoque.
+   En exteriores y reglas de todo el pueblo reúne a 12-16 personas. Reparte a los protagonistas
+   y vecinos en pequeños grupos o filas alternas. Usa cantidad_vecinos o una lista vecinos
+   con animacion y expresion. Da a cada uno un conjunto distinto de camiseta y pantalón.
+
 
 5. Escenarios y waypoints permitidos:
 {guia_escenarios}
@@ -1893,14 +2012,32 @@ FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
    accesorios es una lista de objetos como {{"nombre":"chaleco","color":"#0077CC"}}.
    Color opcional, máximo uno por slot. Slots: {json.dumps(ACCESORIOS_POR_SLOT)}.
    expresion de {', '.join(EXPRESIONES)}.
-   animacion de {', '.join(ANIMACIONES)}.
+   Cuando dos o más personajes conversen o reaccionen entre sí, incluye el campo opcional
+   "conversacion_entre" con 2 a 4 nombres o IDs únicos de personajes de la misma escena.
+   Mantén el orden de izquierda a derecha en turnos consecutivos. Usa una frase por escena,
+   tipo_voz="personaje" y hablante con el nombre de quien toma la palabra. Alterna el hablante
+   o cambia las reacciones en el siguiente turno. Omite el campo fuera de conversaciones.
+   Cada participante, incluidos los oyentes, debe tener su propia animacion y expresion válidas.
+   Por ejemplo, en ["ana","leo","sol"], Ana usa hablar_alterado con enfadado, Leo usa
+   rascarse_cabeza con confundido y Sol usa negar_cabeza con sorprendido. En la réplica,
+   Leo puede usar senalar_frente y Ana encogerse_hombros. Prioriza gestos en el sitio.
+   Usa plano_medio_amplio para dos, o plano_abierto, plano_accion_3_4 o plano_lateral para el grupo.
+   Para inventar la regla, sus consecuencias y cada escena, elige primero un movimiento
+   realizable del catálogo corporal. Prohibido inventar movimientos, nombres o variantes
+   fuera del catálogo, incluso en la narración. Si falta un gesto, adapta la escena.
+   En personajes y vecinos copia en animacion el identificador exacto que precede al guion.
+   El campo accion solo indica la intención general y debe ser uno de {', '.join(ACCIONES_PERSONAJE_VALIDAS)}.
+   Catálogo completo de animacion para personajes y vecinos
+{GUIA_ANIMACIONES}
    Usa al menos un objeto de mano y uno de escena con función narrativa.
    prop_mano es ninguno o uno de {', '.join(PROPS_MANO_VALIDOS)}.
    props_escena es una lista de 0 a 2 objetos con tipo y waypoint libre, fuera del recorrido.
    Tipos: {', '.join(PROPS_ESCENA)}. Para cartel_texto añade texto (texto_cartel en mano) de hasta 14 caracteres.
 
 7. TÍTULOS Y METADATA YOUTUBE SHORTS:
-   - `title`: título **corto, muy llamativo y COMPLETO** en español (**máximo 5 a 7 palabras**, frase cerrada con gancho, **SIN frases cortadas** tipo `"...Y #Shorts"` y **SIN incluir `#Shorts` en el título**).
+   - `title`: frase completa de 30 a 55 caracteres contando espacios. Usa curiosidad, contraste o humor directo. Oculta el desenlace y el giro. Cero hashtags y como máximo un emoji relevante al final.
+   - Alterna estas cuatro fórmulas: prohibición («PROHIBIDO hacer X aquí»), consecuencia («Si haces X en este pueblo…»), pregunta («¿Por qué TODOS hacen X aquí?») o situación extrema («El pueblo donde hasta el perro hace X»). Elige la menos reciente del historial y adapta la frase a la regla de hoy.
+   - `texto_miniatura` (opcional): propón de 2 a 4 palabras en MAYÚSCULAS sobre el detalle visual más gracioso. Complementa el título sin copiar una frase suya ni revelar el giro.
    - `description`: 1-2 frases atractivas en español donde SÍ vayan los hashtags (`#Shorts #Historias #Animacion3D #Humor`).
    - `tags`: entre 10 y 15 etiquetas en español sin `#`.
    - `premisa`: 1 frase resumiendo la regla del pueblo + conflicto + giro final."""
@@ -2146,15 +2283,20 @@ def main() -> None:
     if not gemini_api_key and not os.environ.get("GROQ_API_KEY", "").strip():
         raise RuntimeError("Configura GROQ_API_KEY o GEMINI_API_KEY para generar el guion.")
 
-    tendencias = investigar_historias_virales()
+    pendiente = None
+    if RUTA_TEMA_PENDIENTE.exists():
+        pendiente = json.loads(RUTA_TEMA_PENDIENTE.read_text(encoding="utf-8"))
+    tendencias = investigar_historias_virales() if pendiente is None else []
     historial = cargar_historial(RUTA_HISTORIAL)
     print(f"Premisas previas en historial_temas.json: {len(historial)}.")
 
     print("Generando historia 3D en 4 actos (~1:40-1:55), guion.json con multitudes y metadata...")
-    contenido = generar_contenido(gemini_api_key, tendencias, historial)
+    contenido = generar_contenido(gemini_api_key, tendencias, historial, pendiente)
 
     print("Guardando guion.json, guion.txt, metadata.json e historial_temas.json...")
     guardar_archivos(contenido, historial)
+    if pendiente is not None:
+        RUTA_TEMA_PENDIENTE.unlink()
 
     notificar_guion_telegram_opcional(contenido)
     print("Generación de guion 3D completada correctamente.")

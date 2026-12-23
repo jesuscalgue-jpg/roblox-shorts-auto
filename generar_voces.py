@@ -17,18 +17,18 @@ Ejecución:
 
 import argparse
 import asyncio
-import glob
 import inspect
 import json
 import math
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import edge_tts
+from assets.multimedia import encontrar_binario_multimedia
+from assets.sfx import evento_escena, inicio_tras_frase
 
 # =====================================================================
 # CONFIGURACIÓN DE EDGE-TTS Y SUBTÍTULOS
@@ -73,36 +73,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
 _ACEPTA_BOUNDARY = "boundary" in inspect.signature(edge_tts.Communicate.__init__).parameters
-
-
-def encontrar_binario_multimedia(nombre: str) -> str | None:
-    """Localiza ffmpeg o ffprobe en PATH (Linux/macOS/Windows) o WinGet local en Windows."""
-    binario = shutil.which(nombre)
-    if binario:
-        return binario
-
-    if os.name == "nt":
-        exe = f"{nombre}.exe"
-        local_appdata = os.environ.get("LOCALAPPDATA", "")
-        if local_appdata:
-            link_winget = os.path.join(local_appdata, "Microsoft", "WinGet", "Links", exe)
-            if os.path.exists(link_winget):
-                return link_winget
-
-            patron_pkg = os.path.join(
-                local_appdata,
-                "Microsoft",
-                "WinGet",
-                "Packages",
-                "*FFmpeg*",
-                "**",
-                exe,
-            )
-            hallados = sorted(glob.glob(patron_pkg, recursive=True))
-            if hallados:
-                return hallados[-1]
-
-    return None
 
 
 def limpiar_texto_tts(texto: str) -> str:
@@ -497,6 +467,10 @@ async def procesar_voces_guion(
     for idx, escena in enumerate(escenas, start=1):
         if not isinstance(escena, dict):
             continue
+        escena.pop("inicio_sfx", None)
+        escena.pop("pausa_sfx", None)
+        evento = evento_escena(escena)
+        dur_sfx = evento.duracion if evento else 0.0
 
         texto_raw = str(escena.get("texto") or escena.get("narracion") or escena.get("dialogo") or "")
         texto = limpiar_texto_tts(texto_raw)
@@ -517,15 +491,26 @@ async def procesar_voces_guion(
             voz_usada = f"edge-tts:{voz_edge}"
 
             dur_voz = obtener_duracion_audio(ffprobe_bin, ruta_audio)
-            dur_sincronizada, frames = cuantizar_duracion_a_frames_blender(
-                dur_voz + PAUSA_EXTRA_ESCENA_SEG
-            )
-
             bloques_escena = construir_bloques_subtitulos_escena(
                 texto_escena=texto,
                 eventos_palabra=eventos_palabra,
                 duracion_voz=dur_voz,
             )
+            inicio = inicio_tras_frase(escena, bloques_escena, dur_voz) if evento else 0.0
+            pausa = evento.pausa if evento else 0.0
+            if evento:
+                escena["inicio_sfx"] = inicio
+                escena["pausa_sfx"] = pausa
+            dur_sincronizada, frames = cuantizar_duracion_a_frames_blender(
+                max(dur_voz + pausa + PAUSA_EXTRA_ESCENA_SEG, inicio + dur_sfx)
+            )
+            if pausa:
+                for bloque in bloques_escena:
+                    if bloque["inicio"] >= inicio:
+                        bloque["inicio"] += pausa
+                        bloque["fin"] += pausa
+                    else:
+                        bloque["fin"] = min(bloque["fin"], inicio)
 
             # Guardar SRT individual de la escena y metadatos de tiempo en guion.json
             ruta_srt_escena = output_dir / f"voz_escena_{idx}.srt"
@@ -559,7 +544,7 @@ async def procesar_voces_guion(
             )
         else:
             dur_base = max(DURACION_MINIMA_ESCENA_SEG, float(escena.get("duracion", 1.8)))
-            dur_sincronizada, frames = cuantizar_duracion_a_frames_blender(dur_base)
+            dur_sincronizada, frames = cuantizar_duracion_a_frames_blender(max(dur_base, dur_sfx))
             escena["duracion"] = dur_sincronizada
             escena["audio"] = None
             escena["subtitulos"] = []
