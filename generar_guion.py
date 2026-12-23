@@ -19,15 +19,22 @@ from assets.escenarios.metadatos import (
     CAMARAS_DISPONIBLES_POR_ESCENARIO,
     ESCENARIOS_CANONICOS,
     LIMITES_SUELO_POR_ESCENARIO,
+    PLANTA_MODULAR,
     WAYPOINTS_POR_ESCENARIO,
     resolver_nombre_escenario,
     resolver_waypoint_escenario,
 )
 from assets.accesorios import listar_accesorios
+from assets.generador_modelos import catalogo_modelos, listar_generados, slug_valido, vincular_props
+from assets.generador_animaciones import catalogo_animaciones
+from assets.generador_expresiones import catalogo_expresiones
+from assets.generador_escenarios import LUZ, RESPALDOS, catalogo_escenarios
+from assets.generador_ropa import ATUENDOS, catalogo_ropa
+from assets.generador_accesorios import ANCLAJES, catalogo_accesorios, seleccionar_accesorios
 from assets.miniatura import elegir_texto_miniatura
-from assets.animaciones import ANIMACIONES_PERRO, listar_animaciones, participantes_conversacion
+from assets.animaciones import ANIMACIONES_PERRO, listar_animaciones, normalizar_animacion, participantes_conversacion
 from assets.sfx import EFECTOS, efecto_escena, modo_escena
-from assets.camara import listar_planos
+from assets.camara import TIPOS_PLANO, dirigir_escenas
 from assets.expresiones import listar_expresiones
 from assets.props import (
     listar_props,
@@ -80,7 +87,7 @@ ANIMACIONES_PERRO_VALIDAS = tuple(ANIMACIONES_PERRO)
 GUIA_PERRO = "\n".join(f"- {nombre} — {desc}" for nombre, desc in ANIMACIONES_PERRO.items())
 REGLA_PINO = (
     "Si la premisa pide el pino, usa hacer_el_pino para mantenerlo o andar_haciendo_el_pino "
-    "para avanzar. Deja ambas manos libres (prop_mano ninguno), usa plano_abierto y deja "
+    "para avanzar. Deja ambas manos libres (prop_mano ninguno), usa plano_entero y deja "
     "espacio al frente. Para perros usa solo el catálogo de mascotas en mascotas[].animacion.\n"
     f"{GUIA_PERRO}\n"
 )
@@ -187,14 +194,21 @@ def catalogos_pelo():
 
 PEINADOS, COLORES_PELO, PEINADOS_SOLO_ADULTOS = catalogos_pelo()
 ACCESORIOS_POR_SLOT = listar_accesorios()
-SLOT_POR_ACCESORIO = {n: slot for slot, nombres in ACCESORIOS_POR_SLOT.items() for n in nombres}
 EXPRESIONES = listar_expresiones()
 CATALOGO_ANIMACIONES = dict(listar_animaciones())
 ANIMACIONES = list(CATALOGO_ANIMACIONES)
 GUIA_ANIMACIONES = "\n".join(
     f"- {nombre} — {descripcion}" for nombre, descripcion in CATALOGO_ANIMACIONES.items()
 )
-PLANOS = list(listar_planos())
+PLANOS = list(TIPOS_PLANO)
+DIRECCION = (
+    "Alterna tipo_plano entre escenas consecutivas. Usa primer_plano para reacciones, expresiones "
+    "o frases clave, detalle para gestos y objetos, plano_medio para diálogo, plano_entero para "
+    "acciones de cuerpo completo y plano_general para presentar el entorno o la multitud. "
+    "Indica en objetivo_camara el nombre exacto de quien actúa, la mascota o el tipo de prop mostrado. "
+    "Evita picado salvo necesidad expresa con justificacion_picado y fondo_cerrado real. "
+    "Distribuye vecinos por laterales y fondo, dejando libre el paso y la vista del protagonista."
+)
 PROPS_ESCENA = [n for n, ficha in listar_props().items() if ficha["categoria"] != "accesorio"]
 
 
@@ -247,12 +261,13 @@ CAMPOS_APARIENCIA = {
     "tipo": {"type": "string", "enum": ["adulto", "nino"]},
     "pelo": {"type": "string", "enum": PEINADOS},
     "color_pelo": {"type": "string", "enum": COLORES_PELO},
+    "atuendo": {"type": "string", "description": "Prenda de torso integrada o slug de ropa guardada o de ropa_nueva."},
     "accesorios": {
         "type": "array",
         "items": {
             "type": "object",
             "properties": {
-                "nombre": {"type": "string", "enum": list(SLOT_POR_ACCESORIO)},
+                "nombre": {"type": "string", "description": "Accesorio integrado, guardado o slug de accesorios_nuevos."},
                 "color": {"type": "string", "description": "#RRGGBB"},
             },
             "required": ["nombre"],
@@ -277,9 +292,29 @@ CAMPOS_APARIENCIA = {
     },
 }
 
+def esquema_fichas(**campos):
+    propiedades = {"slug": {"type": "string"}, "descripcion": {"type": "string"}, **campos}
+    return {"type": "array", "items": {"type": "object", "properties": propiedades,
+                                       "required": list(propiedades)}}
+
+
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
+        "ropa_nueva": esquema_fichas(
+            estilo={"type": "string"},
+            colores_sugeridos={"type": "array", "items": {"type": "string", "description": "#RRGGBB"}},
+        ),
+        "accesorios_nuevos": esquema_fichas(punto_anclaje={"type": "string", "enum": list(ANCLAJES)}),
+        "escenarios_nuevos": esquema_fichas(
+            tipo={"type": "string", "enum": list(RESPALDOS)},
+            momento_dia={"type": "string", "enum": list(LUZ)},
+        ),
+        "expresiones_nuevas": esquema_fichas(uso={"type": "string"}),
+        "animaciones_nuevas": esquema_fichas(
+            es_desplazamiento={"type": "boolean"},
+            velocidad_aprox={"type": "number", "description": "m/s, 0 para un gesto en el sitio"},
+        ),
         "title": {
             "type": "string",
             "description": (
@@ -360,14 +395,16 @@ RESPONSE_SCHEMA = {
                     },
                     "escenario": {
                         "type": "string",
-                        "description": "Identificador de uno de los 12 escenarios disponibles.",
+                        "description": "Escenario del catálogo preferente, guardado o slug declarado en escenarios_nuevos.",
                     },
-                    "plano": {"type": "string", "enum": PLANOS},
+                    "tipo_plano": {"type": "string", "enum": PLANOS},
+                    "justificacion_picado": {"type": "string"},
+                    "fondo_cerrado": {"type": "boolean"},
                     "camara": {
                         "type": "string",
                         "description": "Punto de vista precalculado del escenario o preset de cámara.",
                     },
-                    "enfoque": {
+                    "objetivo_camara": {
                         "type": "string",
                         "description": (
                             "Nombre exacto del personaje, mascota, prop o 'pelota_futbol' al que apunta la cámara."
@@ -382,9 +419,7 @@ RESPONSE_SCHEMA = {
                     "planos_camara": {
                         "type": "array",
                         "description": (
-                            "Opcional (úsalo en 5-8 escenas clave): lista de 2 o 3 puntos de vista para alternar "
-                            "planos abiertos y elevados de multitud dentro de la misma escena con 't' en [0.0..0.75] "
-                            "y transicion 'corte' o 'suave'."
+                            "Solo para guiones antiguos con cortes manuales."
                         ),
                         "items": {
                             "type": "object",
@@ -449,9 +484,9 @@ RESPONSE_SCHEMA = {
                                     "enum": list(EMOCIONES_VALIDAS),
                                 },
                                 **CAMPOS_APARIENCIA,
-                                "expresion": {"type": "string", "enum": EXPRESIONES},
-                                "animacion": {"type": "string", "enum": ANIMACIONES},
-                                "prop_mano": {"type": "string", "enum": ["ninguno", *PROPS_MANO_VALIDOS]},
+                                "expresion": {"type": "string"},
+                                "animacion": {"type": "string"},
+                                "prop_mano": {"type": "string", "description": "ninguno, objeto de mano o slug de modelo nuevo o guardado"},
                                 "texto_cartel": {
                                     "type": "string",
                                     "description": "Texto corto (máx 14 caracteres) solo si prop_mano es 'cartel_texto'.",
@@ -472,13 +507,29 @@ RESPONSE_SCHEMA = {
                             ],
                         },
                     },
+                    "props_nuevos": {
+                        "type": "array",
+                        "description": "Objetos originales de mano o suelo para esta escena. Vacía si no hacen falta.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "nombre_slug": {"type": "string", "description": "Identificador en snake_case ASCII"},
+                                "descripcion": {"type": "string"},
+                                "tamano_aprox_metros": {"type": "number", "description": "Dimensión mayor en metros"},
+                                "color_principal": {"type": "string", "description": "#RRGGBB"},
+                                "ubicacion": {"type": "string", "enum": ["mano", "suelo"]},
+                            },
+                            "required": ["nombre_slug", "descripcion", "tamano_aprox_metros", "color_principal", "ubicacion"],
+                        },
+                    },
                     "props_escena": {
                         "type": "array",
                         "description": "Lista opcional (0 a 2 objetos) colocados en waypoints del escenario para dar ambiente.",
                         "items": {
                             "type": "object",
                             "properties": {
-                                "tipo": {"type": "string", "enum": PROPS_ESCENA},
+                                "id": {"type": "string"},
+                                "tipo": {"type": "string", "description": "Tipo existente o slug de modelo nuevo o guardado"},
                                 "waypoint": {"type": "string"},
                                 "rotacion_z": {"type": "number"},
                                 "texto": {"type": "string"},
@@ -554,8 +605,9 @@ RESPONSE_SCHEMA = {
                             "properties": {
                                 **CAMPOS_APARIENCIA,
                                 "nombre": {"type": "string"},
-                                "animacion": {"type": "string", "enum": ANIMACIONES},
-                                "expresion": {"type": "string", "enum": EXPRESIONES},
+                                "animacion": {"type": "string"},
+                                "expresion": {"type": "string"},
+                                "destino": {"type": "string"},
                                 "accion": {
                                     "type": "string",
                                     "enum": list(ACCIONES_PERSONAJE_VALIDAS),
@@ -577,9 +629,10 @@ RESPONSE_SCHEMA = {
                     "texto",
                     "tipo_voz",
                     "escenario",
-                    "plano",
+                    "tipo_plano",
                     "props_escena",
-                    "enfoque",
+                    "props_nuevos",
+                    "objetivo_camara",
                     "movimiento",
                     "personajes",
                 ],
@@ -1008,15 +1061,24 @@ def separar_posiciones_cercanas(actores: list[dict], escenario: str, dist_min: f
                 break
 
 
-def sanitizar_vecinos_escena(raw_escena: dict, escenario: str) -> int | bool | list[dict] | None:
+def sanitizar_vecinos_escena(raw_escena: dict, escenario: str, animaciones=ANIMACIONES,
+                             expresiones=EXPRESIONES, ropa=None, vestibles=None) -> int | bool | list[dict] | None:
     """
     Sanitiza el campo 'vecinos' (o 'cantidad_vecinos') siendo 100% compatible con
     resolver_vecinos_escena en render_blender.py (acepta bool, int o list[dict]).
     En exteriores y zonas públicas fomenta multitudes (12 o más personajes) para dar vida al pueblo.
     """
     vecinos_in = raw_escena.get("vecinos")
+    # El reparto principal admite cuatro fichas. Conservar al resto en las
+    # zonas de fondo en vez de perderlos al recortar la lista.
+    reparto = raw_escena.get("personajes") or []
+    sobrantes = reparto[4:] if isinstance(reparto, list) else []
+    if sobrantes:
+        adicionales = vecinos_in if isinstance(vecinos_in, list) else []
+        if isinstance(vecinos_in, int) and not isinstance(vecinos_in, bool):
+            adicionales = [{} for _ in range(min(18, vecinos_in))]
+        vecinos_in = sobrantes + adicionales
     colectiva = "todo el pueblo" in str(raw_escena.get("texto", "")).lower()
-    reparto = raw_escena.get("personajes")
     principales = max(1, sum(isinstance(p, dict) for p in reparto[:4])) if isinstance(reparto, list) else 1
     minimo = max(8, 12 - principales) if escenario in ESCENARIOS_CON_MULTITUD or colectiva else 0
     cant_in = raw_escena.get("cantidad_vecinos")
@@ -1028,6 +1090,7 @@ def sanitizar_vecinos_escena(raw_escena: dict, escenario: str) -> int | bool | l
         for idx_v, v_raw in enumerate(vecinos_in[:18]):
             if not isinstance(v_raw, dict):
                 continue
+            v_raw = dict(v_raw, animacion=normalizar_animacion(v_raw.get("animacion") or v_raw.get("accion")))
             acc_v = normalizar_accion_personaje(v_raw.get("accion") or "saludar")
             if acc_v in ("perseguir", "caminar_a", "correr_a", "girar_hacia", "patear"):
                 acc_v = "caminar" if acc_v in ("caminar_a", "correr_a", "perseguir") else "mirar_lados"
@@ -1046,8 +1109,8 @@ def sanitizar_vecinos_escena(raw_escena: dict, escenario: str) -> int | bool | l
                     "emocion": emo_v,
                 }
             )
-            if "tipo" in v_raw or "accesorios" in v_raw or isinstance(v_raw.get("pelo"), str):
-                vecinos_limpios[-1].update(apariencia_modular(v_raw))
+            if _usa_apariencia_modular(v_raw):
+                vecinos_limpios[-1].update(apariencia_modular(v_raw, ropa, vestibles))
             if v_raw.get("pelo") is False:
                 vecinos_limpios[-1]["pelo"] = False
             if isinstance(v_raw.get("materiales"), dict):
@@ -1055,9 +1118,13 @@ def sanitizar_vecinos_escena(raw_escena: dict, escenario: str) -> int | bool | l
                     k: normalizar_hex(v, "") for k, v in v_raw["materiales"].items()
                     if k in CAMPOS_APARIENCIA["materiales"]["properties"] and normalizar_hex(v, "")
                 }
-            for clave, catalogo in (("animacion", ANIMACIONES), ("expresion", EXPRESIONES)):
-                if v_raw.get(clave) in catalogo:
-                    vecinos_limpios[-1][clave] = v_raw[clave]
+            for clave, catalogo in (("animacion", animaciones), ("expresion", expresiones)):
+                slug = slug_valido(v_raw.get(clave))
+                if slug in catalogo:
+                    vecinos_limpios[-1][clave] = slug
+            destino = slug_valido(v_raw.get("destino"))
+            if destino in WAYPOINTS_POR_ESCENARIO[escenario]:
+                vecinos_limpios[-1]["destino"] = destino
         if vecinos_limpios:
             vecinos_limpios.extend({} for _ in range(objetivo - len(vecinos_limpios)))
             return vecinos_limpios
@@ -1070,7 +1137,12 @@ def sanitizar_vecinos_escena(raw_escena: dict, escenario: str) -> int | bool | l
 
 
 
-def apariencia_modular(personaje):
+def _usa_apariencia_modular(personaje):
+    return (any(k in personaje for k in ("tipo", "atuendo", "ropa", "accesorios"))
+            or isinstance(personaje.get("pelo"), str))
+
+
+def apariencia_modular(personaje, ropa=None, vestibles=None):
     tipo = "nino" if personaje.get("tipo") == "nino" else "adulto"
     pelo = personaje.get("pelo")
     if pelo is not False and (pelo not in PEINADOS or (tipo == "nino" and pelo in PEINADOS_SOLO_ADULTOS)):
@@ -1079,39 +1151,39 @@ def apariencia_modular(personaje):
     color = personaje.get("color_pelo")
     if color not in COLORES_PELO:
         color = "blanco_viejo" if pelo == "calvo_viejo" else "castano_oscuro"
-    prendas = {}
-    accesorios = personaje.get("accesorios")
-    for item in accesorios if isinstance(accesorios, list) else []:
-        if isinstance(item, str):
-            item = {"nombre": item}
-        if not isinstance(item, dict):
-            continue
-        nombre = str(item.get("nombre") or item.get("tipo") or "")
-        slot = SLOT_POR_ACCESORIO.get(nombre)
-        if slot and slot not in prendas:
-            prendas[slot] = {"nombre": nombre}
-            tono = normalizar_hex(item.get("color"), "")
-            if tono:
-                prendas[slot]["color"] = tono
-    return {"tipo": tipo, "pelo": pelo, "color_pelo": color, "accesorios": list(prendas.values())}
+    prendas = seleccionar_accesorios(personaje.get("accesorios"), vestibles)
+    for item in prendas.values():
+        tono = normalizar_hex(item.pop("color", None), "")
+        if tono:
+            item["color"] = tono
+    apariencia = {"tipo": tipo, "pelo": pelo, "color_pelo": color, "accesorios": list(prendas.values())}
+    slug = slug_valido(personaje.get("atuendo") or personaje.get("ropa"))
+    if slug in ATUENDOS or (ropa and slug not in ropa.fallidas and ropa.datos(slug)):
+        apariencia["atuendo"] = slug
+    return apariencia
 
 
-def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], str]:
+def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None) -> tuple[list[dict], str]:
     if not isinstance(escenas_raw, list) or len(escenas_raw) < MIN_ESCENAS:
         raise RuntimeError(
             f"La IA devolvió muy pocas escenas ({len(escenas_raw) if isinstance(escenas_raw, list) else 0}); "
             f"se requieren al menos {MIN_ESCENAS} (objetivo {OBJETIVO_MIN_ESCENAS}-{OBJETIVO_MAX_ESCENAS})."
         )
 
-    escenas_recortadas = escenas_raw[:MAX_ESCENAS]
+    escenas_recortadas = [dict(e) for e in escenas_raw[:MAX_ESCENAS] if isinstance(e, dict)]
+    modelos = catalogo_modelos(escenas_recortadas)
+    gestos = catalogo_animaciones(escenas_recortadas, cabecera)
+    caras = catalogo_expresiones(escenas_recortadas, cabecera)
+    lugares = catalogo_escenarios(escenas_recortadas, cabecera)
+    ropa = catalogo_ropa(escenas_recortadas, cabecera)
+    vestibles = catalogo_accesorios(escenas_recortadas, cabecera)
+    animaciones = set(ANIMACIONES) | gestos.nombres
+    expresiones = set(EXPRESIONES) | caras.nombres
     registro_apariencia: dict[str, dict] = {}
     registro_mascotas: dict[str, dict] = {}
     escenas_limpias: list[dict] = []
 
     for idx_esc, raw in enumerate(escenas_recortadas, start=1):
-        if not isinstance(raw, dict):
-            continue
-
         if len(escenas_limpias) == 0:
             texto = asegurar_gancho_en_este_pueblo(str(raw.get("texto") or ""))
         else:
@@ -1119,8 +1191,11 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
         if not texto:
             continue
 
-        # Fallback seguro a 'pueblo' si propone un escenario inexistente
-        escenario = resolver_nombre_escenario(raw.get("escenario"), respaldo="pueblo")
+        # Los nombres sin ficha ni receta nunca disparan una solicitud al proveedor.
+        slug_lugar = slug_valido(raw.get("escenario"))
+        lugar = lugares.datos(slug_lugar)
+        escenario = PLANTA_MODULAR if lugar else resolver_nombre_escenario(
+            raw.get("escenario"), respaldo=lugares.respaldos.get(slug_lugar, "pueblo"))
         waypoints_esc = WAYPOINTS_POR_ESCENARIO.get(escenario, WAYPOINTS_POR_ESCENARIO["pueblo"])
 
         camara = normalizar_camara_escenario(raw.get("camara"), escenario)
@@ -1133,7 +1208,8 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
 
         personajes_out: list[dict] = []
         destinos_pendientes: list[tuple[dict, object]] = []
-        nombres_validos_enfoque: set[str] = set()
+        nuevos = raw.get("props_nuevos", [])
+        nombres_validos_enfoque = {f["nombre_slug"] for f in nuevos}
 
         offsets_x_def = (-1.15, 1.15, -0.38, 0.45)
         wps_defecto = ("centro", "derecha", "izquierda", "entrada")
@@ -1167,9 +1243,19 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                     },
                 }
 
-                if "tipo" in p_raw or "accesorios" in p_raw or isinstance(p_raw.get("pelo"), str):
+                if _usa_apariencia_modular(p_raw):
                     registro_apariencia[nombre_p].pop("accesorio")
-                    registro_apariencia[nombre_p].update(apariencia_modular(p_raw))
+                    registro_apariencia[nombre_p].update(apariencia_modular(p_raw, ropa, vestibles))
+            elif any(k in p_raw for k in ("atuendo", "ropa", "accesorios")):
+                # Mantener cara, pelo y paleta, permitiendo cambios de vestuario entre planos.
+                anterior = registro_apariencia[nombre_p]
+                nueva = apariencia_modular(p_raw, ropa, vestibles)
+                if "atuendo" in p_raw or "ropa" in p_raw:
+                    anterior.pop("atuendo", None)
+                    if "atuendo" in nueva:
+                        anterior["atuendo"] = nueva["atuendo"]
+                if "accesorios" in p_raw:
+                    anterior["accesorios"] = nueva["accesorios"]
 
             apariencia = registro_apariencia[nombre_p]
             accion = normalizar_accion_personaje(p_raw.get("accion"))
@@ -1210,17 +1296,20 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                 if not apariencia["accesorio"]:
                     materiales.pop("mat_accesorio")
                 p_dict["materiales"] = materiales
-            if p_raw.get("expresion") in EXPRESIONES:
-                p_dict["expresion"] = p_raw["expresion"]
-            if p_raw.get("animacion") in ANIMACIONES:
-                p_dict["animacion"] = p_raw["animacion"]
+            expresion = slug_valido(p_raw.get("expresion"))
+            if expresion in expresiones:
+                p_dict["expresion"] = expresion
+            anim = slug_valido(normalizar_animacion(p_raw.get("animacion") or p_raw.get("accion")))
+            if anim in animaciones:
+                p_dict["animacion"] = anim
             if raw.get("conversacion_entre") and isinstance(p_raw.get("id"), str):
                 p_dict["id"] = "_".join(p_raw["id"].lower().split())
 
-            # Prop opcional en mano o mochila (fallback seguro a None si no existe)
-            prop_mano_norm = normalizar_nombre_prop(p_raw.get("prop_mano"))
-            if prop_mano_norm in PROPS_MANO_VALIDOS:
+            slug = slug_valido(p_raw.get("prop_mano"))
+            prop_mano_norm = slug if slug in modelos else normalizar_nombre_prop(p_raw.get("prop_mano"))
+            if prop_mano_norm in PROPS_MANO_VALIDOS or prop_mano_norm in modelos:
                 p_dict["prop_mano"] = prop_mano_norm
+                nombres_validos_enfoque.add(prop_mano_norm)
                 if prop_mano_norm == "cartel_texto":
                     txt_c = limpiar_texto_hablado(str(p_raw.get("texto_cartel") or "VIP"))[:14]
                     if txt_c:
@@ -1276,15 +1365,16 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                 nombres_validos_enfoque.add(nom_m)
                 nombres_validos_enfoque.add("perro")
 
-        # Sanitizar props de ambiente en el escenario (fallback seguro ignorando nombres inexistentes)
+        # Los modelos declarados o en caché también admiten waypoint, giro y foco.
         props_esc_out: list[dict] = []
         props_esc_in = raw.get("props_escena")
         if isinstance(props_esc_in, list):
             for pr_raw in props_esc_in[:3]:
                 if not isinstance(pr_raw, dict):
                     continue
-                tipo_pr = normalizar_nombre_prop(pr_raw.get("tipo"))
-                if tipo_pr not in PROPS_ESCENA:
+                slug = slug_valido(pr_raw.get("tipo"))
+                tipo_pr = slug if slug in modelos else normalizar_nombre_prop(pr_raw.get("tipo"))
+                if tipo_pr not in PROPS_ESCENA and tipo_pr not in modelos:
                     continue
                 pos_pr = resolver_waypoint_escenario(
                     escenario,
@@ -1301,6 +1391,9 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                     item_pr["rotacion_z"] = 0.0
                 if tipo_pr == "cartel_texto" and pr_raw.get("texto"):
                     item_pr["texto"] = limpiar_texto_hablado(str(pr_raw["texto"]))[:14]
+                if pr_raw.get("id"):
+                    item_pr["id"] = "_".join(str(pr_raw["id"]).lower().split())
+                    nombres_validos_enfoque.add(item_pr["id"])
                 props_esc_out.append(item_pr)
                 nombres_validos_enfoque.add(tipo_pr)
 
@@ -1314,7 +1407,9 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
             if dest_str in ("", "ninguno", "none", "null"):
                 dest_str = ""
 
-            if acc_p in ("caminar_a", "correr_a", "girar_hacia", "perseguir") or (acc_p == "saltar" and dest_str):
+            ficha_anim = gestos.datos(p_dict.get("animacion"))
+            avanza = ficha_anim and ficha_anim["es_desplazamiento"]
+            if acc_p in ("caminar_a", "correr_a", "girar_hacia", "perseguir") or (dest_str and (acc_p == "saltar" or avanza)):
                 if dest_str == "camara" or dest_str in nombres_validos_enfoque:
                     if dest_str != p_dict["nombre"]:
                         p_dict["destino"] = dest_str
@@ -1353,7 +1448,7 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
         for indice in grupo:
             actor = personajes_out[indice]
             if "animacion" not in actor or "expresion" not in actor:
-                raise ValueError(f"Escena {idx_esc}: {actor['nombre']} requiere animacion y expresion del catálogo")
+                raise ValueError(f"Escena {idx_esc}: {actor['nombre']} requiere animacion y expresion conocidas o declaradas")
         if grupo and tipo_voz == "personaje":
             hablante = next((personajes_out[i]["nombre"] for i in grupo
                              if hablante_raw in (personajes_out[i]["nombre"], personajes_out[i].get("id"))),
@@ -1363,27 +1458,30 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
         palabras_escena = max(1, len(texto.split()))
         duracion_estimada = round(max(1.8, palabras_escena / 3.2 + 0.15), 2)
 
-        enfoque_raw = re.sub(r"\s+", "_", str(raw.get("enfoque") or "").strip().lower())
+        vecinos_sanitizados = sanitizar_vecinos_escena(raw, escenario, animaciones, expresiones, ropa, vestibles)
+        if isinstance(vecinos_sanitizados, list):
+            nombres_validos_enfoque.update(v["nombre"] for v in vecinos_sanitizados if v.get("nombre"))
+        enfoque_raw = re.sub(r"\s+", "_", str(raw.get("objetivo_camara") or raw.get("enfoque") or "").strip().lower())
         enfoque_final = enfoque_raw if enfoque_raw in nombres_validos_enfoque else (hablante or personajes_out[0]["nombre"])
 
         escena_obj: dict = {
             "id": f"escena_{len(escenas_limpias) + 1}",
             "texto": texto,
             "tipo_voz": tipo_voz,
-            "escenario": escenario,
+            "escenario": slug_lugar if lugar else escenario,
             "camara": camara,
             "enfoque": enfoque_final,
             "movimiento": movimiento,
             "duracion": duracion_estimada,
             "personajes": personajes_out,
         }
-        plano = raw.get("plano")
-        if not plano and raw.get("camara") and camara == "primer_plano":
-            plano = "primer_plano"
-        if plano in PLANOS:
-            escena_obj["plano"] = plano
-        elif not raw.get("planos_camara"):
-            escena_obj["plano"] = "plano_elevado" if escenario in ESCENARIOS_CON_MULTITUD else "plano_abierto"
+        for clave in ("tipo_plano", "plano", "justificacion_picado", "fondo_cerrado"):
+            if clave in raw:
+                escena_obj[clave] = raw[clave]
+        if lugar:
+            escena_obj["fondo_cerrado"] = True
+        if raw.get("objetivo_camara") and enfoque_raw in nombres_validos_enfoque:
+            escena_obj["objetivo_camara"] = enfoque_raw
         if hablante:
             escena_obj["hablante"] = hablante
         if grupo:
@@ -1391,7 +1489,7 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
 
         # Sanitizar secuencia multicámara opcional ('planos_camara')
         planos_in = raw.get("planos_camara")
-        if isinstance(planos_in, list) and len(planos_in) >= 2:
+        if not raw.get("tipo_plano") and isinstance(planos_in, list) and len(planos_in) >= 2:
             planos_out: list[dict] = []
             for idx_pl, pl_raw in enumerate(planos_in[:3]):
                 if not isinstance(pl_raw, dict):
@@ -1425,6 +1523,9 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
 
         if props_esc_out:
             escena_obj["props_escena"] = props_esc_out
+        if nuevos:
+            escena_obj["props_nuevos"] = nuevos
+            vincular_props(escena_obj)
 
         if mascotas_out:
             escena_obj["mascotas"] = mascotas_out
@@ -1466,7 +1567,6 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
                 escena_obj["pelota_futbol"] = cfg_pelota
 
         # Vecinos / multitudes secundarias en exteriores y escenas públicas (compatible con render_blender.py)
-        vecinos_sanitizados = sanitizar_vecinos_escena(raw, escenario)
         if vecinos_sanitizados is not None:
             escena_obj["vecinos"] = vecinos_sanitizados
 
@@ -1485,28 +1585,46 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict]) -> tuple[list[dict], st
 
     # Control de seguridad: nunca superar ~300 palabras para quedar siempre por debajo de 1:58
     escenas_limpias = recortar_escenas_exceso_palabras(escenas_limpias, max_palabras=MAX_PALABRAS_TOTALES)
+    # guion.json sigue siendo una lista. Guardar cada definición en el primer uso que sobreviva.
+    lugares_pendientes = dict(lugares.fichas)
+    ropa_pendiente = dict(ropa.fichas)
+    accesorios_pendientes = dict(vestibles.fichas)
+    for escena in escenas_limpias:
+        ficha = lugares_pendientes.pop(escena["escenario"], None)
+        if ficha:
+            escena["escenarios_nuevos"] = [ficha]
+        vecinos = escena.get("vecinos")
+        for actor in escena["personajes"] + (vecinos if isinstance(vecinos, list) else []):
+            ficha = ropa_pendiente.pop(actor.get("atuendo"), None)
+            if ficha:
+                escena.setdefault("ropa_nueva", []).append(ficha)
+            for item in actor.get("accesorios", []):
+                ficha = accesorios_pendientes.pop(item["nombre"], None)
+                if ficha:
+                    escena.setdefault("accesorios_nuevos", []).append(
+                        {k: ficha[k] for k in ("slug", "descripcion", "punto_anclaje")})
+    for campo, catalogo, respaldo in (("animacion", gestos, "idle_respirar"), ("expresion", caras, "neutral")):
+        pendientes = dict(catalogo.fichas)
+        for escena in escenas_limpias:
+            vecinos = escena.get("vecinos")
+            for actor in escena["personajes"] + (vecinos if isinstance(vecinos, list) else []):
+                slug = actor.get(campo)
+                if slug in catalogo.fallidas:
+                    actor[campo] = respaldo
+                elif slug in pendientes:
+                    escena.setdefault(catalogo.tipo + "_nuevas", []).append(pendientes.pop(slug))
+    # Si el recorte quitó la única ficha, recuperarla en el primer plano que aún la usa.
+    declarados = {f["nombre_slug"] for e in escenas_limpias for f in e.get("props_nuevos", [])}
+    for escena in escenas_limpias:
+        usos = [(p.get("prop_mano"), "mano") for p in escena["personajes"]]
+        usos.extend((p["tipo"], "suelo") for p in escena.get("props_escena", []))
+        for slug, ubicacion in usos:
+            ficha = modelos.get(slug)
+            if ficha and "descripcion" in ficha and slug not in declarados:
+                escena.setdefault("props_nuevos", []).append(dict(ficha, ubicacion=ubicacion))
+                declarados.add(slug)
     # Tras los recortes pueden quedar juntos dos planos idénticos.
-    amplios = ("plano_elevado", "plano_general_amplio", "plano_abierto")
-    for i, escena in enumerate(escenas_limpias):
-        vecinos = escena.get("vecinos", 0)
-        cantidad = len(vecinos) if isinstance(vecinos, list) else vecinos
-        multitud = cantidad + len(escena["personajes"]) >= 8
-        anterior = escenas_limpias[i-1].get("plano") if i else None
-        plano = escena.get("plano")
-        if plano == "primer_plano" and plano != anterior:
-            continue
-        if multitud:
-            opciones = amplios
-        elif not plano and escena.get("planos_camara"):
-            continue
-        elif escena.get("conversacion_entre"):
-            opciones = ("plano_abierto", "plano_medio_amplio", "plano_accion_3_4")
-        else:
-            opciones = ("plano_abierto", "plano_general_amplio", "plano_medio_amplio", "plano_elevado")
-            if plano and plano != anterior:
-                continue
-        if plano not in opciones or plano == anterior:
-            escena["plano"] = next(p for p in opciones if p != anterior)
+    dirigir_escenas(escenas_limpias)
     # Reasegurar que la escena 1 empieza literalmente por 'En este pueblo'
     escenas_limpias[0]["texto"] = asegurar_gancho_en_este_pueblo(escenas_limpias[0]["texto"])
 
@@ -1594,7 +1712,7 @@ def extraer_json_respuesta(texto_crudo: str) -> dict:
 
 def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, formato=None) -> dict:
     datos = extraer_json_respuesta(texto_crudo)
-    escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []))
+    escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []), datos)
 
     if formato:
         patron = {
@@ -1678,9 +1796,10 @@ def generar_contenido_con_groq(
                     "texto": "En este pueblo nadie puede saltar jamás.",
                     "tipo_voz": "narrador",
                     "escenario": "pueblo",
-                    "plano": "plano_general_amplio",
-                    "enfoque": "mateo",
+                    "tipo_plano": "plano_general",
+                    "objetivo_camara": "mateo",
                     "movimiento": "zoom_in",
+                    "props_nuevos": [],
                     "props_escena": [
                         {"tipo": "cartel_texto", "waypoint": "izquierda", "rotacion_z": 10, "texto": "NO SALTAR"}
                     ],
@@ -1749,11 +1868,13 @@ def generar_contenido_con_groq(
         "\"tags\" (lista de 10-15 strings sin #), "
         "\"premisa\" (string de 1 frase), y "
         "\"escenas\" (lista obligatoria de entre 22 y 28 objetos de escena). "
+        "Puedes definir escenarios_nuevos, expresiones_nuevas, animaciones_nuevas, ropa_nueva y accesorios_nuevos "
+        "en la raíz y referenciarlos por slug. Personajes y vecinos admiten 'atuendo' opcional y 'accesorios' por nombre. "
         "PROHIBIDO devolver solo \"title\", \"description\" y \"tags\" omitiendo \"escenas\" o \"premisa\"; "
         "y PROHIBIDO usar \"scenes\" en lugar de \"escenas\" o traducir las claves de las escenas al inglés. "
         "Cada objeto dentro de \"escenas\" debe incluir obligatoriamente las claves exactas en español: "
-        "\"texto\", \"tipo_voz\", \"escenario\", \"plano\", \"enfoque\", \"movimiento\", \"props_escena\" "
-        "y \"personajes\" con nombre, waypoint, rotacion_z, accion, emocion, tipo, pelo, color_pelo, accesorios, "
+        "\"texto\", \"tipo_voz\", \"escenario\", \"tipo_plano\", \"objetivo_camara\", \"movimiento\", \"props_escena\", "
+        "\"props_nuevos\" y \"personajes\" con nombre, waypoint, rotacion_z, accion, emocion, tipo, pelo, color_pelo, accesorios, "
         "expresion, animacion, prop_mano y materiales (mat_piel, mat_camiseta, mat_pantalon, "
         "mat_pelo, mat_accesorio). Usa listas vacías cuando no haya objetos o accesorios. "
         "REGLA DE VARIEDAD OBLIGATORIA: "
@@ -1762,11 +1883,8 @@ def generar_contenido_con_groq(
         "para el niño, sombrero_elegante/bufanda/pelo gris_canoso para la abuela). Nunca uses calvo_viejo en niños. "
         "(2) En todo el vídeo usa al menos 4-5 'expresion' distintas (prohibido repetir 'neutral' en varias escenas seguidas) "
         "y al menos 5-6 'animacion' corporales distintas acordes a la acción (no repitas siempre 'hablar_normal' ni 'idle_respirar'). "
-        "(3) Incluye 'prop_mano' cuando encaje con la acción y 'props_escena' variados del catálogo de props. "
-        "(4) Prioriza plano_general_amplio, plano_abierto y plano_medio_amplio en el arranque y escenas de multitud, "
-        "En exteriores y reglas de todo el pueblo reúne a 12-16 personas, con cantidad_vecinos o vecinos. "
-        "Usa plano_elevado para ver las filas del fondo. Cada conjunto de camiseta y pantalón debe ser único. "
-        "Reserva primer_plano para un detalle puntual pedido expresamente con enfoque. "
+        "(3) Prioriza el catálogo. Usa 'props_nuevos' solo para objetos de mano o suelo. "
+        f"(4) {DIRECCION} Para multitudes reúne 12-16 personas con cantidad_vecinos o vecinos. "
         f"EJEMPLO JSON BREVE DE REFERENCIA (respeta todas estas claves en cada una de las 22-28 escenas): {ejemplo_json_groq}"
     )
     headers = {
@@ -1905,7 +2023,7 @@ def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]
             "ENCARGO DE TELEGRAM: usa el tema como premisa obligatoria de todo el Short. "
             "Si hay momentos, escenifica los tres. Si hay guion, adáptalo escena a escena "
             "conservando los sucesos, su orden y el remate. El encargo aporta la historia; "
-            "mantén el esquema de salida, el catálogo real de animaciones y las reglas de variedad de cámaras.\n"
+            "mantén el esquema de salida y las reglas de variedad de cámaras.\n"
             + json.dumps(pendiente, ensure_ascii=False)
         )
         regla_visual = "Resuelve las acciones difíciles con el encuadre, los props y la narración."
@@ -1951,7 +2069,7 @@ FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
    "{plantilla}" Usa {"una sola palabra para la habilidad" if formato_hoy == "A" else "hasta tres palabras entre acción y consecuencia"}. Sustituye los corchetes, conserva el resto literal. Nunca pronuncies Roblox.
    {desarrollo}
    En A y B la regla rara, su causa y su efecto deben poder mostrarse sin narración usando
-   solo animaciones, expresiones o props existentes del catálogo. Prohibido inventar acciones
+   animaciones y expresiones existentes o nuevas con objetos existentes o nuevos. Prohibido inventar acciones
    físicas o transformaciones imposibles. {regla_visual}
    Asigna a cada vecino que demuestra la regla la animacion exacta (p. ej. caminar_de_lado
    para avanzar de costado). Si la regla exige el mismo gesto, repítelo y varía las expresiones.
@@ -1984,20 +2102,23 @@ FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
    - Desarrolla el conflicto brevemente, aumenta el riesgo, lleva al protagonista al límite
      y recupera la pista en el giro final del formato elegido. Recorre 4 a 7 escenarios.
 
-4. VARIEDAD DE PLANOS: Elige un plano por escena de {', '.join(PLANOS)}.
-   Prioriza plano_general_amplio, plano_abierto y plano_medio_amplio en el arranque, en escenas
-   de multitud y cuando haya que mostrar la acción de todo el pueblo.
-   Alterna planos abiertos y elevados para mostrar también las filas del fondo.
-   Reserva primer_plano para un detalle puntual pedido expresamente e indica su nombre en enfoque.
-   En exteriores y reglas de todo el pueblo reúne a 12-16 personas. Reparte a los protagonistas
-   y vecinos en pequeños grupos o filas alternas. Usa cantidad_vecinos o una lista vecinos
+4. {DIRECCION}
+   En escenas colectivas reúne a 12-16 personas. Usa cantidad_vecinos o una lista vecinos
    con animacion y expresion. Da a cada uno un conjunto distinto de camiseta y pantalón.
 
 
-5. Escenarios y waypoints permitidos:
+5. Escenarios preferentes y sus waypoints. Reutiliza el catálogo cuando encaje:
 {guia_escenarios}
+   Escenarios modulares ya guardados (slug, tipo, momento):
+   {', '.join(f"{slug} ({r['tipo']}, {r['momento_dia']})" for slug, r in sorted(catalogo_escenarios().cache.items())) or '(ninguno)'}.
+   Si la historia necesita otro lugar, declara en la raíz la lista opcional escenarios_nuevos.
+   Ejemplo: [{{"slug":"mercado_de_flores","tipo":"exterior","descripcion":"Plaza de floristas, toldos coral y jardineras",
+   "momento_dia":"atardecer"}}]. tipo interior o exterior, momento_dia dia, atardecer o noche.
+   Usa un slug nuevo de hasta 64 caracteres (letra inicial, a-z, dígitos y guion bajo), sin código.
+   En escenario usa el slug exacto, tanto para guardados como nuevos. Sus waypoints son
+   {', '.join(WAYPOINTS_POR_ESCENARIO[PLANTA_MODULAR])}. Usa un slug distinto si cambia el momento del día.
 
-6. Catálogos exactos y VARIEDAD OBLIGATORIA. Conserva nombre en minúsculas sin espacios, apariencia y materiales
+6. Apariencia, movimiento y VARIEDAD OBLIGATORIA. Conserva nombre en minúsculas sin espacios, apariencia y materiales
    #RRGGBB de cada personaje. tipo adulto o nino.
    - Cada personaje principal/secundario DEBE llevar `pelo` + `color_pelo` distintos y al menos 1 o 2 `accesorios`
      acordes a su rol (ej. gafas_normales/chaleco para el vendedor, mochila_espalda/gorra_atras para el niño,
@@ -2005,13 +2126,25 @@ FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
    - En todo el vídeo deben usarse AL MENOS 4-5 `expresion` distintas (no repitas `neutral` en varias escenas
      seguidas) y AL MENOS 5-6 `animacion` corporales distintas acordes a la acción (no repitas siempre
      `hablar_normal` o `idle_respirar`).
-   - Incluye `prop_mano` cuando encaje con la acción y `props_escena` variados del catálogo de props.
+   - Incluye `prop_mano` cuando encaje con la acción y `props_escena` variados.
    pelo de {', '.join(PEINADOS)}.
    EXCLUSIVOS de adultos o ancianos, NUNCA en niños: {', '.join(sorted(PEINADOS_SOLO_ADULTOS))}.
    color_pelo de {', '.join(COLORES_PELO)}.
    accesorios es una lista de objetos como {{"nombre":"chaleco","color":"#0077CC"}}.
    Color opcional, máximo uno por slot. Slots: {json.dumps(ACCESORIOS_POR_SLOT)}.
-   expresion de {', '.join(EXPRESIONES)}.
+   Prioriza la ropa base de materiales, las prendas y los accesorios del catálogo cuando encajen.
+   Atuendos guardados: {', '.join(sorted(catalogo_ropa().cache)) or '(ninguno)'}.
+   Accesorios vestibles guardados: {', '.join(f"{slug} ({r['punto_anclaje']})" for slug, r in sorted(catalogo_accesorios().cache.items())) or '(ninguno)'}.
+   Si falta vestuario, declara en la raíz estas listas opcionales con slugs únicos en snake_case ASCII:
+   ropa_nueva: [{{"slug":"pirata","descripcion":"Abrigo pirata con rayas, cinturón y botas",
+   "estilo":"aventura","colores_sugeridos":["#A82030","#FFF5DD","#243652"]}}].
+   accesorios_nuevos: [{{"slug":"parche_ojo","descripcion":"Parche de cuero izquierdo con remaches",
+   "punto_anclaje":"ojo_izq"}}]. Anclajes permitidos: {', '.join(ANCLAJES)}.
+   En personajes y vecinos, usa por ejemplo "atuendo":"pirata","accesorios":[{{"nombre":"parche_ojo"}}].
+   Repite solo el slug en planos posteriores. Cada atuendo conserva materiales como respaldo.
+   Reserva props_nuevos para objetos independientes de mano o suelo. Evita duplicar prendas en varios campos.
+   Expresiones integradas preferentes: {', '.join(EXPRESIONES)}.
+   Expresiones guardadas: {', '.join(sorted(catalogo_expresiones().cache)) or '(ninguna)'}.
    Cuando dos o más personajes conversen o reaccionen entre sí, incluye el campo opcional
    "conversacion_entre" con 2 a 4 nombres o IDs únicos de personajes de la misma escena.
    Mantén el orden de izquierda a derecha en turnos consecutivos. Usa una frase por escena,
@@ -2021,18 +2154,35 @@ FORMATO {formato_hoy} OBLIGATORIO para este Roblox Short:
    Por ejemplo, en ["ana","leo","sol"], Ana usa hablar_alterado con enfadado, Leo usa
    rascarse_cabeza con confundido y Sol usa negar_cabeza con sorprendido. En la réplica,
    Leo puede usar senalar_frente y Ana encogerse_hombros. Prioriza gestos en el sitio.
-   Usa plano_medio_amplio para dos, o plano_abierto, plano_accion_3_4 o plano_lateral para el grupo.
-   Para inventar la regla, sus consecuencias y cada escena, elige primero un movimiento
-   realizable del catálogo corporal. Prohibido inventar movimientos, nombres o variantes
-   fuera del catálogo, incluso en la narración. Si falta un gesto, adapta la escena.
-   En personajes y vecinos copia en animacion el identificador exacto que precede al guion.
+   Usa plano_medio para dos o plano_general para el grupo.
+   Reutiliza las expresiones y animaciones corporales cuando encajen. Si falta un gesto, puedes definir
+   estas listas opcionales en la raíz del JSON (al mismo nivel que escenas), sin código ni poses:
+   expresiones_nuevas: [{{"slug":"duda_picarona","descripcion":"Una ceja levantada y media sonrisa","uso":"Al oír la pista"}}].
+   animaciones_nuevas: [{{"slug":"paso_robot","descripcion":"Marcha rígida con brazos alternos",
+   "es_desplazamiento":true,"velocidad_aprox":1.1}}].
+   Usa velocidad_aprox de 0.1 a 4 m/s si avanza y 0 si es_desplazamiento=false.
+   Usa movimientos en bucle realizables con torso, cabeza, brazos y piernas rígidos, sin dedos ni codos.
+   Las caras pueden mover cejas, ojos, pupilas, boca y comisuras. Usa slug único en minúsculas ASCII
+   con guiones bajos. En personajes y vecinos indica en animacion y expresion el identificador exacto
+   existente o el slug declarado. Para desplazamientos puedes añadir destino con un waypoint del escenario.
+   Animaciones guardadas: {', '.join(sorted(catalogo_animaciones().cache)) or '(ninguna)'}.
    El campo accion solo indica la intención general y debe ser uno de {', '.join(ACCIONES_PERSONAJE_VALIDAS)}.
-   Catálogo completo de animacion para personajes y vecinos
+   Animaciones integradas preferentes para personajes y vecinos
 {GUIA_ANIMACIONES}
    Usa al menos un objeto de mano y uno de escena con función narrativa.
-   prop_mano es ninguno o uno de {', '.join(PROPS_MANO_VALIDOS)}.
+   Los objetos y accesorios existentes son referencias preferentes. Reutilízalos cuando encajen.
+   Para prop_mano puedes usar ninguno, un slug o un objeto de mano conocido: {', '.join(PROPS_MANO_VALIDOS)}.
    props_escena es una lista de 0 a 2 objetos con tipo y waypoint libre, fuera del recorrido.
-   Tipos: {', '.join(PROPS_ESCENA)}. Para cartel_texto añade texto (texto_cartel en mano) de hasta 14 caracteres.
+   Tipos conocidos: {', '.join(PROPS_ESCENA)}. Para cartel_texto añade texto (texto_cartel en mano) de hasta 14 caracteres.
+   Modelos guardados para mano o suelo: {', '.join(listar_generados()) or '(ninguno aún)'}.
+   Inventa los objetos de mano o suelo que falten. Decláralos en props_nuevos de la escena
+   (lista vacía si no hay nuevos). Ejemplo: [{{"nombre_slug":"brujula_lunar",
+   "descripcion":"Brújula redonda con aguja de media luna","tamano_aprox_metros":0.22,
+   "color_principal":"#3388AA","ubicacion":"mano"}}].
+   Usa un slug estable de hasta 64 caracteres, empezando por letra, solo a-z, dígitos y guion bajo.
+   Indica la dimensión mayor en metros. Para ubicacion="mano" pon el slug en prop_mano del portador.
+   Para ubicacion="suelo" ponlo en props_escena[].tipo y elige waypoint. En escenas posteriores
+   puedes repetir solo el slug.
 
 7. TÍTULOS Y METADATA YOUTUBE SHORTS:
    - `title`: frase completa de 30 a 55 caracteres contando espacios. Usa curiosidad, contraste o humor directo. Oculta el desenlace y el giro. Cero hashtags y como máximo un emoji relevante al final.

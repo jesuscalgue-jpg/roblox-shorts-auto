@@ -26,6 +26,7 @@ ESCENARIOS_CANONICOS = (
 )
 
 ALIAS_ESCENARIOS = {
+    "plaza": "pueblo",
     "tienda": "tienda",
     "pueblo": "pueblo",
     "calle": "gran_calle",
@@ -49,8 +50,13 @@ ALIAS_ESCENARIOS = {
     "mansion": "mansion",
 }
 
+# Clave interna de navegación. Los slugs del proveedor nunca se registran como
+# escenarios canónicos ni modifican los diccionarios globales entre guiones.
+PLANTA_MODULAR = "_modular"
+
 # Límites transitables seguros (x_min, x_max, y_min, y_max) en z = 0.0
 LIMITES_SUELO_POR_ESCENARIO = {
+    PLANTA_MODULAR: (-5.4, 5.4, -5.0, 4.4),
     "pueblo": (-14.50, 16.50, -9.20, 3.20),
     "tienda": (-5.40, 6.20, -12.60, 4.30),
     "dormitorio": (-4.40, 4.40, -10.20, 3.60),
@@ -67,6 +73,15 @@ LIMITES_SUELO_POR_ESCENARIO = {
 
 # Waypoints transitables por escenario: nombre -> [x, y, z]
 WAYPOINTS_POR_ESCENARIO = {
+    PLANTA_MODULAR: {
+        "entrada": [0.0, -4.4, 0.0],
+        "centro": [0.0, 0.0, 0.0],
+        "fondo": [0.0, 4.0, 0.0],
+        "izquierda": [-2.6, 0.6, 0.0],
+        "derecha": [2.6, 0.6, 0.0],
+        "lateral_izq": [-4.7, 3.8, 0.0],
+        "lateral_der": [4.7, 3.8, 0.0],
+    },
     "pueblo": {
         "entrada": [-2.40, -0.45, 0.0],
         "centro": [0.20, 0.65, 0.0],
@@ -200,6 +215,7 @@ WAYPOINTS_POR_ESCENARIO = {
 
 # Cajas 2D (xmin, xmax, ymin, ymax) de muebles/estructuras principales para rodeo automático
 OBSTACULOS_2D_POR_ESCENARIO = {
+    PLANTA_MODULAR: [],
     "pueblo": [],
     "tienda": [
         (0.25, 2.75, -0.75, 0.15),   # Mostrador
@@ -235,6 +251,8 @@ OBSTACULOS_2D_POR_ESCENARIO = {
 
 # Catálogo de puntos de vista disponibles por escenario (precalculados + presets dinámicos)
 CAMARAS_DISPONIBLES_POR_ESCENARIO = {
+    PLANTA_MODULAR: ("plano_general", "entrada", "contraplano", "esquina_alta", "lateral_bajo",
+                     "general", "medio", "primer_plano", "espalda"),
     "pueblo": ("plano_general", "entrada", "paso_cebra", "contraplano", "esquina_alta", "lateral_bajo", "general", "medio", "primer_plano", "espalda"),
     "tienda": ("plano_general", "entrada", "frontal_mostrador", "contraplano", "esquina_alta", "lateral_bajo", "general", "medio", "primer_plano", "espalda"),
     "dormitorio": ("plano_general", "entrada", "cama", "contraplano", "esquina_alta", "lateral_bajo", "general", "medio", "primer_plano", "espalda"),
@@ -264,7 +282,7 @@ def resolver_waypoint_escenario(escenario, valor, respaldo_clave="centro"):
     Convierte un nombre de waypoint (ej. 'entrada', 'mostrador', 'boveda') o una lista
     [x, y, z] en coordenadas [x, y, z] válidas del escenario sin atravesar obstáculos.
     """
-    esc = resolver_nombre_escenario(escenario)
+    esc = PLANTA_MODULAR if escenario == PLANTA_MODULAR else resolver_nombre_escenario(escenario)
     tabla = WAYPOINTS_POR_ESCENARIO.get(esc, WAYPOINTS_POR_ESCENARIO["pueblo"])
 
     if isinstance(valor, str):
@@ -346,7 +364,7 @@ def calcular_ruta_segura_2d(escenario, pos_ini, pos_fin):
     Si el segmento recto cruza un obstáculo principal del escenario (ej. fuente, mostrador,
     cama o mesa), inserta automáticamente una esquina intermedia despejada para rodearlo.
     """
-    esc = resolver_nombre_escenario(escenario)
+    esc = PLANTA_MODULAR if escenario == PLANTA_MODULAR else resolver_nombre_escenario(escenario)
     p0 = [float(pos_ini[0]), float(pos_ini[1]), float(pos_ini[2]) if len(pos_ini) > 2 else 0.0]
     p1 = [float(pos_fin[0]), float(pos_fin[1]), float(pos_fin[2]) if len(pos_fin) > 2 else 0.0]
 

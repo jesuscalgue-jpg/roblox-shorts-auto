@@ -49,9 +49,13 @@ def _lado(valor, indice):
     return valor[indice] if isinstance(valor, tuple) else valor
 
 
-def _objetivos(nombre):
-    cejas, ojos, (ancho, apertura, sonrisa) = _POSES[nombre]
-    mirada = _MIRADAS.get(nombre, (0, 0))
+def _objetivos(nombre, receta=None):
+    if receta is None:
+        pose, mirada = _POSES[nombre], _MIRADAS.get(nombre, (0, 0))
+    else:
+        from .generador_expresiones import pose_facial
+        pose, mirada = pose_facial(receta)
+    cejas, ojos, (ancho, apertura, sonrisa) = pose
     # Mantener el borde superior bajo los ojos al abrir la boca.
     z = .148 - .012 * max(0, apertura - 1)
     yield "boca", "location", (0, -.253, z)
@@ -118,7 +122,7 @@ def _animar(obj, canales, inicio, fin):
         curva.update()
 
 
-def aplicar_expresion(personaje, nombre_expresion, frame=None, duracion_transicion=4):
+def aplicar_expresion(personaje, nombre_expresion, frame=None, duracion_transicion=4, *, receta=None):
     """Acepta el diccionario de cargar_personaje o la raíz de adulto o niño.
 
     Sin frame cambia la pose actual sin insertar ni borrar claves. Con frame
@@ -126,7 +130,7 @@ def aplicar_expresion(personaje, nombre_expresion, frame=None, duracion_transici
     cambia de un fotograma al siguiente. Usar en tramos libres de animación
     facial del pipeline, que escribe claves propias en los mismos canales.
     """
-    if nombre_expresion not in _POSES:
+    if receta is None and nombre_expresion not in _POSES:
         raise ValueError(f"Expresión desconocida: {nombre_expresion!r}")
     if frame is not None and not isinstance(frame, int):
         raise TypeError("frame debe ser entero o None")
@@ -138,7 +142,7 @@ def aplicar_expresion(personaje, nombre_expresion, frame=None, duracion_transici
     else:
         partes = {o.get("parte"): o for o in personaje.children_recursive}
     poses = {}
-    for parte, ruta, valor in _objetivos(nombre_expresion):
+    for parte, ruta, valor in _objetivos(nombre_expresion, receta):
         poses.setdefault(parte, {})[ruta] = valor
     faltan = poses.keys() - partes.keys()
     if faltan:

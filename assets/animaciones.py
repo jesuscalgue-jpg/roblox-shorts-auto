@@ -11,7 +11,7 @@ son independientes, con escala uniforme positiva y frente local -Y.
 from collections.abc import Mapping
 from itertools import combinations
 from .sfx import HUSH, duracion_efecto
-from math import asin, cos, sin, pi, tau, radians, isfinite, hypot
+from math import atan2, asin, cos, sin, pi, tau, radians, isfinite, hypot
 
 ANIMACIONES_PERRO = {
     "quieto": "Permanece en su sitio.",
@@ -76,6 +76,22 @@ _CAIDAS = ("caer_suelo", "desmayarse")
 _PIEZAS = ("torso", "cabeza", "brazo_izq", "brazo_der", "pierna_izq", "pierna_der")
 
 
+def normalizar_animacion(nombre):
+    clave = str(nombre or "").strip().lower()
+    return {"andar_pino": "andar_haciendo_el_pino", "andar": "caminar",
+            "caminar_pino": "andar_haciendo_el_pino"}.get(clave, clave)
+
+
+def distancia_animacion(nombre, duracion, fps, escala, receta=None):
+    """Distancia natural según el mismo número de ciclos que se hornea."""
+    if receta is not None:
+        return receta["velocidad_aprox"] * duracion / fps * escala if receta["es_desplazamiento"] else 0
+    paso = .8 if nombre == "andar_haciendo_el_pino" else _PASO.get(nombre, 0)
+    if not paso:
+        return 0
+    return paso * escala * max(1, round(duracion / (_CATALOGO[nombre][0]*fps/24)))
+
+
 def listar_animaciones():
     """Devuelve pares (nombre, descripción) en orden de categoría."""
     return [(nombre, datos[1]) for nombre, datos in _CATALOGO.items()]
@@ -120,6 +136,40 @@ def _rango(inicio, fin):
 def _suave(x):
     x = max(0., min(1., x))
     return x*x*(3 - 2*x)
+
+
+def _pose_receta(poses, fase):
+    """Interpolar dentro de cada intervalo sin sobrepasar sus extremos."""
+    posicion = fase * (len(poses) - 1)
+    i = min(int(posicion), len(poses) - 2)
+    a, b = poses[i:i+2]
+    peso = _suave(posicion - i)
+    angulos = [tuple(x + (y-x)*peso for x, y in zip(a[parte], b[parte])) for parte in _PIEZAS]
+    vuelo = (1-peso)*a.get("altura_z", 0) + peso*b.get("altura_z", 0)
+    return angulos, vuelo, 0.
+
+
+def _verificar_curvas(piezas, inicio, fin):
+    """Comprobar las claves antes de guardar y evitar sobreoscilación entre muestras."""
+    from bpy_extras.anim_utils import action_get_channelbag_for_slot
+
+    for obj in piezas:
+        anim = obj.animation_data
+        bolsa = action_get_channelbag_for_slot(anim.action, anim.action_slot)
+        ejes = set()
+        for curva in bolsa.fcurves:
+            if curva.data_path != "rotation_euler":
+                continue
+            claves = [p for p in curva.keyframe_points if inicio <= p.co.x <= fin]
+            if len(claves) != fin - inicio + 1:
+                raise RuntimeError(f"Claves incompletas en {obj.name}, eje {curva.array_index}")
+            ejes.add(curva.array_index)
+            for punto in claves:
+                punto.interpolation = 'BEZIER'
+                punto.handle_left_type = punto.handle_right_type = 'AUTO_CLAMPED'
+            curva.update()
+        if ejes != {0, 1, 2}:
+            raise RuntimeError(f"Faltan curvas de rotación en {obj.name}")
 
 
 def _pose(nombre, fase, bucle):
@@ -397,21 +447,31 @@ def animar_pino_perro(partes, nombre, inicio, fin, fps):
 
 
 def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
-                      intensidad=1.0, bucle=None, personajes_escena=None, en_sitio=False):
+                      intensidad=1.0, bucle=None, personajes_escena=None, en_sitio=False, destino_xy=None,
+                      *, receta=None):
     """Crea claves absolutas por frame para el diccionario del adulto o un Empty.
 
     bucle repite el gesto según los fps sin reiniciar el desplazamiento.
     Sin bucle las caídas terminan en el suelo. El desmayo no se repite por defecto.
-    La intensidad se limita a 1.25 para proteger los pivotes.
+    La intensidad se limita a 1.25 para proteger los pivotes y a 1 para recetas.
     """
     import bpy
     from mathutils import Euler
 
-    if nombre_animacion not in _CATALOGO:
+    nombre_animacion = normalizar_animacion(nombre_animacion)
+    if receta is not None:
+        from .generador_animaciones import validar_animacion
+        validar_animacion(receta)
+        if nombre_animacion in _CATALOGO:
+            raise ValueError("Una receta no puede sustituir una animación integrada")
+        bucle = True
+        if not receta["es_desplazamiento"] or en_sitio:
+            destino_xy = None
+    elif nombre_animacion not in _CATALOGO:
         raise ValueError(f"Animación desconocida: {nombre_animacion}")
     if not isfinite(intensidad) or intensidad < 0:
         raise ValueError("intensidad debe ser finita y no negativa")
-    fuerza = min(1.25, intensidad)
+    fuerza = min(1.0 if receta is not None else 1.25, intensidad)
     frames = _rango(frame_inicio, frame_fin)
     root = _raiz(personaje)
     partes = {o.get("parte"): o for o in root.children_recursive}
@@ -427,16 +487,31 @@ def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
         if personajes_escena is not None:
             resolver_colisiones_personajes([root, *personajes_escena], frame_inicio, frame_fin)
         return
+    if nombre_animacion in _PASO or nombre_animacion == "andar_haciendo_el_pino":
+        bucle = True
     if bucle is None:
         bucle = nombre_animacion != "desmayarse"
-    periodo = _CATALOGO[nombre_animacion][0]*fps/24
+    periodo = receta["duracion_ciclo"]*fps if receta is not None else _CATALOGO[nombre_animacion][0]*fps/24
     ciclos = max(1, round(duracion/periodo)) if bucle else 1
     rampa = min(duracion*.22, fps*.2)
     caida = nombre_animacion in _CAIDAS
     try:
         escena.frame_set(frame_inicio)
+        recorrido = None
+        if destino_xy is not None:
+            dx, dy = destino_xy[0]-root.location.x, destino_xy[1]-root.location.y
+            recorrido = hypot(dx, dy)
+            # La marcha atrás conserva el frente opuesto al sentido de avance.
+            if _PASO.get(nombre_animacion, 1) < 0:
+                recorrido = -recorrido
+                dx, dy = -dx, -dy
+            if recorrido:
+                root.rotation_euler.z = atan2(dx, -dy)
+            en_sitio = False
         if nombre_animacion in ("hacer_el_pino", "andar_haciendo_el_pino"):
             paso = .8*fuerza if nombre_animacion == "andar_haciendo_el_pino" else 0
+            if paso and recorrido is not None:
+                paso = recorrido / (ciclos * root.scale.y)
             _animar_pino(root, torso, piezas[2:4], piezas[4:], frames, ciclos,
                          paso, fuerza, en_sitio=en_sitio)
             if personajes_escena is not None:
@@ -445,6 +520,10 @@ def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
         origen = root.location.copy()
         rumbo = root.rotation_euler.z
         avance = 0 if en_sitio else _PASO.get(nombre_animacion, 0)*root.scale.x*fuerza*ciclos
+        if receta is not None and not en_sitio:
+            avance = distancia_animacion(nombre_animacion, duracion, fps, root.scale.x, receta)
+        if recorrido is not None:
+            avance = recorrido
         inicial = [p.rotation_euler.copy() for p in piezas]
         hombros_ini = [p.location.z-.72 for p in piezas[2:4]]
         altura = _apoyo(piezas, bpy.context.evaluated_depsgraph_get())
@@ -453,10 +532,13 @@ def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
             u = t/duracion
             entrada = _suave(t/rampa)
             salida = 1 if caida and not bucle else _suave((duracion-t)/rampa)
-            if nombre_animacion == "congelarse":
+            if receta is not None or nombre_animacion == "congelarse" or nombre_animacion in _PASO:
                 entrada = salida = 1.
             fase = u*ciclos % 1 if bucle else u
-            angulos, vuelo, hombros = _pose(nombre_animacion, fase, bucle)
+            if receta is not None:
+                angulos, vuelo, hombros = _pose_receta(receta["poses"], fase)
+            else:
+                angulos, vuelo, hombros = _pose(nombre_animacion, fase, bucle)
             peso = entrada*salida
             # Limitar los giros de contacto para no sobrepasar el suelo
             # ni cruzar los brazos en los gestos cerrados.
@@ -465,9 +547,11 @@ def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
                 "taparse_ojos", "rascarse_cabeza", "mirar_atras_asustado"
             ) else fuerza
             objetivo = [Euler(tuple(radians(a*amplitud) for a in xyz)) for xyz in angulos]
-            inversa = objetivo[0].to_matrix().transposed()
-            for i in (4, 5):
-                objetivo[i] = (inversa @ objetivo[i].to_matrix()).to_euler('XYZ')
+            # Las recetas ya expresan las piernas en el espacio local de la cadera.
+            if receta is None:
+                inversa = objetivo[0].to_matrix().transposed()
+                for i in (4, 5):
+                    objetivo[i] = (inversa @ objetivo[i].to_matrix()).to_euler('XYZ')
             for obj, antes, pose in zip(piezas, inicial, objetivo):
                 obj.rotation_euler = tuple((1-entrada)*a + peso*b for a, b in zip(antes, pose))
                 obj.keyframe_insert(data_path="rotation_euler", frame=f)
@@ -486,6 +570,8 @@ def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
             root.rotation_euler = (0, 0, rumbo)
             root.keyframe_insert(data_path="location", frame=f)
             root.keyframe_insert(data_path="rotation_euler", frame=f)
+        if receta is not None:
+            _verificar_curvas(piezas, frame_inicio, frame_fin)
         if personajes_escena is not None:
             resolver_colisiones_personajes([root, *personajes_escena], frame_inicio, frame_fin)
     finally:

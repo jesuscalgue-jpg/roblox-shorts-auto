@@ -130,6 +130,9 @@ jobs:
         run: python generar_voces.py --guion guion.json
 
       - name: 3. Renderizar escenas 3D en Blender (headless)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: blender --background --python render_blender.py -- --guion guion.json
 
       - name: 4. Unir clips 3D con voz sincronizada, subtítulos quemados y música de fondo
@@ -145,13 +148,20 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python subir_youtube.py
 
-      - name: 6. Guardar guion e historial en el repositorio
+      - name: 6. Guardar guion, historial, modelos y recetas validadas en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add historial_temas.json guion.json guion.txt metadata.json
+          shopt -s nullglob
+          generados=(assets/generados/*.py assets/expresiones_generadas/*.json
+                     assets/animaciones_generadas/*.json assets/escenarios_generados/*.json
+                     assets/ropa_generada/*.json assets/accesorios_generados/*.json)
+          if (( ${#generados[@]} )); then
+            git add -- "${generados[@]}"
+          fi
           if ! git diff --cached --quiet; then
-            git commit -m "chore: registrar guion 3D e historial del Short diario [skip ci]"
+            git commit -m "chore: registrar guion 3D, historial, modelos y recetas del Short diario [skip ci]"
             git pull --rebase origin main
             git push
           else
