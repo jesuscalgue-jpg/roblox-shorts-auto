@@ -131,6 +131,9 @@ GROQ_MODELS_FALLBACK = (
     "openai/gpt-oss-20b",
 )
 GROQ_TIMEOUT_SEG = 120
+GROQ_ESPERA_REINTENTO_VALIDACION_SEG = float(os.environ.get("GROQ_RETRY_WAIT_SEC", "12"))
+GROQ_MAX_ESPERA_429_SEG = float(os.environ.get("GROQ_MAX_429_WAIT_SEC", "45"))
+GROQ_MAX_REINTENTOS_429 = 2
 
 CONSULTAS_YOUTUBE = [
     "historias de roblox shorts español",
@@ -1166,6 +1169,98 @@ def apariencia_modular(personaje, ropa=None, vestibles=None):
     return apariencia
 
 
+def sanitizar_eventos_visuales(
+    entradas: object,
+    escena: dict,
+    escenario: str,
+) -> object:
+    """Limpia claves desconocidas y omite eventos con objetivo ausente o inválido sin abortar el guion."""
+    if not isinstance(entradas, list):
+        return entradas
+
+    escena_id = escena.get("id", "escena")
+    actores: set[str] = set()
+    props: set[str] = set()
+    vecinos = escena.get("vecinos")
+    for p in [*(escena.get("personajes") or []), *(vecinos if isinstance(vecinos, list) else [])]:
+        if not isinstance(p, dict):
+            continue
+        for nombre in (p.get("nombre"), p.get("id")):
+            if isinstance(nombre, str) and 0 < len(nombre.strip()) <= 96:
+                actores.add("_".join(nombre.lower().split()))
+        mano = p.get("prop_mano")
+        if isinstance(mano, dict):
+            mano = mano.get("tipo")
+        if isinstance(mano, str) and 0 < len(mano.strip()) <= 96 and mano != "ninguno":
+            norm_mano = "_".join(mano.lower().split())
+            props.add(norm_mano)
+            props.add(normalizar_nombre_prop(mano) or norm_mano)
+    for p in escena.get("props_escena") or escena.get("objetos_escena") or escena.get("props") or []:
+        if isinstance(p, str):
+            p = {"tipo": p}
+        if isinstance(p, dict) and isinstance(p.get("tipo"), str) and 0 < len(p["tipo"].strip()) <= 96:
+            norm_tipo = "_".join(p["tipo"].lower().split())
+            props.add(normalizar_nombre_prop(p["tipo"]) or norm_tipo)
+            if isinstance(p.get("id"), str) and 0 < len(p["id"].strip()) <= 96:
+                props.add("_".join(p["id"].lower().split()))
+    if escenario == "campo_futbol":
+        props.add("pelota_futbol")
+    # Incluir props que vayan a vincularse desde interactuar_prop en esta misma escena
+    for ev in entradas:
+        if isinstance(ev, dict) and ev.get("tipo") == "interactuar_prop":
+            prop_ev = ev.get("prop")
+            if isinstance(prop_ev, str) and 0 < len(prop_ev.strip()) <= 96:
+                norm_prop = "_".join(prop_ev.lower().split())
+                props.add(norm_prop)
+                props.add(normalizar_nombre_prop(prop_ev) or norm_prop)
+
+    limpios: list = []
+    for ev in entradas:
+        if not isinstance(ev, dict):
+            limpios.append(ev)
+            continue
+        tipo = ev.get("tipo")
+        if not isinstance(tipo, str) or tipo not in CAMPOS:
+            # Dejar tipos desconocidos para que preparar_eventos gestione aviso/autorreparación
+            limpios.append(ev)
+            continue
+
+        permitidas = {"tipo", "objetivo", "momento", "duracion", "palabra", *CAMPOS[tipo]}
+        desconocidas = sorted(k for k in ev.keys() if k not in permitidas)
+        if desconocidas:
+            ev = {k: v for k, v in ev.items() if k in permitidas}
+            print(
+                f"[Aviso] eventos_visuales en {escena_id}: eliminadas claves desconocidas "
+                f"{desconocidas} del evento '{tipo}'."
+            )
+
+        objetivo_raw = ev.get("objetivo")
+        if not isinstance(objetivo_raw, str) or not 1 <= len(objetivo_raw.strip()) <= 96:
+            print(
+                f"[Aviso] eventos_visuales en {escena_id}: omitido evento '{tipo}' "
+                f"por objetivo ausente o inválido ({objetivo_raw!r})."
+            )
+            continue
+        objetivo_norm = "_".join(objetivo_raw.lower().split())
+        if objetivo_norm not in actores and objetivo_norm not in props:
+            print(
+                f"[Aviso] eventos_visuales en {escena_id}: omitido evento '{tipo}' "
+                f"por objetivo desconocido ({objetivo_norm!r})."
+            )
+            continue
+        if tipo == "interactuar_prop" and objetivo_norm not in actores:
+            print(
+                f"[Aviso] eventos_visuales en {escena_id}: omitido evento '{tipo}' "
+                f"porque el objetivo ({objetivo_norm!r}) no es un personaje."
+            )
+            continue
+
+        ev["objetivo"] = objetivo_norm
+        limpios.append(ev)
+
+    return limpios
+
+
 def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None, *, revisar_eventos=False) -> tuple[list[dict], str]:
     if not isinstance(escenas_raw, list) or len(escenas_raw) < MIN_ESCENAS:
         raise RuntimeError(
@@ -1578,9 +1673,12 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None, *, revis
         if vecinos_sanitizados is not None:
             escena_obj["vecinos"] = vecinos_sanitizados
 
-        escena_obj["eventos_visuales"] = raw.get("eventos_visuales", [])
-        if not escena_obj["eventos_visuales"] and isinstance(raw.get("evento_visual"), dict):
-            escena_obj["eventos_visuales"] = [raw["evento_visual"]]
+        eventos_raw = raw.get("eventos_visuales", [])
+        if not eventos_raw and isinstance(raw.get("evento_visual"), dict):
+            eventos_raw = [raw["evento_visual"]]
+        escena_obj["eventos_visuales"] = sanitizar_eventos_visuales(
+            eventos_raw, escena_obj, escenario
+        )
         preparar_eventos(escena_obj, escenario, modelos, estricto=revisar_eventos)
 
         efecto = efecto_escena({**escena_obj, "sfx": raw.get("sfx")})
@@ -1732,11 +1830,19 @@ def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, 
     if formato:
         patron = {
             "A": r"En este pueblo todo el mundo .+ menos yo",
-            "B": r"En este pueblo cada vez que [^,]+, .+",
+            "B": r"En este pueblo (?:cada vez que|si|al|cuando) .+",
         }[formato]
         gancho = escenas[0]["texto"].rstrip(".… ")
         palabras_gancho = len(gancho.split())
-        if not re.fullmatch(patron, gancho) or palabras_gancho > 30:
+        coincide_estricto = bool(re.fullmatch(patron, gancho, flags=re.IGNORECASE))
+        empieza_bien = bool(re.match(r"^en\s+este\s+pueblo\b\s+\S+", gancho, flags=re.IGNORECASE))
+        if (coincide_estricto and palabras_gancho <= 30) or (empieza_bien and 5 <= palabras_gancho <= 16):
+            if not coincide_estricto:
+                print(
+                    f"  Aviso: gancho aceptado por regla flexible (formato={formato}, "
+                    f"palabras={palabras_gancho}): {gancho!r}"
+                )
+        else:
             print(
                 f"  Aviso: gancho rechazado (formato={formato}, palabras={palabras_gancho}): {gancho!r}"
             )
@@ -1813,9 +1919,14 @@ def _mensaje_autorreparacion(error: Exception, formato: str | None = None) -> st
     extra_gancho = ""
     if formato and "gancho" in detalle.lower():
         plantilla, _ = FORMATOS_HISTORIA[formato]
+        variante = (
+            ' (también vale una frase natural como "En este pueblo si/al/cuando ...")'
+            if formato == "B"
+            else ""
+        )
         extra_gancho = (
-            f' La escena 1 debe seguir exactamente el formato {formato}: '
-            f'"{plantilla}..." (máx 30 palabras).'
+            f' La escena 1 debe seguir el formato {formato}: '
+            f'"{plantilla}"{variante} (ideal 8-16 palabras, máx 30).'
         )
     return (
         f"Error de validación en tu intento anterior: {detalle} "
@@ -1823,6 +1934,66 @@ def _mensaje_autorreparacion(error: Exception, formato: str | None = None) -> st
         "mantén 22-28 escenas (ideal 24-26) con narración completa y "
         f"220-270 palabras totales.{extra_gancho}"
     )
+
+
+def _parsear_duracion_groq(valor: object) -> float | None:
+    """Convierte cabeceras tipo '12', '2.5', '15s' o '1m2.5s' en segundos."""
+    if not isinstance(valor, (str, int, float)) or isinstance(valor, bool):
+        return None
+    texto = str(valor).strip().lower()
+    if not texto:
+        return None
+    try:
+        return max(0.0, float(texto))
+    except ValueError:
+        pass
+    m = re.fullmatch(r"(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?", texto)
+    if m and (m.group(1) or m.group(2)):
+        minutos = float(m.group(1) or 0.0)
+        segundos = float(m.group(2) or 0.0)
+        return max(0.0, minutos * 60.0 + segundos)
+    return None
+
+
+def _extraer_espera_429_groq(respuesta: object, cuerpo_err: str) -> float | None:
+    """Lee retry-after / x-ratelimit-reset-tokens o el tiempo indicado en el cuerpo de error 429."""
+    headers = getattr(respuesta, "headers", None)
+    if isinstance(headers, dict) or hasattr(headers, "get"):
+        for nombre in ("retry-after", "Retry-After"):
+            valor = headers.get(nombre) if hasattr(headers, "get") else None
+            espera = _parsear_duracion_groq(valor)
+            if espera is not None:
+                return espera
+        ms_val = headers.get("retry-after-ms") if hasattr(headers, "get") else None
+        espera_ms = _parsear_duracion_groq(ms_val)
+        if espera_ms is not None:
+            return espera_ms / 1000.0
+        reset_val = headers.get("x-ratelimit-reset-tokens") if hasattr(headers, "get") else None
+        espera_reset = _parsear_duracion_groq(reset_val)
+        if espera_reset is not None:
+            return espera_reset
+
+    m = re.search(r"try again in\s+(\d+(?:\.\d+)?)\s*(ms|s|m)\b", cuerpo_err, flags=re.IGNORECASE)
+    if m:
+        cantidad = float(m.group(1))
+        unidad = m.group(2).lower()
+        if unidad == "ms":
+            return cantidad / 1000.0
+        if unidad == "m":
+            return cantidad * 60.0
+        return cantidad
+    return None
+
+
+def _espera_reintento_validacion_groq(respuesta: object, intento: int) -> float:
+    """Espera acotada antes de autorreparar en el mismo modelo de Groq para no chocar con 8.000 TPM."""
+    headers = getattr(respuesta, "headers", None)
+    if isinstance(headers, dict) or hasattr(headers, "get"):
+        reset_val = headers.get("x-ratelimit-reset-tokens") if hasattr(headers, "get") else None
+        espera_reset = _parsear_duracion_groq(reset_val)
+        if espera_reset is not None and espera_reset > 0:
+            return min(espera_reset + 1.0, GROQ_MAX_ESPERA_429_SEG)
+    return min(GROQ_ESPERA_REINTENTO_VALIDACION_SEG * (intento + 1), GROQ_MAX_ESPERA_429_SEG)
 
 
 def generar_contenido_con_groq(
@@ -1896,10 +2067,13 @@ def generar_contenido_con_groq(
 
     for idx, modelo_groq in enumerate(GROQ_MODELS_FALLBACK, start=1):
         mensaje_reparacion = ""
-        for intento in range(3):
+        reintentos_429 = 0
+        intento = 0
+        while intento < 3:
             inicio_intento = time.monotonic()
             texto_crudo = ""
             procesando_respuesta = False
+            respuesta = None
             prompt_actual = (
                 prompt
                 if intento == 0
@@ -1940,6 +2114,29 @@ def generar_contenido_con_groq(
                         respuesta.text.replace("\n", " ")[:240],
                         groq_api_key,
                     )
+                    if respuesta.status_code == 429:
+                        espera_429 = _extraer_espera_429_groq(respuesta, cuerpo_err)
+                        if espera_429 is None:
+                            espera_429 = min(
+                                GROQ_ESPERA_REINTENTO_VALIDACION_SEG * (reintentos_429 + 1),
+                                GROQ_MAX_ESPERA_429_SEG,
+                            )
+                        if espera_429 > GROQ_MAX_ESPERA_429_SEG:
+                            print(
+                                f"  Aviso: Groq '{modelo_groq}' devolvió HTTP 429 con espera "
+                                f"({espera_429:.1f}s > máx {GROQ_MAX_ESPERA_429_SEG:.0f}s). "
+                                "Saltando al siguiente modelo/proveedor..."
+                            )
+                        elif reintentos_429 < GROQ_MAX_REINTENTOS_429:
+                            reintentos_429 += 1
+                            espera_real = max(1.0, espera_429)
+                            print(
+                                f"  Aviso: Groq '{modelo_groq}' devolvió HTTP 429; "
+                                f"esperando {espera_real:.1f}s antes de reintentar "
+                                f"({reintentos_429}/{GROQ_MAX_REINTENTOS_429})..."
+                            )
+                            time.sleep(espera_real)
+                            continue
                     if respuesta.status_code in (400, 404):
                         print(
                             f"  Aviso: Groq '{modelo_groq}' devolvió HTTP {respuesta.status_code}: {cuerpo_err}"
@@ -1994,10 +2191,14 @@ def generar_contenido_con_groq(
                 if (procesando_respuesta and _es_error_validacion_reparable(exc)
                         and (intento == 0 or intento == 1 and "eventos_visuales" in str(exc))):
                     mensaje_reparacion = _mensaje_autorreparacion(exc, formato)
+                    espera_val = _espera_reintento_validacion_groq(respuesta, intento)
                     print(
                         f"  [Autorreparación Groq '{modelo_groq}'] Validación falló tras {dur_modelo:.1f}s "
-                        f"({detalle}); reintento {intento+1}/2 en el mismo modelo..."
+                        f"({detalle}); esperando {espera_val:.1f}s antes del reintento {intento+1}/2 "
+                        "en el mismo modelo..."
                     )
+                    time.sleep(espera_val)
+                    intento += 1
                     continue
 
                 errores_groq.append(f"{modelo_groq}: {detalle}")
@@ -2093,7 +2294,7 @@ HISTORIAL ({criterio_historial}):
 {bloque_historial}
 
 1. FORMATO {formato_hoy}:
-   Escena 1 = solo gancho (máx 18-20 palabras): "{plantilla}" ({"1 palabra para la habilidad" if formato_hoy == "A" else "hasta 3 palabras entre acción y consecuencia"}). Nunca pronuncies Roblox.
+   Escena 1 = solo gancho (ideal 8-16 palabras): "{plantilla}" ({"1 palabra para la habilidad" if formato_hoy == "A" else "también vale natural: 'En este pueblo si/al/cuando [acción] [consecuencia]'"}). Nunca pronuncies Roblox.
    {desarrollo}
    Regla, causa y efecto deben mostrarse visualmente sin acciones imposibles. {regla_visual}
    Si hay «hush hush hush», usa sfx y animacion="hush_hush_hush" desde el inicio.
