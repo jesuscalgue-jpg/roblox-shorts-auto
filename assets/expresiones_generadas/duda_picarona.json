@@ -1,0 +1,15 @@
+{
+  "cejas_mm": [
+    -5,
+    18
+  ],
+  "cejas_grados": [
+    -12,
+    5
+  ],
+  "apertura_ojos": 0.85,
+  "escala_pupilas": 1.0,
+  "ancho_boca": 0.9,
+  "apertura_boca": 0.6,
+  "sonrisa_grados": 15
+}
