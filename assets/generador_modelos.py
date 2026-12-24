@@ -153,8 +153,8 @@ parámetros obsoletos, otros imports, cálculos, bucles, variables y llamadas ex
 
 
 def _compilar(codigo, slug, tamano_pedido=None):
-    # Nunca ejecutar Python libre del proveedor o de una caché modificada. Verificar
-    # toda la estructura y compilar solo la plantilla reconstruida con literales.
+    # Las fichas antiguas tienen sintaxis Python. Extraer solo los datos y
+    # conservar el formato de la caché sin ejecutar ni siquiera la plantilla.
     if len(codigo) > 32000:
         raise ValueError("La función supera 32000 caracteres")
     arbol = ast.parse(codigo, filename=slug + ".py")
@@ -171,10 +171,12 @@ def _compilar(codigo, slug, tamano_pedido=None):
         raise ValueError("Tamaño inválido")
     if not isinstance(piezas, list) or not 1 <= len(piezas) <= 64:
         raise ValueError("Se requieren de 1 a 64 piezas")
-    fuente = _plantilla(slug, tamano_pedido or tamano, piezas)
-    espacio = {}
-    exec(compile(fuente, slug + ".py", "exec"), espacio)
-    return espacio["crear_" + slug], fuente
+    medida = tamano_pedido or tamano
+
+    def crear(coleccion, nombre=slug):
+        return construir_modelo(coleccion, nombre, medida, piezas)
+
+    return crear, _plantilla(slug, medida, piezas)
 
 
 def _crear_pieza(malla, forma, centro, medidas, giro):

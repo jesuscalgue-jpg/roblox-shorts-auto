@@ -19,7 +19,8 @@ y poses (lista de cinco objetos). Cada pose contiene t en orden {list(FASES)}, l
 articulaciones obligatorias como arrays de tres grados Euler XYZ locales al padre, y opcionalmente
 altura_z entre 0 y 0.35 metros sobre el apoyo. Límites inclusivos por eje: {json.dumps(LIMITES)}.
 El frente es -Y. X negativa adelanta extremidades. Para caminar alterna piernas y brazos opuestos.
-Varía suavemente las poses intermedias. Repite exactamente la primera al final. No incluyas
+Marca la preparación, acción y recuperación. Si manipula un objeto, coordina mirada y manos.
+Repite exactamente la primera al final. No incluyas
 posición XY, orientación de la raíz, nombres de objetos ni otros campos."""
 
 
@@ -54,7 +55,40 @@ def validar_animacion(receta):
             raise ValueError(f"El bucle no cierra en {parte}")
 
 
-def catalogo_animaciones(escenas=(), cabecera=None):
+def compilar_ciclo(receta):
+    """Curva cúbica periódica por eje. Solo se hornean muestras, nunca código del modelo.
+
+    La media armónica conserva la velocidad al atravesar una pose en la misma
+    dirección y frena en los extremos. No rebasa los límites de la receta.
+    """
+    validar_animacion(receta)
+    poses = receta["poses"][:-1]
+    n = len(poses)
+
+    def canal(valores):
+        pendientes = [valores[(i+1) % n] - valor for i, valor in enumerate(valores)]
+        tangentes = [2*a*b/(a+b) if a*b > 0 else 0
+                     for a, b in zip(pendientes[-1:] + pendientes[:-1], pendientes)]
+
+        def evaluar(fase):
+            x = (fase % 1) * n
+            i = int(x) % n
+            u = x - int(x)
+            return (valores[i] + pendientes[i]*u*u*(3-2*u)
+                    + u*(1-u)*((1-u)*tangentes[i] - u*tangentes[(i+1) % n]))
+        return evaluar
+
+    rotaciones = {parte: [canal(eje) for eje in zip(*(p[parte] for p in poses))]
+                  for parte in LIMITES}
+    altura = canal([p.get("altura_z", 0) for p in poses])
+
+    def muestra(fases):
+        return [tuple(c(fase) for c in rotaciones[parte])
+                for parte, fase in zip(LIMITES, fases)], altura(fases[0]), 0.
+    return muestra
+
+
+def catalogo_animaciones(escenas=(), cabecera=None, *, directorio=None):
     from .animaciones import listar_animaciones
     return CatalogoRecetas("animaciones", dict(listar_animaciones()), validar_animacion, INSTRUCCIONES,
-                           _movimiento, escenas, cabecera)
+                           _movimiento, escenas, cabecera, directorio=directorio)

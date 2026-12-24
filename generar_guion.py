@@ -27,6 +27,7 @@ from assets.escenarios.metadatos import (
 from assets.accesorios import listar_accesorios
 from assets.generador_modelos import catalogo_modelos, listar_generados, slug_valido, vincular_props
 from assets.generador_animaciones import catalogo_animaciones
+from assets.eventos_visuales import CAMPOS, MOMENTOS, preparar_eventos
 from assets.generador_expresiones import catalogo_expresiones
 from assets.generador_escenarios import LUZ, RESPALDOS, catalogo_escenarios
 from assets.generador_ropa import ATUENDOS, catalogo_ropa
@@ -34,7 +35,7 @@ from assets.generador_accesorios import ANCLAJES, catalogo_accesorios, seleccion
 from assets.miniatura import elegir_texto_miniatura
 from assets.animaciones import ANIMACIONES_PERRO, listar_animaciones, normalizar_animacion, participantes_conversacion
 from assets.sfx import EFECTOS, efecto_escena, modo_escena
-from assets.camara import TIPOS_PLANO, dirigir_escenas
+from assets.camara import ENFOQUES, MOVIMIENTOS, TIPOS_PLANO, dirigir_escenas
 from assets.expresiones import listar_expresiones
 from assets.props import (
     listar_props,
@@ -52,7 +53,7 @@ RUTA_TEMA_PENDIENTE = BASE_DIR / "tema_pendiente.json"
 
 ESCENARIOS_VALIDOS = ESCENARIOS_CANONICOS
 MOVIMIENTOS_VALIDOS = (
-    "fijo",
+    *MOVIMIENTOS,
     "zoom_in",
     "zoom_out",
     "follow",
@@ -198,9 +199,9 @@ ANIMACIONES = list(CATALOGO_ANIMACIONES)
 GUIA_ANIMACIONES = ", ".join(ANIMACIONES)
 PLANOS = list(TIPOS_PLANO)
 DIRECCION = (
-    "Alterna tipo_plano (primer_plano=reacción, detalle=gesto/objeto, plano_medio=diálogo, "
-    "plano_entero=cuerpo completo, plano_general=entorno/multitud). Indica objetivo_camara exacto. "
-    "Evita picado salvo justificacion_picado+fondo_cerrado. Vecinos en laterales/fondo sin tapar al protagonista."
+    "Opcional por escena: camara=dolly_in|dolly_out|zoom_rapido|orbita_suave|paneo_revelacion|whip_pan|"
+    "camera_shake|dutch_angle|estatica_handheld|plano_general|primer_plano|contrapicado|picado. "
+    "enfoque=nombre/ID o personaje|rostro|prop|multitud|escenario. Sin tapar la acción."
 )
 PROPS_ESCENA = [n for n, ficha in listar_props().items() if ficha["categoria"] != "accesorio"]
 
@@ -362,6 +363,26 @@ RESPONSE_SCHEMA = {
                     },
                     "modo_sfx": {"type": "string", "enum": ["pausa", "fondo"]},
                     "momento_sfx": {"type": "string", "enum": ["inicio", "tras_frase"]},
+                    "eventos_visuales": {
+                        "type": "array", "items": {
+                            "type": "object", "required": ["tipo", "objetivo", "momento"],
+                            "properties": {
+                                "tipo": {"type": "string", "enum": list(CAMPOS)},
+                                "objetivo": {"type": "string"},
+                                "momento": {"type": "string", "enum": list(MOMENTOS)},
+                                "palabra": {"type": "string"},
+                                "prop": {"type": "string"},
+                                "mano": {"type": "string", "enum": ["izq", "der"]},
+                                "accion": {"type": "string", "enum": ["acercar", "sostener", "soltar"]},
+                                "color": {"type": "string"},
+                                "destino": {"type": "string"},
+                                "factor": {"type": "number"},
+                                "altura": {"type": "number"},
+                                "duracion": {"type": "number"},
+                                "destello": {"type": "boolean"},
+                            },
+                        },
+                    },
                     "tipo_voz": {
                         "type": "string",
                         "enum": ["narrador", "personaje"],
@@ -393,10 +414,8 @@ RESPONSE_SCHEMA = {
                     "tipo_plano": {"type": "string", "enum": PLANOS},
                     "justificacion_picado": {"type": "string"},
                     "fondo_cerrado": {"type": "boolean"},
-                    "camara": {
-                        "type": "string",
-                        "description": "Punto de vista precalculado del escenario o preset de cámara.",
-                    },
+                    "camara": {"type": "string", "description": "Plano o movimiento opcional."},
+                    "enfoque": {"type": "string", "description": "Nombre, ID o " + "|".join(ENFOQUES)},
                     "objetivo_camara": {
                         "type": "string",
                         "description": (
@@ -622,11 +641,8 @@ RESPONSE_SCHEMA = {
                     "texto",
                     "tipo_voz",
                     "escenario",
-                    "tipo_plano",
                     "props_escena",
                     "props_nuevos",
-                    "objetivo_camara",
-                    "movimiento",
                     "personajes",
                 ],
             },
@@ -934,8 +950,8 @@ def normalizar_camara_escenario(camara_raw: object, escenario: str) -> str:
         escenario,
         CAMARAS_DISPONIBLES_POR_ESCENARIO["pueblo"],
     )
-    clave = re.sub(r"\s+", "_", str(camara_raw or "plano_general").strip().lower())
-    if clave in validas:
+    clave = re.sub(r"\s+", "_", str(camara_raw or "").strip().lower())
+    if clave in MOVIMIENTOS or clave in TIPOS_PLANO or clave in validas:
         return clave
 
     alias_cam = {
@@ -954,37 +970,31 @@ def normalizar_camara_escenario(camara_raw: object, escenario: str) -> str:
         "conversacion": "medio",
         "close_up": "primer_plano",
         "cara": "primer_plano",
-        "contrapicado": "espalda",
         "tension": "espalda",
         "mostrador": "frontal_mostrador",
     }
     mapeada = alias_cam.get(clave, clave)
-    if mapeada in validas:
+    if mapeada in validas or mapeada in TIPOS_PLANO:
         return mapeada
 
-    # Si pidió frontal_mostrador o un ángulo específico de otro escenario, usar el ángulo emblemático local
-    for candidato in ("frontal_mostrador", "fuente", "chiringuito", "cama", "camilla", "salon_sofa", "pizarra", "porteria", "acera", "paso_cebra", "plano_general"):
-        if candidato in validas:
-            return candidato
-    return "medio"
+    return "auto"
 
 
 def normalizar_movimiento_camara(mov_raw: object) -> str:
-    clave = re.sub(r"\s+", "_", str(mov_raw or "fijo").strip().lower())
+    clave = re.sub(r"\s+", "_", str(mov_raw or "").strip().lower())
+    if clave in MOVIMIENTOS:
+        return clave
     alias_mov = {
-        "seguimiento": "follow",
         "seguir": "follow",
         "seguimiento_suave": "follow",
-        "zoom_rapido": "zoom_dramatico",
         "punch_in": "zoom_dramatico",
-        "whip_pan": "paneo_rapido",
         "barrido": "paneo_rapido",
         "temblor": "shake",
         "impacto": "shake",
         "estatico": "fijo",
     }
     norm = alias_mov.get(clave, clave)
-    return norm if norm in MOVIMIENTOS_VALIDOS else "fijo"
+    return norm if norm in MOVIMIENTOS_VALIDOS else "auto"
 
 
 def normalizar_accion_personaje(acc_raw: object) -> str:
@@ -1156,7 +1166,7 @@ def apariencia_modular(personaje, ropa=None, vestibles=None):
     return apariencia
 
 
-def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None) -> tuple[list[dict], str]:
+def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None, *, revisar_eventos=False) -> tuple[list[dict], str]:
     if not isinstance(escenas_raw, list) or len(escenas_raw) < MIN_ESCENAS:
         raise RuntimeError(
             f"La IA devolvió muy pocas escenas ({len(escenas_raw) if isinstance(escenas_raw, list) else 0}); "
@@ -1295,8 +1305,10 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None) -> tuple
             anim = slug_valido(normalizar_animacion(p_raw.get("animacion") or p_raw.get("accion")))
             if anim in animaciones:
                 p_dict["animacion"] = anim
-            if raw.get("conversacion_entre") and isinstance(p_raw.get("id"), str):
+            if isinstance(p_raw.get("id"), str):
                 p_dict["id"] = "_".join(p_raw["id"].lower().split())
+                if p_dict["id"]:
+                    nombres_validos_enfoque.add(p_dict["id"])
 
             slug = slug_valido(p_raw.get("prop_mano"))
             prop_mano_norm = slug if slug in modelos else normalizar_nombre_prop(p_raw.get("prop_mano"))
@@ -1454,20 +1466,23 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None) -> tuple
         vecinos_sanitizados = sanitizar_vecinos_escena(raw, escenario, animaciones, expresiones, ropa, vestibles)
         if isinstance(vecinos_sanitizados, list):
             nombres_validos_enfoque.update(v["nombre"] for v in vecinos_sanitizados if v.get("nombre"))
-        enfoque_raw = re.sub(r"\s+", "_", str(raw.get("objetivo_camara") or raw.get("enfoque") or "").strip().lower())
-        enfoque_final = enfoque_raw if enfoque_raw in nombres_validos_enfoque else (hablante or personajes_out[0]["nombre"])
+        enfoque_raw = re.sub(r"\s+", "_", str(raw.get("enfoque") or raw.get("objetivo_camara") or "").strip().lower())
+        enfoque_final = enfoque_raw if enfoque_raw in nombres_validos_enfoque or enfoque_raw in ENFOQUES else ""
 
         escena_obj: dict = {
             "id": f"escena_{len(escenas_limpias) + 1}",
             "texto": texto,
             "tipo_voz": tipo_voz,
             "escenario": slug_lugar if lugar else escenario,
-            "camara": camara,
-            "enfoque": enfoque_final,
-            "movimiento": movimiento,
             "duracion": duracion_estimada,
             "personajes": personajes_out,
         }
+        if camara != "auto":
+            escena_obj["camara"] = camara
+        if movimiento != "auto":
+            escena_obj["movimiento"] = movimiento
+        if enfoque_final:
+            escena_obj["enfoque"] = enfoque_final
         for clave in ("tipo_plano", "plano", "justificacion_picado", "fondo_cerrado"):
             if clave in raw:
                 escena_obj[clave] = raw[clave]
@@ -1488,9 +1503,9 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None) -> tuple
                 if not isinstance(pl_raw, dict):
                     continue
                 cam_pl = normalizar_camara_escenario(pl_raw.get("camara"), escenario)
-                trans_pl = str(pl_raw.get("transicion") or "corte").strip().lower()
+                trans_pl = str(pl_raw.get("transicion") or "suave").strip().lower()
                 if trans_pl not in ("corte", "suave"):
-                    trans_pl = "corte"
+                    trans_pl = "suave"
                 try:
                     t_pl = float(pl_raw.get("t", idx_pl / float(len(planos_in[:3]))))
                 except (TypeError, ValueError):
@@ -1562,6 +1577,11 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None) -> tuple
         # Vecinos / multitudes secundarias en exteriores y escenas públicas (compatible con render_blender.py)
         if vecinos_sanitizados is not None:
             escena_obj["vecinos"] = vecinos_sanitizados
+
+        escena_obj["eventos_visuales"] = raw.get("eventos_visuales", [])
+        if not escena_obj["eventos_visuales"] and isinstance(raw.get("evento_visual"), dict):
+            escena_obj["eventos_visuales"] = [raw["evento_visual"]]
+        preparar_eventos(escena_obj, escenario, modelos, estricto=revisar_eventos)
 
         efecto = efecto_escena({**escena_obj, "sfx": raw.get("sfx")})
         if efecto:
@@ -1703,9 +1723,11 @@ def extraer_json_respuesta(texto_crudo: str) -> dict:
         raise
 
 
-def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, formato=None) -> dict:
+def _procesar_respuesta_guion(texto_crudo: str, modelo: str, dur_modelo: float, formato=None, *,
+                               intento=0) -> dict:
     datos = extraer_json_respuesta(texto_crudo)
-    escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []), datos)
+    escenas, guion_texto = sanitizar_y_validar_escenas(datos.get("escenas", []), datos,
+                                                       revisar_eventos=intento < 2)
 
     if formato:
         patron = {
@@ -1781,6 +1803,7 @@ def _es_error_validacion_reparable(exc: Exception) -> bool:
         "escenas válidas",
         "gancho incompatible",
         "título generado",
+        "eventos_visuales",
     )
     return any(p in texto for p in patrones)
 
@@ -1820,9 +1843,8 @@ def generar_contenido_con_groq(
                     "texto": "En este pueblo nadie puede saltar jamás.",
                     "tipo_voz": "narrador",
                     "escenario": "pueblo",
-                    "tipo_plano": "plano_general",
-                    "objetivo_camara": "mateo",
-                    "movimiento": "zoom_in",
+                    "camara": "dolly_in",
+                    "enfoque": "mateo",
                     "props_nuevos": [],
                     "props_escena": [{"tipo": "cartel_texto", "waypoint": "izquierda", "rotacion_z": 10, "texto": "NO SALTAR"}],
                     "personajes": [
@@ -1860,7 +1882,7 @@ def generar_contenido_con_groq(
         "description (con #Shorts), tags (10-15 strings sin #), premisa (1 frase), escenas (22-28 objetos). "
         "Opcionales raíz: escenarios_nuevos, expresiones_nuevas, animaciones_nuevas, ropa_nueva, accesorios_nuevos (por slug). "
         "PROHIBIDO omitir escenas/premisa o usar claves en inglés. "
-        "Cada escena exige: texto, tipo_voz, escenario, tipo_plano, objetivo_camara, movimiento, props_escena, props_nuevos, personajes. "
+        "Cada escena exige: texto, tipo_voz, escenario, props_escena, props_nuevos, personajes. "
         "Cada personaje exige: nombre, waypoint, rotacion_z, accion, emocion, tipo, pelo, color_pelo, accesorios, expresion, animacion, prop_mano, materiales (mat_piel/camiseta/pantalon/pelo/accesorio). "
         "Usa listas vacías cuando aplique. Varía pelo/color_pelo/accesorios (sin calvo_viejo en niños), 4-5 expresiones y 5-6 animaciones. "
         f"Multitudes: 12-16 personas con cantidad_vecinos o vecinos. "
@@ -1874,7 +1896,7 @@ def generar_contenido_con_groq(
 
     for idx, modelo_groq in enumerate(GROQ_MODELS_FALLBACK, start=1):
         mensaje_reparacion = ""
-        for intento in range(2):
+        for intento in range(3):
             inicio_intento = time.monotonic()
             texto_crudo = ""
             procesando_respuesta = False
@@ -1892,7 +1914,7 @@ def generar_contenido_con_groq(
                     )
                 else:
                     print(
-                        f"[Fallback Groq {idx}/{len(GROQ_MODELS_FALLBACK)} - reintento 1/1] "
+                        f"[Fallback Groq {idx}/{len(GROQ_MODELS_FALLBACK)} - reintento {intento}/2] "
                         f"Autorreparando guion 3D con '{modelo_groq}'..."
                     )
                 payload: dict = {
@@ -1962,18 +1984,19 @@ def generar_contenido_con_groq(
                 texto_crudo = contenido_raw.strip()
                 dur_modelo = time.monotonic() - inicio_intento
                 procesando_respuesta = True
-                return _procesar_respuesta_guion(texto_crudo, modelo_groq, dur_modelo, formato)
+                return _procesar_respuesta_guion(texto_crudo, modelo_groq, dur_modelo, formato, intento=intento)
             except Exception as exc:
                 dur_modelo = time.monotonic() - inicio_intento
                 detalle = sanitizar_mensaje_sensible(
                     str(exc).replace("\n", " ")[:240],
                     groq_api_key,
                 )
-                if intento == 0 and procesando_respuesta and _es_error_validacion_reparable(exc):
+                if (procesando_respuesta and _es_error_validacion_reparable(exc)
+                        and (intento == 0 or intento == 1 and "eventos_visuales" in str(exc))):
                     mensaje_reparacion = _mensaje_autorreparacion(exc, formato)
                     print(
                         f"  [Autorreparación Groq '{modelo_groq}'] Validación falló tras {dur_modelo:.1f}s "
-                        f"({detalle}); reintentando 1 vez en el mismo modelo..."
+                        f"({detalle}); reintento {intento+1}/2 en el mismo modelo..."
                     )
                     continue
 
@@ -2025,7 +2048,7 @@ def generar_contenido(api_key: str, tendencias: list[str], historial: list[dict]
             "ENCARGO TELEGRAM (adapta el tema/momentos/guion conservando orden, remate y esquema):\n"
             + json.dumps(pendiente, ensure_ascii=False)
         )
-        regla_visual = "Resuelve acciones difíciles con encuadre, props y narración."
+        regla_visual = "Resuelve acciones difíciles con props y eventos_visuales."
         originalidad = "Respeta los detalles del encargo."
         criterio_historial = "varía puesta en escena"
     recientes = historial[-MAX_HISTORIAL_EN_PROMPT:]
@@ -2103,9 +2126,10 @@ HISTORIAL ({criterio_historial}):
    - `expresiones` integradas: {', '.join(EXPRESIONES)}. Guardadas: {exp_cache}.
    - `accion` (intención): {', '.join(ACCIONES_PERSONAJE_VALIDAS)}.
    - `animaciones` integradas: {GUIA_ANIMACIONES}. Guardadas: {anim_cache}.
+   - MUESTRA cada regla o acción física narrada sobre el afectado EN ESA ESCENA con animación (animaciones_nuevas si falta) y/o eventos_visuales:[{{"tipo":"desaparecer","objetivo":"leo","momento":"mitad"}}]. inicio|mitad|final, palabra opcional. {','.join(CAMPOS)}. Teletransporte requiere destino, cambiar_color requiere color #RRGGBB. Objeto clave: pide prop_mano e interactuar_prop con prop para sujetarlo y mirarlo.
    - `conversacion_entre` (opcional, 2-4 nombres izq→der, tipo_voz="personaje", plano_medio/general; cada uno con animacion y expresion).
    - Opcionales raíz (sin código): `expresiones_nuevas`: [{{"slug":"duda_picarona","descripcion":"Ceja levantada y media sonrisa","uso":"Al oír la pista"}}].
-     `animaciones_nuevas`: [{{"slug":"paso_robot","descripcion":"Marcha rígida","es_desplazamiento":true,"velocidad_aprox":1.1}}] (velocidad_aprox 0 si no avanza, 0.1-4 si avanza; sin dedos/codos).
+     `animaciones_nuevas`: [{{"slug":"paso_cauteloso","descripcion":"Avanza de puntillas","es_desplazamiento":true,"velocidad_aprox":1.1}}] (velocidad_aprox 0 si no avanza, 0.1-4 si avanza; sin dedos/codos).
    - `prop_mano`: ninguno, slug o {', '.join(PROPS_MANO_VALIDOS)}.
    - `props_escena` (0-2 por escena, tipo+waypoint): {', '.join(PROPS_ESCENA)}. Para `cartel_texto` usa texto/texto_cartel ≤14 chars.
    - Modelos guardados: {gen_cache}.
@@ -2162,7 +2186,7 @@ HISTORIAL ({criterio_historial}):
         fallos_503: list[str] = []
         for idx, modelo in enumerate(modelos, start=1):
             mensaje_reparacion = ""
-            for intento in range(2):
+            for intento in range(3):
                 transcurrido_global = time.monotonic() - inicio_global
                 if transcurrido_global >= MAX_TIEMPO_TOTAL_GUION_SEG:
                     print(
@@ -2186,7 +2210,7 @@ HISTORIAL ({criterio_historial}):
                         )
                     else:
                         print(
-                            f"[{etiqueta_ronda} {idx}/{len(modelos)} - reintento 1/1] "
+                            f"[{etiqueta_ronda} {idx}/{len(modelos)} - reintento {intento}/2] "
                             f"Autorreparando guion 3D con '{modelo}'..."
                         )
                     usar_esquema = modelo != "gemma-4-31b-it"
@@ -2252,13 +2276,14 @@ HISTORIAL ({criterio_historial}):
                         modelo,
                         dur_modelo,
                         formato_hoy,
+                        intento=intento,
                     )
                     return resultado_modelo, fallos_503
                 except Exception as exc:
                     dur_modelo = time.monotonic() - inicio_intento
                     detalle = str(exc).replace("\n", " ")[:240]
                     if (
-                        intento == 0
+                        (intento == 0 or intento == 1 and "eventos_visuales" in str(exc))
                         and procesando_respuesta
                         and not es_error_503(exc)
                         and _es_error_validacion_reparable(exc)
@@ -2266,7 +2291,7 @@ HISTORIAL ({criterio_historial}):
                         mensaje_reparacion = _mensaje_autorreparacion(exc, formato_hoy)
                         print(
                             f"  [Autorreparación '{modelo}'] Validación falló tras {dur_modelo:.1f}s "
-                            f"({detalle}); reintentando 1 vez en el mismo modelo..."
+                            f"({detalle}); reintento {intento+1}/2 en el mismo modelo..."
                         )
                         continue
 

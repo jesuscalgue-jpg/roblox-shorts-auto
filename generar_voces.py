@@ -28,6 +28,7 @@ from pathlib import Path
 
 import edge_tts
 from assets.multimedia import encontrar_binario_multimedia
+from assets.eventos_visuales import guardar_marcas
 from assets.sfx import evento_escena, inicio_tras_frase
 
 # =====================================================================
@@ -498,6 +499,7 @@ async def procesar_voces_guion(
             )
             inicio = inicio_tras_frase(escena, bloques_escena, dur_voz) if evento else 0.0
             pausa = evento.pausa if evento else 0.0
+            guardar_marcas(escena, eventos_palabra, inicio, pausa)
             if evento:
                 escena["inicio_sfx"] = inicio
                 escena["pausa_sfx"] = pausa

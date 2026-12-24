@@ -33,6 +33,8 @@ if DIR_PROYECTO not in sys.path:
 from assets.accesorios import aplicar_accesorio, listar_accesorios, quitar_accesorios
 from assets.generador_modelos import catalogo_modelos, crear_prop_generado, slug_valido, vincular_props
 from assets.generador_animaciones import catalogo_animaciones
+from assets.eventos_visuales import fotograma, preparar_eventos
+from assets.efectos_visuales import coreografiar_eventos, terminar_eventos, tramo_evento
 from assets.generador_expresiones import catalogo_expresiones
 from assets.generador_escenarios import RESPALDOS, catalogo_escenarios
 from assets.generador_ropa import ATUENDOS, aplicar_ropa, catalogo_ropa
@@ -43,9 +45,10 @@ from assets.escenarios.metadatos import PLANTA_MODULAR
 from assets.animaciones import (
     ANIMACIONES_PERRO, animar_pino_perro, distancia_animacion, normalizar_animacion,
     aplicar_animacion, listar_animaciones, participantes_conversacion, resolver_colisiones_personajes,
+    refinar_accion_clasica, suavizar_curvas,
 )
 from assets.sfx import HUSH, actores_hush, evento_escena
-from assets.camara import dirigir_escenas, posicionar_camara_segura
+from assets.camara import animar_trayectoria, dirigir_escenas, movimiento_escena, posicionar_camara_segura
 from assets.expresiones import aplicar_expresion, listar_expresiones
 from assets.nino import crear_nino
 from assets.pelos import aplicar_pelo, COLORES_PELO, PEINADOS_SOLO_ADULTOS
@@ -2722,6 +2725,7 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo", modelos=Non
         elif tipo_p in PROPS_MANO_VALIDOS and not mochila_antigua:
             prop_inst = crear_prop(
                 tipo_p, coleccion=col_instancia, texto=texto_p, color_hex=color_p,
+                abierto=cfg.get("_leer_libro", False),
                 prefijo_nombre=f"Prop_{nombre_rol}_{indice}",
             )
             acoplar_prop_mano(partes, prop_inst, mano=mano_p)
@@ -3953,6 +3957,10 @@ def animar_personaje(
                 brazo_der.keyframe_insert(data_path="rotation_euler", frame=f)
 
 
+    refinar_accion_clasica(partes, frame_inicio, frame_fin, fps,
+                           accion_norm in ("asustarse", "celebrar", "patear", "saltar", "senalar"))
+
+
 # ---------------------------------------------------------------------------
 # Carga, personalización y animación de mascotas (assets/perro_base.blend)
 # y objetos dinámicos de escenario (pelota_futbol, vecinos)
@@ -4241,6 +4249,9 @@ def animar_perro(partes, animacion, frame_inicio, frame_fin, fps=24, indice_masc
                 cola.keyframe_insert(data_path="rotation_euler", frame=f)
 
 
+    suavizar_curvas([root, *root.children_recursive], frame_inicio, frame_fin)
+
+
 def animar_pelota_futbol(pelota_obj, cfg_pelota, frame_inicio, frame_fin):
     """
     Anima posición y rotación del objeto independiente 'pelota_futbol' desde el guion.
@@ -4458,6 +4469,9 @@ def resolver_vecinos_escena(escena_cfg, info_escenario, esc_canonico="pueblo"):
     xmin, xmax, ymin, ymax = LIMITES_SUELO_POR_ESCENARIO[esc_canonico]
     ocupados = [resolver_waypoint_escenario(esc_canonico,
                 p.get("waypoint") or p.get("inicio") or p.get("posicion", [0, 0])) for p in principales]
+    conjunto = (escena_cfg.get("tipo_plano") in ("plano_general", "picado")
+                and not escena_cfg.get("eventos_visuales") and cantidad >= 7)
+    centro = tuple(sum(p[j] for p in ocupados)/max(1, len(ocupados)) for j in (0, 1))
     nombres = {str(p.get("nombre") or p.get("rol")).lower() for p in principales}
     protegidos = ocupados.copy()
     for item in (escena_cfg.get("mascotas") or []) + (escena_cfg.get("props_escena") or []):
@@ -4487,6 +4501,10 @@ def resolver_vecinos_escena(escena_cfg, info_escenario, esc_canonico="pueblo"):
         def prioridad(p):
             libre = all(p[1] > q[1] or abs(p[0]-q[0]) > 1.65 for q in protegidos)
             distancia = min((math.dist(p[:2], q[:2]) for q in ocupados), default=0)
+            if conjunto and not any(k in ficha for k in ("posicion", "waypoint", "inicio")):
+                # Reservar el pasillo del protagonista y llenar las filas
+                # cercanas antes de dispersar figurantes por todo el pueblo.
+                return libre, -math.hypot((p[0]-centro[0])*1.3, p[1]-centro[1]), distancia
             return libre, distancia, -math.dist(p[:2], origen[:2])
 
         candidatos = sorted([origen, *huecos], key=prioridad, reverse=True)
@@ -5222,12 +5240,16 @@ def _calcular_estado_plano(
         mov_norm = variacion["mov_suave"]
 
     u = max(0.0, min(1.0, float(progreso_mov)))
+    u = u*u*(3-2*u)
     if eval_foco is not None and mov_norm in ("zoom_dramatico", "zoom_rapido", "punch_in", "follow", "seguimiento", "seguir"):
         target_pos = target_pos.lerp(eval_foco[1], 0.85)
     punto_hacia = Vector((target_pos.x, target_pos.y, cam_pos.z))
     lens_final = lens_base
 
-    if mov_norm == "zoom_in":
+    if mov_norm in ("dolly_in", "dolly_out"):
+        avance = u if mov_norm == "dolly_in" else 1-u
+        cam_pos = _aplicar_limites_sala(cam_pos.lerp(target_pos, .12*avance), limites)
+    elif mov_norm == "zoom_in":
         lens_final = lens_base * (1.0 + 0.28 * u)
         cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.14 * u), limites)
     elif mov_norm == "zoom_in_suave":
@@ -5242,10 +5264,9 @@ def _calcular_estado_plano(
         pos_cerca = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.06), limites)
         cam_pos = _aplicar_limites_sala(pos_cerca.lerp(cam_pos, u), limites)
     elif mov_norm in ("zoom_dramatico", "zoom_rapido", "punch_in"):
-        u_punch = 1.0 - (1.0 - min(1.0, u / 0.46)) ** 3
-        intensidad_z = 0.90 * u_punch + 0.10 * u
-        lens_final = lens_base * (1.0 + 0.56 * intensidad_z)
-        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.22 * intensidad_z), limites)
+        subida = min(1., max(0., (u-.28)/.22))
+        rebote = min(1., max(0., (u-.5)/.14))
+        lens_final = lens_base * (1 + .16*subida*subida*(3-2*subida) - .03*rebote*rebote*(3-2*rebote))
     elif mov_norm in ("paneo_rapido", "whip_pan", "barrido"):
         dir_vista = Vector((target_pos.x - cam_pos.x, target_pos.y - cam_pos.y, 0.0))
         if dir_vista.length > 1e-4:
@@ -5355,8 +5376,8 @@ def _normalizar_secuencia_planos(escena_cfg, frame_inicio, frame_fin, fps):
             except (TypeError, ValueError):
                 pass
 
-        trans_raw = str(item_dict.get("transicion") or "corte").strip().lower()
-        es_suave = trans_raw in ("suave", "interpolada", "travelling", "paneo", "smooth")
+        trans_raw = str(item_dict.get("transicion") or "suave").strip().lower()
+        es_suave = trans_raw != "corte"
         if es_suave and idx > 0:
             if "frames_transicion" in item_dict:
                 f_trans = max(2, int(round(float(item_dict["frames_transicion"]))))
@@ -5429,14 +5450,6 @@ def configurar_camara_dinamica(
     cam_obj = bpy.data.objects.new("Camara_Short", cam_data)
     scene.collection.objects.link(cam_obj)
 
-    target_master = bpy.data.objects.new("Camara_Target_Enfoque", None)
-    scene.collection.objects.link(target_master)
-
-    track = cam_obj.constraints.new(type="TRACK_TO")
-    track.target = target_master
-    track.track_axis = "TRACK_NEGATIVE_Z"
-    track.up_axis = "UP_Y"
-
     # Registrar marcadores de línea de tiempo informativos en cada cambio de plano
     scene.timeline_markers.clear()
     for idx_pl, pl in enumerate(planos):
@@ -5475,13 +5488,14 @@ def configurar_camara_dinamica(
             semilla_plano=0,
             permitir_deriva_fijo=False,
         )
-        cam_obj.location = c_pos
-        target_master.location = t_pos
-        cam_data.lens = l_val
+        direccion = t_pos-c_pos
+        rot = direccion.to_track_quat("-Z", "Y").to_euler()
+        animar_trayectoria(cam_obj, [frame_inicio], [(c_pos, rot, l_val, direccion.length)])
         scene.camera = cam_obj
         return cam_obj
 
     estado_follow = {}
+    ruta = []
 
     for f in range(frame_inicio, frame_fin + 1):
         scene.frame_set(f)
@@ -5541,50 +5555,52 @@ def configurar_camara_dinamica(
                 c_pos = st["cam_suave"].copy()
                 t_pos = eval_f[1].copy()
 
-        # Efecto 'shake' (sacudida cinematográfica controlada a 24 FPS)
-        if mov_pl in ("shake", "temblor", "impacto") or bool(cfg_efectiva.get("shake")):
-            env_sh = math.sin(math.pi * min(1.0, max(0.15, u_act)))
-            dx_s = 0.032 * math.sin(f * 1.95) * env_sh
-            dy_s = 0.024 * math.cos(f * 2.65) * env_sh
-            dz_s = 0.036 * math.sin(f * 3.45 + 0.7) * env_sh
-            c_pos = _aplicar_limites_sala(c_pos + Vector((dx_s, dy_s, dz_s * 0.6)), limites)
-            t_pos = t_pos + Vector((dx_s * 1.4, dy_s * 1.2, dz_s * 1.5))
+        if mov_pl in ("camera_shake", "shake", "temblor", "impacto") or cfg_efectiva.get("shake"):
+            t = (f-pl_act["f_inicio"]-dur_pl//2)/fps
+            if 0 <= t < .35:
+                golpe = .013*math.exp(-11*t)*Vector((math.cos(39*t), 0, -.7*math.cos(46*t)))
+                c_pos = _aplicar_limites_sala(c_pos + golpe, limites)
+                t_pos += golpe
 
         # Si estamos dentro de la ventana de transición suave desde el plano anterior, interpolar con smoothstep
-        if idx_act > 0 and pl_act["transicion"] == "suave" and pl_act["frames_trans"] > 0:
+        if ruta and idx_act > 0 and pl_act["transicion"] == "suave" and pl_act["frames_trans"] > 0:
             offset_t = f - pl_act["f_inicio"]
             if 0 <= offset_t < pl_act["frames_trans"]:
-                pl_prev = planos[idx_act - 1]
-                u_t = (offset_t + 1) / float(pl_act["frames_trans"] + 1)
+                u_t = min(1., (offset_t + 1) / min(pl_act["frames_trans"], dur_pl+1))
                 s_t = u_t * u_t * (3.0 - 2.0 * u_t)
-                c_prev, t_prev, l_prev = _calcular_estado_plano(
-                    nombre_escenario=nombre_escenario,
-                    camaras_esc=camaras_esc,
-                    limites=limites,
-                    nombre_camara=pl_prev["camara"],
-                    nombre_enfoque=pl_prev["enfoque"],
-                    movimiento=pl_prev["movimiento"],
-                    progreso_mov=1.0,
-                    objetivos_enfoque=objetivos_enfoque,
-                    personajes_cfg=personajes_cfg,
-                    mascotas_cfg=mascotas_cfg,
-                    indice_escena=indice_escena,
-                    semilla_plano=idx_act - 1,
-                    permitir_deriva_fijo=True,
-                )
+                # Partir del último encuadre real, incluida la inercia del follow.
+                c_prev, rot_prev, l_prev, d_prev = ruta[-1-offset_t]
+                t_prev = c_prev - rot_prev.to_matrix().col[2]*d_prev
                 c_pos = _aplicar_limites_sala(c_prev.lerp(c_pos, s_t), limites)
                 t_pos = t_prev.lerp(t_pos, s_t)
                 l_val = l_prev + (l_val - l_prev) * s_t
 
-        cam_obj.location = c_pos
-        target_master.location = t_pos
-        cam_data.lens = l_val
+        direccion = t_pos-c_pos
+        if ruta and f-1 not in frames_previos_corte:
+            previo = ruta[-1][0]
+            tramo = c_pos-previo
+            if tramo.length > 1e-6 and scene.ray_cast(
+                    bpy.context.evaluated_depsgraph_get(), previo, tramo.normalized(), distance=tramo.length)[0]:
+                # Si el travelling manual cruza geometría, sustituir la toma
+                # completa por un recorrido medido, sin saltar al otro lado.
+                partes = []
+                for plano in planos:
+                    info = objetivos_enfoque.get(plano["enfoque"], {})
+                    if "partes" in info and info["partes"] not in partes:
+                        partes.append(info["partes"])
+                if not partes:
+                    partes = [v["partes"] for v in objetivos_enfoque.values() if "partes" in v][:1]
+                if partes:
+                    scene.timeline_markers.clear()
+                    bpy.data.objects.remove(cam_obj, do_unlink=True)
+                    configurar_plano_seguro(cfg_efectiva, partes, objetivos_enfoque, frame_inicio, frame_fin,
+                                            limites, indice_escena)
+                    return scene.camera
+        rot = direccion.to_track_quat("-Z", "Y").to_euler()
+        ruta.append((c_pos, rot, l_val, direccion.length))
 
-        cam_obj.keyframe_insert(data_path="location", frame=f)
-        target_master.keyframe_insert(data_path="location", frame=f)
-        cam_data.keyframe_insert(data_path="lens", frame=f)
-
-    _forzar_cortes_constantes((cam_obj, target_master, cam_data), frames_previos_corte)
+    animar_trayectoria(cam_obj, range(frame_inicio, frame_fin+1), ruta)
+    _forzar_cortes_constantes((cam_obj, cam_data), frames_previos_corte)
     scene.frame_set(frame_inicio)
     scene.camera = cam_obj
     return cam_obj
@@ -5646,7 +5662,6 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
                 ("use_volumetric_lights", False),
                 ("use_volumetric_shadows", False),
                 ("use_fast_gi", False),
-                ("use_motion_blur", False),
                 ("use_bokeh_jittered", False),
                 ("ray_tracing_method", "SCREEN"),
             ):
@@ -5689,6 +5704,10 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
             eevee.use_overscan = not es_ci
         if not es_ci and hasattr(eevee, "overscan_size"):
             eevee.overscan_size = 5.0
+
+    # BLENDER_MOTION_BLUR=0 permite medir o recortar el coste de EEVEE en CPU.
+    scene.render.use_motion_blur = os.getenv("BLENDER_MOTION_BLUR", "1").lower() not in ("0", "no", "false")
+    scene.render.motion_blur_shutter = .38
 
     # Color Management AgX vibrante y alegre
     if hasattr(scene, "view_settings"):
@@ -5872,7 +5891,67 @@ def colocar_conversacion(grupo):
     bpy.context.view_layer.update()
 
 
-def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
+def _obturador_eventos(escena, cfg, inicio, fin, fps):
+    """En un encogimiento de 9 frames la cabeza puede recorrer 150 px por frame."""
+    if not escena.render.use_motion_blur:
+        return
+    base = escena.render.motion_blur_shutter
+    valores = {}
+    for e in cfg.get("eventos_visuales", []):
+        centro = fotograma(e, cfg, inicio, fin, fps)
+        if e["tipo"] == "interactuar_prop":
+            a, b, minimo = centro, centro+round(.36*fps), .11
+        elif e["tipo"] in ("aparecer", "desaparecer", "teletransportar"):
+            a, b = tramo_evento(e, centro, inicio, fin, fps)
+            minimo = .035
+        else:
+            continue
+        for f in range(max(inicio, a-3), min(fin, b+3)+1):
+            peso = max(0, a-f, f-b)/3
+            valor = minimo+(base-minimo)*peso*peso*(3-2*peso)
+            valores[f] = min(valores.get(f, base), valor)
+    for f, valor in sorted(valores.items()):
+        escena.render.motion_blur_shutter = valor
+        escena.keyframe_insert(data_path="render.motion_blur_shutter", frame=f)
+
+
+def _accion_camara(cfg, objetivos, inicio, fin, fps):
+    """Usar los mismos IDs, marcas de voz y tramos recortados de efectos_visuales."""
+    actores, props, acentos, impactos, gestos = [], [], set(), set(), set()
+    for e in cfg.get("eventos_visuales", []):
+        info = objetivos.get(e["objetivo"])
+        if not info:
+            continue
+        actor = info.get("partes")
+        if actor and actor not in actores:
+            actores.append(actor)
+        if "objeto" in info:
+            props.append(info["objeto"])
+        tipo = e["tipo"]
+        f = fotograma(e, cfg, inicio, fin, fps)
+        if tipo == "interactuar_prop" and actor:
+            prop = actor.get("prop_objeto")
+            if not prop or prop.get("tipo_prop") != e["prop"]:
+                prop = objetivos.get(e["prop"], {}).get("objeto")
+            if prop:
+                props.append(prop)
+            gestos.add(min(fin, f + round(.36*fps)) if e.get("accion") != "soltar" else f)
+            continue
+        if tipo in ("desaparecer", "aparecer", "teletransportar", "caer"):
+            a, b = tramo_evento(e, f, inicio, fin, fps)
+            f = b if tipo == "caer" else (a+b)//2
+            impactos.add(f)
+        elif tipo == "temblar":
+            impactos.add(f)
+        acentos.add(f)
+    if cfg.get("sfx") in ("bonk", "door_slam", "suspense_hit", "crowd_gasp"):
+        impactos.add(min(fin, max(inicio, inicio+round(float(cfg.get("inicio_sfx") or 0)*fps))))
+    elif not impactos and re.search(r"\b(golpe|golpeó|explosión|explotó|susto|portazo)\b", str(cfg.get("texto", "")), re.I):
+        impactos.add(min(acentos) if acentos else (inicio+fin)//2)
+    return actores, list(dict.fromkeys(props)), sorted(acentos or gestos), sorted(impactos)
+
+
+def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin, limites=None, indice=1):
     escena = bpy.context.scene
     datos = bpy.data.cameras.new("CamaraShort")
     camara = bpy.data.objects.new("CamaraShort", datos)
@@ -5883,188 +5962,65 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin):
     plano = cfg["tipo_plano"]
     datos.clip_end = 350
     if plano == "plano_general" and len(actores) >= 8:
-        datos.lens = 14
+        datos.lens = 22
     foco = objetivos.get(cfg["objetivo_camara"], {})
     sujeto = foco.get("partes") or ({"root": foco["objeto"]} if "objeto" in foco else actores[0])
     conversacion = bool(cfg.get("conversacion_entre"))
-    multitud = len(actores) >= 8 and plano in ("plano_general", "picado")
-    if plano in ("primer_plano", "detalle", "plano_entero") or foco.get("tipo") in ("objeto", "mascota"):
+    fps = escena.render.fps / escena.render.fps_base
+    protagonistas, props, acentos, impactos = _accion_camara(cfg, objetivos, inicio, fin, fps)
+    if "objeto" in foco and not acentos:
+        props.append(foco["objeto"])
+    # En la mano el objeto ya pertenece al árbol del actor. En el suelo o tras
+    # soltarlo se mide como otra familia, incluso si cambia de padre por constraint.
+    for actor in actores:
+        if actor.get("prop_objeto") in props and actor not in protagonistas:
+            protagonistas.append(actor)
+    if props and acentos and not protagonistas and actores:
+        protagonistas.append(sujeto if "partes" in foco else actores[0])
+    if protagonistas:
+        actores = protagonistas
+        sujeto = actores[0]
+        if plano not in ("espalda", "picado", "contrapicado"):
+            plano = "interaccion" if props else "plano_entero"
+    elif plano in ("primer_plano", "detalle", "plano_entero", "espalda", "contrapicado") or foco.get("tipo") in ("objeto", "mascota"):
         actores = [sujeto]
     elif plano == "plano_medio":
         actores = [sujeto] + [a for a in actores if a is not sujeto][:1]
-    movimiento = cfg.get("movimiento")
-    modos = {"follow": "seguimiento", "zoom_in": "dolly_in", "zoom_out": "dolly_out",
-             "zoom_dramatico": "dolly_in"}
+        if conversacion:
+            plano = "dialogo"
+    multitud = len(actores) >= 8 and plano in ("plano_general", "picado")
+    if multitud and plano == "plano_general":
+        plano = "multitud"
+    movimiento = movimiento_escena(cfg)
+    lado = -1 if (conversacion and indice % 2 == 0) or cfg.get("movimiento") == "paneo_izq" else 1
+    if plano == "interaccion":
+        datos.lens = 60
+        lado = -1
     # Mantener el encuadre también al buscar una solución estática.
     resultado = posicionar_camara_segura(
         camara, actores, tipo_plano=plano, frame_inicio=inicio, frame_fin=fin,
-        escena=escena, movimiento=modos.get(movimiento, "suave"),
-        intensidad_shake=0.35 if movimiento == "shake" else 0.0,
-        orden_respaldo=(),
+        escena=escena, movimiento=movimiento, props=props, acentos=acentos, impactos=impactos,
+        limites=limites, lado=lado, orden_respaldo=(),
     )
     if multitud and resultado["plano_usado"] == "camara_actual":
         raise RuntimeError("No hay espacio físico para encuadrar la multitud en " + str(cfg.get("id")))
     # El estático ya minimiza las oclusiones del grupo en TODOS los frames.
     # Reducir el reparto solo si no existe espacio físico para la cámara.
-    if resultado["plano_usado"] == "camara_actual" and len(actores) > 1 and not conversacion:
+    if resultado["plano_usado"] == "camara_actual" and len(actores) > 1 and not conversacion and not acentos:
         # Si todo el grupo queda oculto, buscar un encuadre libre del protagonista
         # manteniendo el mismo tipo de plano / distancia similar (sin forzar primer_plano).
         plano_sujeto = plano if plano != "primer_plano" else "plano_medio_amplio"
         resultado = posicionar_camara_segura(
             camara, [sujeto], tipo_plano=plano_sujeto, frame_inicio=inicio, frame_fin=fin,
-            escena=escena, orden_respaldo=(),
+            escena=escena, orden_respaldo=(), limites=limites, props=props,
         )
     if resultado["plano_usado"] == "camara_actual":
-        # Última tanda de emergencia: posiciones estáticas más cercanas y frontales/elevadas
-        # respecto al objetivo, eligiendo la que tenga menos rayos obstruidos.
-        escena.frame_set(inicio)
-        escena_id = cfg.get("id", "la escena")
-        escenario_nombre = cfg.get("escenario", "desconocido")
-        depsgraph = bpy.context.evaluated_depsgraph_get()
-
-        objetos_ignorar = set()
-        for actor_p in actores:
-            for obj_p in actor_p.values():
-                if isinstance(obj_p, bpy.types.Object):
-                    objetos_ignorar.add(obj_p.name)
-                    for hijo in obj_p.children_recursive:
-                        objetos_ignorar.add(hijo.name)
-
-        raiz_sujeto = sujeto["root"].matrix_world
-        centro_sujeto = raiz_sujeto.translation.copy()
-        if conversacion:
-            centro_sujeto = sum((p["root"].matrix_world.translation for p in actores), Vector()) / len(actores)
-        centro_objetivo = centro_sujeto + Vector((0.0, 0.0, 1.15))
-        if plano in ("detalle", "primer_plano"):
-            raiz = sujeto.get("cabeza") if foco.get("tipo") == "personaje" else None
-            raiz = raiz or sujeto["root"]
-            puntos = [obj.matrix_world @ Vector(v) for obj in (raiz, *raiz.children_recursive)
-                      if obj.type in ("MESH", "FONT") and not obj.hide_render for v in obj.bound_box]
-            if puntos:
-                centro_objetivo = Vector([(min(eje)+max(eje))/2 for eje in zip(*puntos)])
-        base_yaw = 0 if conversacion else raiz_sujeto.to_euler().z
-
-        puntos_objetivo = [
-            centro_sujeto + Vector((0.0, 0.0, 1.05)),
-            centro_sujeto + Vector((0.0, 0.0, 1.55)),
-        ]
-        if plano in ("detalle", "primer_plano"):
-            puntos_objetivo = [centro_objetivo]
-        for actor_p in actores:
-            if actor_p is sujeto:
-                continue
-            pos_a = actor_p["root"].matrix_world.translation
-            puntos_objetivo.append(pos_a + Vector((0.0, 0.0, 1.15)))
-
-        mejor_emergencia = None
-        for dist in (5.5, 4.8, 3.6):
-            for elev in (0.0, -0.12) if plano in ("primer_plano", "detalle") else (0.15, 0.45):
-                for ang_deg in (0, -25, 25, -55, 55, 180):
-                    ang_rad = base_yaw + math.radians(ang_deg)
-                    offset = Vector((
-                        math.sin(ang_rad) * dist,
-                        -math.cos(ang_rad) * dist,
-                        elev,
-                    ))
-                    pos_cam = centro_objetivo + offset
-                    tapados = 0
-                    obstaculos = set()
-                    for punto in puntos_objetivo:
-                        vec = punto - pos_cam
-                        dist_rayo = vec.length
-                        if dist_rayo < 0.05:
-                            continue
-                        dir_rayo = vec / dist_rayo
-                        hit, loc, _norm, _idx, obj_hit, _mat = escena.ray_cast(
-                            depsgraph, pos_cam, dir_rayo, distance=dist_rayo
-                        )
-                        if (
-                            hit
-                            and obj_hit is not None
-                            and obj_hit.name not in objetos_ignorar
-                            and (loc - pos_cam).length < dist_rayo - 0.15
-                        ):
-                            tapados += 1
-                            obstaculos.add(obj_hit.name)
-                    puntaje = (tapados, abs(ang_deg), abs(dist - 3.2), abs(elev - 0.9))
-                    if mejor_emergencia is None or puntaje < mejor_emergencia[0]:
-                        mejor_emergencia = (puntaje, tapados, pos_cam, sorted(obstaculos))
-                    if tapados == 0:
-                        break
-                if mejor_emergencia and mejor_emergencia[1] == 0:
-                    break
-            if mejor_emergencia and mejor_emergencia[1] == 0:
-                break
-
-        rayos_previos = resultado.get("rayos_obstruidos")
-        if mejor_emergencia is not None and (
-            rayos_previos is None or mejor_emergencia[1] <= rayos_previos
-        ):
-            _, tapados_em, pos_em, obs_em = mejor_emergencia
-            camara.animation_data_clear()
-            camara.constraints.clear()
-            camara.location = pos_em
-            dir_mira = (centro_objetivo - pos_em).normalized()
-            camara.rotation_euler = dir_mira.to_track_quat("-Z", "Y").to_euler()
-            camara.data.lens = min(camara.data.lens, 26.0)
-            escena.camera = camara
-            pos_txt = f"({pos_em.x:.2f}, {pos_em.y:.2f}, {pos_em.z:.2f})"
-            if tapados_em == 0:
-                print(
-                    f"[Cámara] AVISO: plano de emergencia estático y despejado usado para {escena_id} "
-                    f"(escenario={escenario_nombre}) en {pos_txt}."
-                )
-            else:
-                # Ocultar temporalmente solo props pequeños pegados justo delante de la lente (< 1.25 m)
-                props_ocultos = []
-                for obj_nombre in obs_em:
-                    obj_obs = bpy.data.objects.get(obj_nombre)
-                    if obj_obs is None or obj_obs.type != "MESH" or obj_obs.hide_render:
-                        continue
-                    raiz_obs = obj_obs
-                    while raiz_obs.parent is not None:
-                        raiz_obs = raiz_obs.parent
-                    es_prop = (
-                        obj_obs.get("tipo_prop") is not None
-                        or raiz_obs.get("tipo_prop") is not None
-                        or obj_obs.name.lower().startswith("prop_")
-                        or raiz_obs.name.lower().startswith("prop_")
-                    )
-                    if not es_prop:
-                        continue
-                    esquinas = [obj_obs.matrix_world @ Vector(v) for v in obj_obs.bound_box]
-                    centro_obs = sum(esquinas, Vector((0.0, 0.0, 0.0))) / 8.0
-                    xs = [p.x for p in esquinas]
-                    ys = [p.y for p in esquinas]
-                    zs = [p.z for p in esquinas]
-                    diag = math.sqrt((max(xs) - min(xs)) ** 2 + (max(ys) - min(ys)) ** 2 + (max(zs) - min(zs)) ** 2)
-                    if diag < 1.2 and (centro_obs - pos_em).length < 1.25:
-                        obj_obs.hide_render = True
-                        props_ocultos.append(obj_obs.name)
-                if props_ocultos:
-                    print(
-                        f"[Cámara] AVISO: ocultados {len(props_ocultos)} props pequeños delante de la lente "
-                        f"en {escena_id} ({escenario_nombre}): {', '.join(props_ocultos)}."
-                    )
-                obs_txt = ", ".join(obs_em[:6]) if obs_em else "desconocido"
-                print(
-                    f"[Cámara] AVISO: sin plano completamente libre para {escena_id} "
-                    f"(escenario={escenario_nombre}); continuando con cámara estática de emergencia en {pos_txt} "
-                    f"({tapados_em} rayos obstruidos por: {obs_txt})."
-                )
-            escena.frame_set(inicio)
-            return
-
-        pos_prev = resultado.get("posicion")
-        obs_prev = resultado.get("obstaculos_restantes") or []
-        print(
-            f"[Cámara] AVISO: sin plano completamente libre para {escena_id} "
-            f"(escenario={escenario_nombre}); conservando cámara estática en {pos_prev} "
-            f"({rayos_previos} rayos obstruidos por: {', '.join(obs_prev[:6]) or 'desconocido'})."
-        )
-        escena.frame_set(inicio)
-        return
-    print(f"[Cámara] {plano} -> {resultado['plano_usado']}, libre={resultado['trayectoria_despejada']}")
+        # Tampoco hay una posición estática dentro de los límites. No ocultar
+        # objetos del guion ni saltarse las pruebas de colisión en la emergencia.
+        raise RuntimeError(f"No cabe la cámara en {cfg.get('id', 'la escena')} ({plano})")
+    print(f"[Cámara] {plano} -> {resultado['plano_usado']}, libre={resultado['trayectoria_despejada']}, "
+          f"{resultado['movimiento_usado']}, ángulo={resultado['angulo_relativo']}, "
+          f"acentos={acentos}, impactos={impactos}")
     escena.frame_set(inicio)
     return resultado
 
@@ -6336,8 +6292,8 @@ def renderizar_guion():
     modelos = catalogo_modelos(escenas)
     for escena in escenas:
         vincular_props(escena)
-        # Los cortes manuales antiguos conservan su propio sistema de cámara.
-        escena["_direccion_explicita"] = bool(escena.get("tipo_plano") or escena.get("objetivo_camara"))
+        if not escena.get("eventos_visuales") and isinstance(escena.get("evento_visual"), dict):
+            escena["eventos_visuales"] = [escena["evento_visual"]]
     dirigir_escenas(escenas)
 
     ruta_modelo_base = os.path.join(dir_proyecto, "assets", "personaje_base.blend")
@@ -6393,6 +6349,10 @@ def renderizar_guion():
             esc_canonico = info_esc["planta"]
         else:
             configurar_iluminacion(modo=modo_luz)
+        eventos = preparar_eventos(escena_cfg, esc_canonico, modelos)
+        interacciones = [e for e in eventos if e["tipo"] == "interactuar_prop"]
+        manipulados = {e["prop"] for e in interacciones}
+        objetivos_eventos = {e["objetivo"] for e in eventos}
         escena_cfg = aplicar_fallback_variedad_escena(escena_cfg, esc_canonico, idx, gestos, caras)
         if info_esc.get("respaldo_modular"):
             # El guion ya resolvió los waypoints a coordenadas de la planta modular.
@@ -6402,7 +6362,7 @@ def renderizar_guion():
                 if "posicion" in actor:
                     actor["posicion"] = resolver_waypoint_escenario(esc_canonico, actor["posicion"])
 
-        # Registro unificado de entidades enfocables por nombre para el constraint Track To
+        # Registro unificado de entidades enfocables por nombre
         objetivos_enfoque = {}
         for nom_obj, obj_esc in (info_esc.get("objetos") or {}).items():
             if obj_esc is not None:
@@ -6460,11 +6420,12 @@ def renderizar_guion():
                         texto=pr_cfg.get("texto"),
                         color_hex=pr_cfg.get("color"),
                         prefijo_nombre=f"PropEsc_{idx_pr}",
+                        abierto=tipo_pr == "libro" and bool({tipo_pr, pr_cfg.get("id")} & manipulados),
                     )
                 if obj_pr is not None:
-                    if obj_pr.location.z <= 0.02:
+                    clave_pr = "_".join((pr_cfg.get("id") or obj_pr["tipo_prop"]).lower().split())
+                    if obj_pr.location.z <= 0.02 and not {tipo_pr, clave_pr} & (manipulados | objetivos_eventos):
                         props_suelo.append(obj_pr)
-                    clave_pr = (pr_cfg.get("id") or obj_pr["tipo_prop"]).strip().lower()
                     objetivos_enfoque[clave_pr] = {"tipo": "objeto", "objeto": obj_pr}
                     objetivos_enfoque.setdefault(obj_pr["tipo_prop"], objetivos_enfoque[clave_pr])
 
@@ -6493,12 +6454,26 @@ def renderizar_guion():
 
         instancias_personajes = []
         for p_idx, p_cfg in enumerate(todos_personajes, start=1):
+            nom_p = (p_cfg.get("nombre") or p_cfg.get("rol") or f"personaje_{p_idx}").strip().lower()
+            referencias = {"_".join(nom_p.split()), "_".join(str(p_cfg.get("id") or "").lower().split())}
+            p_cfg["_leer_libro"] = any(e["objetivo"] in referencias and e["prop"] == "libro"
+                                         for e in interacciones)
             partes = cargar_personaje(ruta_modelo_base, p_cfg, p_idx, esc_canonico=esc_canonico,
                                       modelos=modelos, ropa=ropa, vestibles=vestibles)
-            nom_p = (p_cfg.get("nombre") or p_cfg.get("rol") or f"personaje_{p_idx}").strip().lower()
+            if (info_esc.get("limites_camara") and
+                    any(e["objetivo"] in referencias for e in interacciones)):
+                # Los waypoints reservan el pivote, pero un brazo con un prop
+                # necesita holgura frente a mesas y mostradores.
+                pos = partes["root"].location
+                margen = .85*partes["root"].scale.x
+                for x0, x1, y0, y1 in info_esc.get("obstaculos_2d", ()):
+                    if x0-margen < pos.x < x1+margen and y0-margen < pos.y < y1+margen:
+                        opciones = ((x0-margen, pos.y), (x1+margen, pos.y),
+                                    (pos.x, y0-margen), (pos.x, y1+margen))
+                        pos.xy = min(opciones, key=lambda p: math.dist(p, pos.xy))
             objetivos_enfoque[nom_p] = {"tipo": "personaje", "partes": partes}
-            if " " in nom_p:
-                objetivos_enfoque["_".join(nom_p.split())] = objetivos_enfoque[nom_p]
+            for ref in referencias - {""}:
+                objetivos_enfoque[ref] = objetivos_enfoque[nom_p]
             if partes.get("prop_objeto") is not None:
                 obj = partes["prop_objeto"]
                 objetivos_enfoque.setdefault(obj["tipo_prop"], {"tipo": "objeto", "objeto": obj})
@@ -6582,14 +6557,16 @@ def renderizar_guion():
         actores = [partes for _, _, partes in instancias_personajes]
         fijos = [p for i, _, p in instancias_personajes if i-1 in indices and i not in destinos_xy]
         resolver_colisiones_personajes(actores, frame_inicio=f_ini, frame_fin=f_fin, fijos=fijos)
+        visibilidad = coreografiar_eventos(escena_cfg, objetivos_enfoque, f_ini, f_fin, fps)
         principales = actores[:len(personajes_principales)] or actores
         cortes = any(escena_cfg.get(k) for k in ("planos_camara", "secuencia_camaras", "cortes_camara", "camaras"))
+        cortes = cortes or isinstance(escena_cfg.get("camara"), list)
         foco_disponible = escena_cfg.get("objetivo_camara") in objetivos_enfoque
-        if (actores or foco_disponible) and (escena_cfg.get("_direccion_explicita") or not cortes):
+        if (actores or foco_disponible) and (eventos or not cortes):
             despejar_props_guion(props_suelo, actores, esc_canonico, f_ini, f_fin)
             objetivos_plano = actores if escena_cfg["tipo_plano"] in ("plano_general", "picado") else (grupo or principales)
             configurar_plano_seguro(escena_cfg, objetivos_plano,
-                                    objetivos_enfoque, f_ini, f_fin)
+                                    objetivos_enfoque, f_ini, f_fin, info_esc.get("limites_camara"), idx)
         else:
             # 6. Configurar cámara dinámica o secuencia multicámara
             configurar_camara_dinamica(
@@ -6610,7 +6587,12 @@ def renderizar_guion():
 
         # El poblador mide la geometría animada y el pasillo de cámara en todos los frames.
         if esc_canonico != PLANTA_MODULAR:  # La decoración modular ya ocupa el perímetro.
-            poblar_escena_props(bpy.context.scene, esc_canonico, semilla=idx)
+            # Dejar espacio negativo donde desaparece el actor, sin añadir
+            # figuración aleatoria que se confunda con el objeto del guion.
+            poblar_escena_props(bpy.context.scene, esc_canonico, cantidad=2 if interacciones else 8, semilla=idx)
+
+        terminar_eventos(visibilidad, f_ini, f_fin, fps)
+        _obturador_eventos(bpy.context.scene, escena_cfg, f_ini, f_fin, fps)
 
         num_mats = len(bpy.data.materials)
         num_objs = len(bpy.data.objects)

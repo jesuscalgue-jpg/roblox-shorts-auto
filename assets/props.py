@@ -1141,6 +1141,30 @@ class _Modelo:
             self.bloque("SoporteAsa", (grosor, grosor, alto), (x, y, z+alto/2), color)
         self.bloque("Asa", (ancho+grosor, grosor, grosor), (0, y, z+alto), color)
 
+    def libro_abierto(self):
+        """Lomo en el centro, páginas hacia +Y y tapas visibles desde la cámara."""
+        tapa = self.color("#1946AA")
+        oro = "#FFBC36"
+        self.bloque("Lomo", (.059, .082, .455), (0, 0, .23), "#102962")
+        self.bloque("Marcapaginas", (.038, .012, .16), (.065, -.018, .06), "#F44354")
+        for lado in (-1, 1):
+            giro = lado*.35
+
+            def pieza(nombre, x, y, z, ancho, grueso, alto, color, angulo=0):
+                centro = (lado*x*math.cos(giro)-y*math.sin(giro),
+                          lado*x*math.sin(giro)+y*math.cos(giro), z)
+                self.bloque(nombre, (ancho, grueso, alto), centro, color, .006, (0, angulo, giro))
+
+            pieza("Cubierta", .195, 0, .23, .385, .024, .45, tapa)
+            pieza("Hojas", .19, .038, .23, .36, .055, .42, "#FFF1C9")
+            for z in (.055, .404):
+                pieza("Filete", .19, -.014, z, .325, .006, .012, oro)
+            for i in range(6):
+                pieza("Linea", .19, .067, .12+.045*i, .215 if i % 3 == 0 else .27, .004, .008, "#84645C")
+            if lado > 0:
+                pieza("Estrella", .19, -.016, .23, .137, .01, .137, oro, math.pi/4)
+                pieza("Centro", .19, -.022, .23, .077, .006, .077, tapa, math.pi/4)
+
     def billete_dinero(self):
         self.bloque("Papel", (.26, .135, .006), (0, 0, .003), "#16A34A")
         self.bloque("Orla", (.238, .115, .002), (0, 0, .0065), "#86EFAC")
@@ -1553,7 +1577,10 @@ def _construir(tipo, prefijo, raiz, grupo, opciones):
     c = constructores
     color = opciones.get("color_hex")
     texto = opciones.get("texto")
-    if tipo in _ORIGINALES or tipo == "fajo_dinero":
+    if tipo == "libro" and opciones.get("abierto"):
+        _Modelo(prefijo, grupo, opciones).libro_abierto()
+        raiz["abierto"] = True
+    elif tipo in _ORIGINALES or tipo == "fajo_dinero":
         original = "dinero" if tipo == "fajo_dinero" else tipo
         extras = {}
         if tipo == "mochila":
@@ -1766,7 +1793,7 @@ def _lado_mano(mano):
 
 
 def _origen_agarre(prop, tipo):
-    if prop.get("en_agarre"):
+    if prop.get("en_agarre") or prop.get("abierto"):
         return
     bajo, alto = Vector(prop["min_local"]), Vector(prop["max_local"])
     # Los objetos pequeños descansan en la palma por el borde inferior trasero.
