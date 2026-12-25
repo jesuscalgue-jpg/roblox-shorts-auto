@@ -1,22 +1,22 @@
 [
   {
     "id": "escena_1",
-    "texto": "En este pueblo cada vez que cantas, te vuelven piedra al instante...",
+    "texto": "En este pueblo cada vez que cantas, tu piel se vuelve gris y rígida...",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.208333,
+    "duracion": 4.458333,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "rizado",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
           "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
+          "mat_pelo": "#000000",
           "mat_accesorio": "#000000"
         },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
+        "tipo": "adulto",
+        "color_pelo": "negro",
         "accesorios": [],
         "nombre": "luis",
         "posicion": [
@@ -27,7 +27,8 @@
         "rotacion_z": 0.0,
         "accion": "mirar_lados",
         "emocion": "sorprendido",
-        "expresion": "sorprendido"
+        "expresion": "sorprendido",
+        "animacion": "mirar_lados"
       }
     ],
     "vecinos": 11,
@@ -49,48 +50,43 @@
         "texto": "vez que cantas,"
       },
       {
-        "inicio": 1.958,
-        "fin": 2.792,
-        "texto": "te vuelven piedra al"
+        "inicio": 1.97,
+        "fin": 2.714,
+        "texto": "tu piel se vuelve"
       },
       {
-        "inicio": 2.807,
-        "fin": 3.394,
-        "texto": "instante..."
+        "inicio": 2.729,
+        "fin": 3.594,
+        "texto": "gris y rígida..."
       }
     ]
   },
   {
     "id": "escena_2",
-    "texto": "Una mujer abre la boca para cantar y su cuerpo se endurece.",
+    "texto": "Una anciana sopla una canción y de repente se vuelve una estatua blanca.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 3.708333,
+    "duracion": 4.375,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "coleta",
         "materiales": {
           "mat_piel": "#F4C99E",
-          "mat_camiseta": "#006D77",
-          "mat_pantalon": "#083D77",
-          "mat_pelo": "#000000",
-          "mat_accesorio": "#2563EB"
+          "mat_camiseta": "#A0A0A0",
+          "mat_pantalon": "#2D2D2D",
+          "mat_pelo": "#CCCCCC",
+          "mat_accesorio": "#000000"
         },
         "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [
-          {
-            "nombre": "sombrero_elegante",
-            "color": "#2563EB"
-          }
-        ],
-        "nombre": "ana",
+        "color_pelo": "gris_canoso",
+        "accesorios": [],
+        "nombre": "abuela",
         "posicion": [
           -3.6,
           1.4,
           0.0
         ],
-        "rotacion_z": 5.0,
+        "rotacion_z": 0.0,
         "accion": "hablar",
         "emocion": "neutral",
         "expresion": "asustado"
@@ -105,169 +101,120 @@
           0.0
         ],
         "rotacion_z": 0.0,
-        "texto": "CANTA"
+        "texto": "NO CANTAR"
       }
     ],
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "ana",
-    "enfoque": "ana",
+    "objetivo_camara": "abuela",
+    "enfoque": "abuela",
     "audio": "voz_escena_2.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.85,
-        "texto": "Una mujer abre la"
+        "fin": 1.151,
+        "texto": "Una anciana sopla una"
       },
       {
-        "inicio": 0.865,
-        "fin": 1.743,
-        "texto": "boca para cantar y"
+        "inicio": 1.166,
+        "fin": 2.122,
+        "texto": "canción y de repente"
       },
       {
-        "inicio": 1.758,
-        "fin": 2.88,
-        "texto": "su cuerpo se endurece."
+        "inicio": 2.137,
+        "fin": 3.037,
+        "texto": "se vuelve una estatua"
+      },
+      {
+        "inicio": 3.052,
+        "fin": 3.527,
+        "texto": "blanca."
       }
     ]
   },
   {
     "id": "escena_3",
-    "texto": "Un anciano intenta tararear y se vuelve una estatua gris.",
+    "texto": "Un niño llamado Nico intenta tararear y sus dedos se endurecen.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 3.708333,
+    "duracion": 4.0,
     "personajes": [
       {
-        "pelo": "calvo_viejo",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
-          "mat_camiseta": "#B5651D",
-          "mat_pantalon": "#3B2F2F",
-          "mat_pelo": "#CCCCCC",
-          "mat_accesorio": "#FFFFFF"
+          "mat_camiseta": "#FF5733",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
-        "color_pelo": "gris_canoso",
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
         "accesorios": [
           {
-            "nombre": "gafas_normales",
-            "color": "#FFFFFF"
+            "nombre": "mochila_espalda",
+            "color": "#2563EB"
           }
         ],
-        "nombre": "carlos",
+        "nombre": "nico",
         "posicion": [
           4.2,
           1.4,
           0.0
         ],
-        "rotacion_z": -5.0,
+        "rotacion_z": 0.0,
         "accion": "hablar",
-        "emocion": "neutral"
+        "emocion": "sorprendido",
+        "expresion": "sorprendido"
       }
     ],
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "carlos",
-    "enfoque": "carlos",
+    "objetivo_camara": "nico",
+    "enfoque": "nico",
     "audio": "voz_escena_3.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.973,
-        "texto": "Un anciano intenta"
+        "fin": 1.073,
+        "texto": "Un niño llamado Nico"
       },
       {
-        "inicio": 0.988,
-        "fin": 1.921,
-        "texto": "tararear y se vuelve"
+        "inicio": 1.088,
+        "fin": 2.222,
+        "texto": "intenta tararear y sus"
       },
       {
-        "inicio": 1.936,
-        "fin": 2.891,
-        "texto": "una estatua gris."
+        "inicio": 2.237,
+        "fin": 3.159,
+        "texto": "dedos se endurecen."
       }
     ]
   },
   {
     "id": "escena_4",
-    "texto": "Luis observa la escena y decide probar cantando una nota baja.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.291667,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_4.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.274,
-        "texto": "Luis observa la escena"
-      },
-      {
-        "inicio": 1.289,
-        "fin": 2.546,
-        "texto": "y decide probar cantando"
-      },
-      {
-        "inicio": 2.561,
-        "fin": 3.449,
-        "texto": "una nota baja."
-      }
-    ]
-  },
-  {
-    "id": "escena_5",
-    "texto": "Al cantar, su voz vibra pero su cuerpo sigue como humano.",
+    "texto": "Nico corre al mercado y ve a su perro Lupo intentando cantar.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
     "duracion": 4.041667,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "coleta",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
+          "mat_piel": "#D2B48C",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "lupo",
         "posicion": [
           0.2,
           0.65,
@@ -275,14 +222,76 @@
         ],
         "rotacion_z": 0.0,
         "accion": "hablar",
-        "emocion": "neutral"
+        "emocion": "neutral",
+        "expresion": "confundido"
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "plano_entero",
+    "plano": "plano_entero",
+    "objetivo_camara": "lupo",
+    "enfoque": "lupo",
+    "audio": "voz_escena_4.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.207,
+        "texto": "Nico corre al mercado"
+      },
+      {
+        "inicio": 1.222,
+        "fin": 1.598,
+        "texto": "y ve a su"
+      },
+      {
+        "inicio": 1.613,
+        "fin": 2.669,
+        "texto": "perro Lupo intentando"
+      },
+      {
+        "inicio": 2.684,
+        "fin": 3.204,
+        "texto": "cantar."
+      }
+    ]
+  },
+  {
+    "id": "escena_5",
+    "texto": "Al cantar, Lupo se vuelve una escultura de mármol, pero su collar brilla.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 4.833333,
+    "personajes": [
+      {
+        "pelo": "coleta",
+        "materiales": {
+          "mat_piel": "#D2B48C",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "lupo",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "asustado"
       }
     ],
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
+    "objetivo_camara": "lupo",
+    "enfoque": "lupo",
     "audio": "voz_escena_5.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
@@ -292,62 +301,120 @@
         "texto": "Al cantar,"
       },
       {
-        "inicio": 0.932,
-        "fin": 1.754,
-        "texto": "su voz vibra pero"
+        "inicio": 0.988,
+        "fin": 1.743,
+        "texto": "Lupo se vuelve una"
       },
       {
-        "inicio": 1.769,
-        "fin": 2.736,
-        "texto": "su cuerpo sigue como"
+        "inicio": 1.758,
+        "fin": 2.729,
+        "texto": "escultura de mármol,"
       },
       {
-        "inicio": 2.751,
-        "fin": 3.193,
-        "texto": "humano."
+        "inicio": 2.952,
+        "fin": 4.007,
+        "texto": "pero su collar brilla."
       }
     ]
   },
   {
     "id": "escena_6",
-    "texto": "Una anciana del mercado señala un antiguo cuco de madera.",
+    "texto": "Nico recuerda la leyenda del viejo farol que alumbra la canción.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 3.875,
+    "duracion": 4.0,
     "personajes": [
       {
-        "pelo": "rizado",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
-          "mat_camiseta": "#8B0000",
-          "mat_pantalon": "#2F4F4F",
-          "mat_pelo": "#AAAAAA",
-          "mat_accesorio": "#000000"
+          "mat_camiseta": "#FF5733",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
-        "color_pelo": "gris_canoso",
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "abuela",
+        "nombre": "nico",
         "posicion": [
           0.2,
           0.65,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "senalar",
+        "accion": "pensar",
         "emocion": "neutral",
-        "prop_mano": "brujula_lunar"
+        "expresion": "pensativo",
+        "animacion": "pensar_barbilla"
       }
     ],
     "props_escena": [
       {
-        "tipo": "caja_misteriosa",
+        "tipo": "farola",
+        "posicion": [
+          -3.6,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "plano_general",
+    "plano": "plano_general",
+    "objetivo_camara": "nico",
+    "enfoque": "nico",
+    "audio": "voz_escena_6.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.274,
+        "texto": "Nico recuerda la leyenda"
+      },
+      {
+        "inicio": 1.289,
+        "fin": 2.178,
+        "texto": "del viejo farol que"
+      },
+      {
+        "inicio": 2.193,
+        "fin": 3.148,
+        "texto": "alumbra la canción."
+      }
+    ]
+  },
+  {
+    "id": "escena_7",
+    "texto": "El farol emite una luz azul que hace que la piedra se derrita.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.958333,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#FF5733",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "nico",
         "posicion": [
           0.2,
           0.65,
           0.0
         ],
-        "rotacion_z": 0.0
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "emocionado",
+        "prop_mano": "brujula_lunar"
       }
     ],
     "props_nuevos": [
@@ -362,332 +429,47 @@
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "abuela",
-    "enfoque": "abuela",
-    "audio": "voz_escena_6.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.173,
-        "texto": "Una anciana del mercado"
-      },
-      {
-        "inicio": 1.188,
-        "fin": 2.49,
-        "texto": "señala un antiguo cuco"
-      },
-      {
-        "inicio": 2.505,
-        "fin": 3.036,
-        "texto": "de madera."
-      }
-    ]
-  },
-  {
-    "id": "escena_7",
-    "texto": "La brujula señala la fuente del canto, una vieja campana.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.083333,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.85,
-          2.75,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
+    "objetivo_camara": "nico",
+    "enfoque": "nico",
     "audio": "voz_escena_7.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.118,
-        "texto": "La brujula señala la"
+        "fin": 1.017,
+        "texto": "El farol emite una"
       },
       {
-        "inicio": 1.133,
-        "fin": 1.97,
-        "texto": "fuente del canto,"
+        "inicio": 1.032,
+        "fin": 1.91,
+        "texto": "luz azul que hace"
       },
       {
-        "inicio": 2.204,
-        "fin": 3.248,
-        "texto": "una vieja campana."
+        "inicio": 1.925,
+        "fin": 2.591,
+        "texto": "que la piedra se"
+      },
+      {
+        "inicio": 2.606,
+        "fin": 3.126,
+        "texto": "derrita."
       }
     ]
   },
   {
     "id": "escena_8",
-    "texto": "Al tocar la campana, una melodía suave envuelve el pueblo.",
+    "texto": "Nico apunta la brújula al farol y la luz golpea a la estatua de la anciana.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.0,
+    "duracion": 4.458333,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "coleta",
         "materiales": {
           "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.85,
-          2.75,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_8.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.11,
-        "texto": "Al tocar la campana,"
-      },
-      {
-        "inicio": 1.412,
-        "fin": 2.278,
-        "texto": "una melodía suave"
-      },
-      {
-        "inicio": 2.293,
-        "fin": 3.148,
-        "texto": "envuelve el pueblo."
-      }
-    ]
-  },
-  {
-    "id": "escena_9",
-    "texto": "Los ciudadanos que escuchan la canción empiezan a moverse lentamente.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.166667,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#006D77",
-          "mat_pantalon": "#083D77",
-          "mat_pelo": "#000000",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [],
-        "nombre": "ana",
-        "posicion": [
-          -3.6,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 5.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "feliz_abierta"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "ana",
-    "enfoque": "ana",
-    "audio": "voz_escena_9.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.85,
-        "texto": "Los ciudadanos que"
-      },
-      {
-        "inicio": 0.865,
-        "fin": 1.698,
-        "texto": "escuchan la canción"
-      },
-      {
-        "inicio": 1.713,
-        "fin": 2.647,
-        "texto": "empiezan a moverse"
-      },
-      {
-        "inicio": 2.662,
-        "fin": 3.315,
-        "texto": "lentamente."
-      }
-    ]
-  },
-  {
-    "id": "escena_10",
-    "texto": "Carlos, antes estático, ahora ríe y da palmadas al ritmo.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.541667,
-    "personajes": [
-      {
-        "pelo": "calvo_viejo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#B5651D",
-          "mat_pantalon": "#3B2F2F",
+          "mat_camiseta": "#A0A0A0",
+          "mat_pantalon": "#2D2D2D",
           "mat_pelo": "#CCCCCC",
-          "mat_accesorio": "#FFFFFF"
-        },
-        "tipo": "adulto",
-        "color_pelo": "gris_canoso",
-        "accesorios": [],
-        "nombre": "carlos",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": -5.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "risa_carcajada",
-        "animacion": "aplaudir"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "carlos",
-    "enfoque": "carlos",
-    "audio": "voz_escena_10.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.59,
-        "texto": "Carlos, antes estático,"
-      },
-      {
-        "inicio": 1.802,
-        "fin": 2.647,
-        "texto": "ahora ríe y da"
-      },
-      {
-        "inicio": 2.662,
-        "fin": 3.706,
-        "texto": "palmadas al ritmo."
-      }
-    ]
-  },
-  {
-    "id": "escena_11",
-    "texto": "Luis comprende que la canción revierte la piedra, pero necesita una clave.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.75,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "pensar",
-        "emocion": "neutral",
-        "expresion": "pensativo",
-        "animacion": "pensar_barbilla"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_11.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.051,
-        "texto": "Luis comprende que la"
-      },
-      {
-        "inicio": 1.066,
-        "fin": 1.955,
-        "texto": "canción revierte la"
-      },
-      {
-        "inicio": 1.97,
-        "fin": 3.294,
-        "texto": "piedra, pero necesita"
-      },
-      {
-        "inicio": 3.309,
-        "fin": 3.918,
-        "texto": "una clave."
-      }
-    ]
-  },
-  {
-    "id": "escena_12",
-    "texto": "La abuela revela que la campana solo suena al anochecer.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 3.708333,
-    "personajes": [
-      {
-        "pelo": "rizado",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#8B0000",
-          "mat_pantalon": "#2F4F4F",
-          "mat_pelo": "#AAAAAA",
           "mat_accesorio": "#000000"
         },
         "tipo": "adulto",
@@ -695,178 +477,11 @@
         "accesorios": [],
         "nombre": "abuela",
         "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "animacion": "hablar_normal"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "abuela",
-    "enfoque": "abuela",
-    "audio": "voz_escena_12.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.995,
-        "texto": "La abuela revela que"
-      },
-      {
-        "inicio": 1.01,
-        "fin": 2.156,
-        "texto": "la campana solo suena"
-      },
-      {
-        "inicio": 2.171,
-        "fin": 2.869,
-        "texto": "al anochecer."
-      }
-    ]
-  },
-  {
-    "id": "escena_13",
-    "texto": "Al caer la noche, una luz tenue envuelve la campana.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 3.791667,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.85,
-          2.75,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "animacion": "idle_respirar"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_13.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.01,
-        "texto": "Al caer la noche,"
-      },
-      {
-        "inicio": 1.311,
-        "fin": 2.289,
-        "texto": "una luz tenue envuelve"
-      },
-      {
-        "inicio": 2.304,
-        "fin": 2.958,
-        "texto": "la campana."
-      }
-    ]
-  },
-  {
-    "id": "escena_14",
-    "texto": "Luis canta una nota alta mientras la luz alcanza su pico.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.0,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_14.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.263,
-        "texto": "Luis canta una nota"
-      },
-      {
-        "inicio": 1.278,
-        "fin": 2.189,
-        "texto": "alta mientras la luz"
-      },
-      {
-        "inicio": 2.204,
-        "fin": 3.148,
-        "texto": "alcanza su pico."
-      }
-    ]
-  },
-  {
-    "id": "escena_15",
-    "texto": "De repente, la piedra de los vecinos se rompe en polvo brillante.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.375,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#006D77",
-          "mat_pantalon": "#083D77",
-          "mat_pelo": "#000000",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [],
-        "nombre": "ana",
-        "posicion": [
           -3.6,
           1.4,
           0.0
         ],
-        "rotacion_z": 5.0,
+        "rotacion_z": 0.0,
         "accion": "hablar",
         "emocion": "sorprendido",
         "expresion": "sorprendido"
@@ -875,120 +490,175 @@
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "ana",
-    "enfoque": "ana",
-    "audio": "voz_escena_15.mp3",
+    "objetivo_camara": "abuela",
+    "enfoque": "abuela",
+    "audio": "voz_escena_8.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.72,
-        "texto": "De repente,"
+        "fin": 1.185,
+        "texto": "Nico apunta la brújula"
       },
       {
-        "inicio": 1.01,
-        "fin": 1.653,
-        "texto": "la piedra de los"
+        "inicio": 1.2,
+        "fin": 1.754,
+        "texto": "al farol y la"
       },
       {
-        "inicio": 1.668,
-        "fin": 2.635,
-        "texto": "vecinos se rompe en"
+        "inicio": 1.769,
+        "fin": 2.546,
+        "texto": "luz golpea a la"
       },
       {
-        "inicio": 2.65,
-        "fin": 3.527,
-        "texto": "polvo brillante."
+        "inicio": 2.561,
+        "fin": 3.617,
+        "texto": "estatua de la anciana."
       }
     ]
   },
   {
-    "id": "escena_16",
-    "texto": "Carlos también se vuelve polvo, dejando una pequeña llave dorada.",
+    "id": "escena_9",
+    "texto": "La estatua se rompe y la anciana vuelve a su forma humana, riendo.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.416667,
+    "duracion": 4.333333,
     "personajes": [
       {
-        "pelo": "calvo_viejo",
+        "pelo": "coleta",
         "materiales": {
           "mat_piel": "#F4C99E",
-          "mat_camiseta": "#B5651D",
-          "mat_pantalon": "#3B2F2F",
+          "mat_camiseta": "#A0A0A0",
+          "mat_pantalon": "#2D2D2D",
           "mat_pelo": "#CCCCCC",
-          "mat_accesorio": "#FFFFFF"
+          "mat_accesorio": "#000000"
         },
         "tipo": "adulto",
         "color_pelo": "gris_canoso",
         "accesorios": [],
-        "nombre": "carlos",
+        "nombre": "abuela",
         "posicion": [
-          4.2,
+          -3.6,
           1.4,
           0.0
         ],
-        "rotacion_z": -5.0,
+        "rotacion_z": 0.0,
         "accion": "hablar",
         "emocion": "neutral",
-        "prop_mano": "llave"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "llave",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0
+        "expresion": "feliz_abierta"
       }
     ],
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "carlos",
-    "enfoque": "carlos",
-    "audio": "voz_escena_16.mp3",
+    "objetivo_camara": "abuela",
+    "enfoque": "abuela",
+    "audio": "voz_escena_9.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.162,
-        "texto": "Carlos también se vuelve"
+        "fin": 1.073,
+        "texto": "La estatua se rompe"
       },
       {
-        "inicio": 1.177,
-        "fin": 2.401,
-        "texto": "polvo, dejando una"
+        "inicio": 1.088,
+        "fin": 1.888,
+        "texto": "y la anciana vuelve"
       },
       {
-        "inicio": 2.416,
-        "fin": 3.55,
-        "texto": "pequeña llave dorada."
+        "inicio": 1.903,
+        "fin": 2.74,
+        "texto": "a su forma humana,"
+      },
+      {
+        "inicio": 2.996,
+        "fin": 3.483,
+        "texto": "riendo."
       }
     ]
   },
   {
-    "id": "escena_17",
-    "texto": "Luis recoge la llave y la lleva a la brujula lunar.",
+    "id": "escena_10",
+    "texto": "Lupo también vuelve a la vida, moviendo la cola alegremente.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 3.541667,
+    "duracion": 4.125,
+    "personajes": [
+      {
+        "pelo": "coleta",
+        "materiales": {
+          "mat_piel": "#D2B48C",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "lupo",
+        "posicion": [
+          4.2,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "feliz_abierta"
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "plano_general",
+    "plano": "plano_general",
+    "objetivo_camara": "lupo",
+    "enfoque": "lupo",
+    "audio": "voz_escena_10.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.051,
+        "texto": "Lupo también vuelve a"
+      },
+      {
+        "inicio": 1.066,
+        "fin": 1.423,
+        "texto": "la vida,"
+      },
+      {
+        "inicio": 1.724,
+        "fin": 2.513,
+        "texto": "moviendo la cola"
+      },
+      {
+        "inicio": 2.528,
+        "fin": 3.271,
+        "texto": "alegremente."
+      }
+    ]
+  },
+  {
+    "id": "escena_11",
+    "texto": "Nico prueba cantando otra nota, pero nada ocurre.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.708333,
     "personajes": [
       {
         "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
+          "mat_camiseta": "#FF5733",
           "mat_pantalon": "#1E293B",
           "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
+          "mat_accesorio": "#2563EB"
         },
         "tipo": "nino",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "nico",
         "posicion": [
           0.2,
           0.65,
@@ -997,92 +667,94 @@
         "rotacion_z": 0.0,
         "accion": "hablar",
         "emocion": "neutral",
-        "prop_mano": "llave"
+        "expresion": "feliz_abierta"
       }
     ],
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_17.mp3",
+    "objetivo_camara": "nico",
+    "enfoque": "nico",
+    "audio": "voz_escena_11.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.207,
-        "texto": "Luis recoge la llave"
+        "fin": 1.151,
+        "texto": "Nico prueba cantando"
       },
       {
-        "inicio": 1.222,
-        "fin": 1.743,
-        "texto": "y la lleva a"
+        "inicio": 1.166,
+        "fin": 1.724,
+        "texto": "otra nota,"
       },
       {
-        "inicio": 1.758,
-        "fin": 2.713,
-        "texto": "la brujula lunar."
+        "inicio": 1.981,
+        "fin": 2.891,
+        "texto": "pero nada ocurre."
       }
     ]
   },
   {
-    "id": "escena_18",
-    "texto": "Al insertar la llave, la brujula gira y muestra un mapa oculto.",
+    "id": "escena_12",
+    "texto": "Una multitud de vecinos observa, temiendo volver a ser piedra.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.458333,
+    "duracion": 4.25,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "afro",
         "materiales": {
           "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
+          "mat_camiseta": "#555555",
+          "mat_pantalon": "#222222",
+          "mat_pelo": "#000000",
+          "mat_accesorio": "#EC4899"
         },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
+        "tipo": "adulto",
+        "color_pelo": "negro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "vecinos",
         "posicion": [
-          0.2,
-          0.65,
+          0.85,
+          2.75,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "hablar",
-        "emocion": "neutral"
+        "emocion": "neutral",
+        "expresion": "preocupado",
+        "animacion": "mirar_lados"
       }
     ],
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_18.mp3",
+    "objetivo_camara": "vecinos",
+    "enfoque": "vecinos",
+    "audio": "voz_escena_12.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.11,
-        "texto": "Al insertar la llave,"
+        "fin": 1.229,
+        "texto": "Una multitud de vecinos"
       },
       {
-        "inicio": 1.389,
-        "fin": 2.256,
-        "texto": "la brujula gira y"
+        "inicio": 1.244,
+        "fin": 2.691,
+        "texto": "observa, temiendo volver"
       },
       {
-        "inicio": 2.271,
-        "fin": 3.606,
-        "texto": "muestra un mapa oculto."
+        "inicio": 2.706,
+        "fin": 3.416,
+        "texto": "a ser piedra."
       }
     ]
   },
   {
-    "id": "escena_19",
-    "texto": "El mapa indica una caverna bajo la fuente del pueblo.",
+    "id": "escena_13",
+    "texto": "Nico susurra: ¿Y si cantamos todos juntos?",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
     "duracion": 3.583333,
@@ -1091,74 +763,193 @@
         "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
+          "mat_camiseta": "#FF5733",
           "mat_pantalon": "#1E293B",
           "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
+          "mat_accesorio": "#2563EB"
         },
         "tipo": "nino",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "nico",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "pensativo",
+        "animacion": "hablar_normal"
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "primer_plano",
+    "plano": "primer_plano",
+    "objetivo_camara": "nico",
+    "enfoque": "nico",
+    "audio": "voz_escena_13.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.921,
+        "texto": "Nico susurra:"
+      },
+      {
+        "inicio": 1.144,
+        "fin": 2.167,
+        "texto": "¿Y si cantamos todos"
+      },
+      {
+        "inicio": 2.182,
+        "fin": 2.735,
+        "texto": "juntos?"
+      }
+    ]
+  },
+  {
+    "id": "escena_14",
+    "texto": "Los vecinos, escépticos, empiezan a cantar una canción sencilla.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 4.791667,
+    "personajes": [
+      {
+        "pelo": "afro",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#555555",
+          "mat_pantalon": "#222222",
+          "mat_pelo": "#000000",
+          "mat_accesorio": "#EC4899"
+        },
+        "tipo": "adulto",
+        "color_pelo": "negro",
+        "accesorios": [],
+        "nombre": "vecinos",
         "posicion": [
           0.85,
           2.75,
           0.0
         ],
         "rotacion_z": 0.0,
-        "accion": "pensar",
-        "emocion": "neutral",
-        "animacion": "pensar_barbilla"
+        "accion": "hablar",
+        "emocion": "sorprendido",
+        "expresion": "sorprendido"
       }
     ],
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_19.mp3",
+    "objetivo_camara": "vecinos",
+    "enfoque": "vecinos",
+    "audio": "voz_escena_14.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.084,
-        "texto": "El mapa indica una"
+        "fin": 0.809,
+        "texto": "Los vecinos,"
       },
       {
-        "inicio": 1.099,
-        "fin": 2.133,
-        "texto": "caverna bajo la fuente"
+        "inicio": 1.032,
+        "fin": 2.412,
+        "texto": "escépticos, empiezan a"
       },
       {
-        "inicio": 2.148,
-        "fin": 2.735,
-        "texto": "del pueblo."
+        "inicio": 2.427,
+        "fin": 3.35,
+        "texto": "cantar una canción"
+      },
+      {
+        "inicio": 3.365,
+        "fin": 3.952,
+        "texto": "sencilla."
       }
     ]
   },
   {
-    "id": "escena_20",
-    "texto": "Luis baja a la caverna y encuentra una esfera luminosa.",
+    "id": "escena_15",
+    "texto": "La canción vibra, pero nada sucede, la piedra permanece.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 3.791667,
+    "duracion": 4.25,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "coleta",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
+          "mat_piel": "#D2B48C",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "lupo",
         "posicion": [
-          0.2,
-          0.65,
+          4.2,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "confundido",
+        "animacion": "mirar_lados"
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "plano_general",
+    "plano": "plano_general",
+    "objetivo_camara": "lupo",
+    "enfoque": "lupo",
+    "audio": "voz_escena_15.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.954,
+        "texto": "La canción vibra,"
+      },
+      {
+        "inicio": 1.211,
+        "fin": 2.07,
+        "texto": "pero nada sucede,"
+      },
+      {
+        "inicio": 2.349,
+        "fin": 3.405,
+        "texto": "la piedra permanece."
+      }
+    ]
+  },
+  {
+    "id": "escena_16",
+    "texto": "De repente, el farol parpadea y una sombra se acerca.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 4.041667,
+    "personajes": [
+      {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#000000",
+          "mat_camiseta": "#EAB308",
+          "mat_pantalon": "#1F2937",
+          "mat_pelo": "#5C3A21",
+          "mat_accesorio": "#0EA5E9"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "sombra",
+        "posicion": [
+          -3.6,
+          1.4,
           0.0
         ],
         "rotacion_z": 0.0,
@@ -1169,43 +960,217 @@
     "vecinos": 11,
     "tipo_plano": "plano_general",
     "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_20.mp3",
+    "objetivo_camara": "sombra",
+    "enfoque": "sombra",
+    "audio": "voz_escena_16.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.85,
-        "texto": "Luis baja a la"
+        "fin": 0.72,
+        "texto": "De repente,"
       },
       {
-        "inicio": 0.865,
-        "fin": 2.01,
-        "texto": "caverna y encuentra una"
+        "inicio": 0.988,
+        "fin": 2.077,
+        "texto": "el farol parpadea y"
       },
       {
-        "inicio": 2.025,
-        "fin": 2.958,
-        "texto": "esfera luminosa."
+        "inicio": 2.092,
+        "fin": 3.215,
+        "texto": "una sombra se acerca."
       }
     ]
   },
   {
-    "id": "escena_21",
-    "texto": "Al tocarla, una voz susurra: El canto nunca fue maldición.",
+    "id": "escena_17",
+    "texto": "La sombra susurra: La canción solo funciona si la cantas sin miedo.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
     "duracion": 4.458333,
     "personajes": [
       {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#000000",
+          "mat_camiseta": "#EAB308",
+          "mat_pantalon": "#1F2937",
+          "mat_pelo": "#5C3A21",
+          "mat_accesorio": "#0EA5E9"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "sombra",
+        "posicion": [
+          -3.6,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "animacion": "hablar_alterado"
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "primer_plano",
+    "plano": "primer_plano",
+    "objetivo_camara": "sombra",
+    "enfoque": "sombra",
+    "audio": "voz_escena_17.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.987,
+        "texto": "La sombra susurra:"
+      },
+      {
+        "inicio": 1.278,
+        "fin": 2.457,
+        "texto": "La canción solo funciona"
+      },
+      {
+        "inicio": 2.472,
+        "fin": 3.227,
+        "texto": "si la cantas sin"
+      },
+      {
+        "inicio": 3.242,
+        "fin": 3.639,
+        "texto": "miedo."
+      }
+    ]
+  },
+  {
+    "id": "escena_18",
+    "texto": "Nico cierra los ojos, respira y canta con el corazón.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.958333,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#FF5733",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "nico",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "neutral",
+        "expresion": "emocionado"
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "detalle",
+    "plano": "detalle",
+    "objetivo_camara": "nico",
+    "enfoque": "nico",
+    "audio": "voz_escena_18.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.244,
+        "texto": "Nico cierra los ojos,"
+      },
+      {
+        "inicio": 1.456,
+        "fin": 2.446,
+        "texto": "respira y canta con"
+      },
+      {
+        "inicio": 2.461,
+        "fin": 3.103,
+        "texto": "el corazón."
+      }
+    ]
+  },
+  {
+    "id": "escena_19",
+    "texto": "Una luz dorada envuelve a todos y la piedra se derrite.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.625,
+    "personajes": [
+      {
+        "pelo": "afro",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#555555",
+          "mat_pantalon": "#222222",
+          "mat_pelo": "#000000",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "negro",
+        "accesorios": [],
+        "nombre": "todos",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "celebrar",
+        "emocion": "neutral",
+        "expresion": "feliz_abierta",
+        "animacion": "celebrar_brazos_arriba"
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "plano_general",
+    "plano": "plano_general",
+    "objetivo_camara": "todos",
+    "enfoque": "todos",
+    "audio": "voz_escena_19.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.129,
+        "texto": "Una luz dorada envuelve"
+      },
+      {
+        "inicio": 1.144,
+        "fin": 1.798,
+        "texto": "a todos y la"
+      },
+      {
+        "inicio": 1.813,
+        "fin": 2.78,
+        "texto": "piedra se derrite."
+      }
+    ]
+  },
+  {
+    "id": "escena_20",
+    "texto": "El pueblo ahora celebra el día sin miedo a cantar.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.416667,
+    "personajes": [
+      {
         "pelo": true,
         "accesorio": null,
         "materiales": {
-          "mat_piel": "#D2996C",
-          "mat_camiseta": "#F97316",
-          "mat_pantalon": "#1E3A8A",
-          "mat_pelo": "#292524"
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827"
         },
         "nombre": "protagonista",
         "posicion": [
@@ -1219,8 +1184,60 @@
       }
     ],
     "vecinos": 11,
-    "tipo_plano": "primer_plano",
-    "plano": "primer_plano",
+    "tipo_plano": "plano_general",
+    "plano": "plano_general",
+    "objetivo_camara": "protagonista",
+    "enfoque": "protagonista",
+    "audio": "voz_escena_20.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.207,
+        "texto": "El pueblo ahora celebra"
+      },
+      {
+        "inicio": 1.222,
+        "fin": 2.01,
+        "texto": "el día sin miedo"
+      },
+      {
+        "inicio": 2.025,
+        "fin": 2.59,
+        "texto": "a cantar."
+      }
+    ]
+  },
+  {
+    "id": "escena_21",
+    "texto": "¿Qué pasará si alguien canta una canción prohibida de nuevo?",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.666667,
+    "personajes": [
+      {
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827"
+        },
+        "nombre": "protagonista",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "hablar",
+        "emocion": "sorprendido"
+      }
+    ],
+    "vecinos": 11,
+    "tipo_plano": "plano_general",
+    "plano": "plano_general",
     "objetivo_camara": "protagonista",
     "enfoque": "protagonista",
     "audio": "voz_escena_21.mp3",
@@ -1228,244 +1245,18 @@
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.72,
-        "texto": "Al tocarla,"
+        "fin": 0.984,
+        "texto": "¿Qué pasará si alguien"
       },
       {
         "inicio": 0.999,
-        "fin": 1.78,
-        "texto": "una voz susurra:"
+        "fin": 1.888,
+        "texto": "canta una canción"
       },
       {
-        "inicio": 2.003,
-        "fin": 2.97,
-        "texto": "El canto nunca fue"
-      },
-      {
-        "inicio": 2.985,
-        "fin": 3.606,
-        "texto": "maldición."
-      }
-    ]
-  },
-  {
-    "id": "escena_22",
-    "texto": "La voz revela que el canto solo congelaba a los que temían la música.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.25,
-    "personajes": [
-      {
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#D2996C",
-          "mat_camiseta": "#F97316",
-          "mat_pantalon": "#1E3A8A",
-          "mat_pelo": "#292524"
-        },
-        "nombre": "protagonista",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "sorprendido"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "protagonista",
-    "enfoque": "protagonista",
-    "audio": "voz_escena_22.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.883,
-        "texto": "La voz revela que"
-      },
-      {
-        "inicio": 0.898,
-        "fin": 2.1,
-        "texto": "el canto solo congelaba"
-      },
-      {
-        "inicio": 2.115,
-        "fin": 2.792,
-        "texto": "a los que temían"
-      },
-      {
-        "inicio": 2.807,
-        "fin": 3.405,
-        "texto": "la música."
-      }
-    ]
-  },
-  {
-    "id": "escena_23",
-    "texto": "Luis decide cantar libremente, liberando a todos sin temor.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.291667,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#000000"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "feliz_abierta"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "audio": "voz_escena_23.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.196,
-        "texto": "Luis decide cantar"
-      },
-      {
-        "inicio": 1.211,
-        "fin": 2.513,
-        "texto": "libremente, liberando a"
-      },
-      {
-        "inicio": 2.528,
-        "fin": 3.449,
-        "texto": "todos sin temor."
-      }
-    ]
-  },
-  {
-    "id": "escena_24",
-    "texto": "Los vecinos reviven, bailan y agradecen al niño valiente.",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.166667,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#006D77",
-          "mat_pantalon": "#083D77",
-          "mat_pelo": "#000000",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [],
-        "nombre": "ana",
-        "posicion": [
-          -3.6,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 5.0,
-        "accion": "hablar",
-        "emocion": "neutral",
-        "expresion": "feliz_abierta"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "ana",
-    "enfoque": "ana",
-    "audio": "voz_escena_24.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.11,
-        "texto": "Los vecinos reviven,"
-      },
-      {
-        "inicio": 1.4,
-        "fin": 2.513,
-        "texto": "bailan y agradecen al"
-      },
-      {
-        "inicio": 2.528,
-        "fin": 3.349,
-        "texto": "niño valiente."
-      }
-    ]
-  },
-  {
-    "id": "escena_25",
-    "texto": "¿Qué sucederá si alguien canta una canción que nunca ha escuchado?",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.125,
-    "personajes": [
-      {
-        "pelo": true,
-        "accesorio": null,
-        "materiales": {
-          "mat_piel": "#D2996C",
-          "mat_camiseta": "#F97316",
-          "mat_pantalon": "#1E3A8A",
-          "mat_pelo": "#292524"
-        },
-        "nombre": "protagonista",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "hablar",
-        "emocion": "sorprendido"
-      }
-    ],
-    "vecinos": 11,
-    "tipo_plano": "plano_general",
-    "plano": "plano_general",
-    "objetivo_camara": "protagonista",
-    "enfoque": "protagonista",
-    "audio": "voz_escena_25.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.14,
-        "texto": "¿Qué sucederá si alguien"
-      },
-      {
-        "inicio": 1.155,
-        "fin": 2.178,
-        "texto": "canta una canción que"
-      },
-      {
-        "inicio": 2.193,
-        "fin": 3.26,
-        "texto": "nunca ha escuchado?"
+        "inicio": 1.903,
+        "fin": 2.802,
+        "texto": "prohibida de nuevo?"
       }
     ]
   }
