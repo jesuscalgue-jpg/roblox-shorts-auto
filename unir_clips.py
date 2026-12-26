@@ -4,7 +4,8 @@ Une los clips 3D renderizados en output/ (escena_1.mp4 .. escena_N.mp4) en outpu
 a resolución 1080x1920, quemando los subtítulos sincronizados con la voz (estilo YouTube Shorts:
 fuente grande blanca con borde negro grueso en el tercio inferior) y mezclando al fotograma la
 pista de voz de cada escena (output/voz_escena_1.mp3 .. voz_escena_N.mp3) junto con
-assets/musica_fondo.mp3 en bucle a volumen suave (volume=0.15) en AAC 192k.
+assets/musica_fondo.mp3 en bucle presente y claro (volume=0.18 con nivelación y ducking suave,
+~ -16 dB a -14 dB respecto a la voz) en AAC 192k.
 
 Ejecución:
     python unir_clips.py
@@ -24,10 +25,16 @@ from assets.multimedia import encontrar_binario_multimedia
 from assets.miniatura import generar_miniatura
 from assets.sfx import evento_escena
 
-# Recortar cuatro segundos de la pista invertida elimina la cola antes del bucle.
-BUCLE_MUSICA = "areverse,atrim=start=4,areverse,asetpts=N/SR/TB,aloop=loop=-1:size=2147483647"
+# Recorta el silencio inicial (0.65 s) y la cola final (4 s), nivela la pista base (~ -18.5 LUFS,
+# equivalente a la referencia de la voz TTS) y la repite sin cortes.
+BUCLE_MUSICA = (
+    "atrim=start=0.65,areverse,atrim=start=4,areverse,asetpts=N/SR/TB,"
+    "acompressor=threshold=-22dB:ratio=2.5:attack=10:release=150:makeup=9.5dB,"
+    "aloop=loop=-1:size=2147483647"
+)
+DUCKING_MUSICA = "sidechaincompress=threshold=0.09:ratio=2.4:attack=15:release=240:makeup=1"
 
-VOLUMEN_MUSICA_DEFECTO = 0.15
+VOLUMEN_MUSICA_DEFECTO = 0.18
 VOLUMEN_VOZ_DEFECTO = 1.0
 NOMBRE_SALIDA_DEFECTO = "short_final.mp4"
 
@@ -364,8 +371,11 @@ def cargar_escenas_guion(dir_proyecto, ruta_guion_arg=None):
                     datos = json.load(f)
                 if isinstance(datos, list) and datos:
                     return datos, ruta
-            except Exception:
-                pass
+            except (OSError, ValueError):
+                if ruta_guion_arg:
+                    raise
+    if ruta_guion_arg:
+        raise ValueError(f"Guion ausente, vacío o inválido: {ruta_guion_arg}")
     return None, None
 
 
@@ -413,25 +423,25 @@ def obtener_duracion_exacta_clip(ffprobe_bin, ruta_clip):
             try:
                 info = json.loads(res.stdout or "{}")
                 streams = info.get("streams") or []
-                if streams:
-                    st = streams[0]
-                    nb_frames = int(st.get("nb_frames") or 0)
-                    rate_str = str(st.get("r_frame_rate") or "24/1")
-                    if "/" in rate_str:
-                        num, den = rate_str.split("/", 1)
-                        fps = float(num) / max(1.0, float(den))
-                    else:
-                        fps = float(rate_str)
-                    if nb_frames > 0 and fps > 0:
-                        return nb_frames / fps
-
+                if not streams:
+                    raise ValueError("Sin vídeo")
+                st = streams[0]
+                nb_frames = int(st.get("nb_frames") or 0)
+                rate_str = str(st.get("r_frame_rate") or "24/1")
+                if "/" in rate_str:
+                    num, den = rate_str.split("/", 1)
+                    fps = float(num) / max(1.0, float(den))
+                else:
+                    fps = float(rate_str)
+                if nb_frames > 0 and fps > 0:
+                    return nb_frames / fps
                 dur_fmt = float((info.get("format") or {}).get("duration") or 0.0)
                 if dur_fmt > 0:
                     return dur_fmt
             except Exception:
                 pass
 
-    return 2.0
+    raise RuntimeError(f"ffprobe no pudo validar la duración de {ruta_clip}")
 
 
 def resolver_audios_por_escena(output_dir, clips_relativos, escenas_guion):
@@ -474,7 +484,7 @@ def unir_clips(
     desactivar_subtitulos=False,
 ):
     dir_proyecto = os.path.dirname(os.path.abspath(__file__))
-    output_dir = os.path.join(dir_proyecto, "output")
+    output_dir = os.environ.get("SHORT_DIR") or os.path.join(dir_proyecto, "output")
     ruta_musica = os.path.join(dir_proyecto, "assets", "musica_fondo.mp3")
 
     escenas_guion = None
@@ -525,6 +535,12 @@ def unir_clips(
     duracion_total = sum(duraciones_clips)
     rutas_voz, hay_voces = resolver_audios_por_escena(output_dir, clips_relativos, escenas_guion)
     efectos = [evento_escena(esc) for esc in escenas_guion] if escenas_guion else [None] * len(rutas_voz)
+    if os.environ.get("SHORT_DIR"):
+        for i, (escena, voz) in enumerate(zip(escenas_guion, rutas_voz), 1):
+            if duraciones_clips[i - 1] + 0.1 < float(escena["duracion"]):
+                raise RuntimeError(f"Clip incompleto en la escena {i}")
+            if escena.get("texto") and (not voz or escena.get("audio") != f"voz_escena_{i}.mp3"):
+                raise RuntimeError(f"Falta la voz nueva de la escena {i}")
     existe_musica = os.path.exists(ruta_musica)
     en_ci = os.environ.get("GITHUB_ACTIONS") == "true"
 
@@ -629,18 +645,23 @@ def unir_clips(
             if existe_musica:
                 comando.extend(["-i", ruta_musica])
                 idx_musica = siguiente_input_idx
+                filtros.append("[voz_total]asplit=2[voz_mix][voz_sc]")
                 filtros.append(
                     f"[{idx_musica}:a]{BUCLE_MUSICA},aresample=44100,"
                     f"aformat=sample_fmts=fltp:channel_layouts=stereo,"
                     f"volume={volumen_musica},atrim=0:{duracion_total:.6f},"
-                    f"asetpts=PTS-STARTPTS[musica]"
+                    f"asetpts=PTS-STARTPTS[musica_base]"
                 )
+                filtros.append(f"[musica_base][voz_sc]{DUCKING_MUSICA}[musica]")
                 filtros.append(
-                    "[voz_total][musica]amix=inputs=2:duration=first:"
+                    "[voz_mix][musica]amix=inputs=2:duration=first:"
                     "dropout_transition=0:normalize=0,"
                     "alimiter=limit=0.97:attack=5:release=50[aout]"
                 )
-                desc_audio = f"voz sincronizada ({sum(1 for r in rutas_voz if r)} escenas) + música (volume={volumen_musica})"
+                desc_audio = (
+                    f"voz sincronizada ({sum(1 for r in rutas_voz if r)} escenas) + "
+                    f"música con ducking (volume={volumen_musica})"
+                )
             else:
                 print(
                     f"[WARN] No se encontró {ruta_musica}; mezclando únicamente la voz en off.",
@@ -731,7 +752,15 @@ def unir_clips(
             ]
             print(f"[FFMPEG] Uniendo {', '.join(clips_relativos)} -> {ruta_salida}")
 
+        if os.environ.get("SHORT_DIR") and os.path.exists(ruta_salida):
+            raise FileExistsError(f"Ya existe el montaje de este intento: {ruta_salida}")
         subprocess.run(comando, check=True)
+        duracion_final = obtener_duracion_exacta_clip(ffprobe_bin, ruta_salida)
+        if abs(duracion_final - duracion_total) > 0.5:
+            raise RuntimeError(f"Duración inesperada: {duracion_final} frente a {duracion_total}")
+        if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("SHORT_DIR"):
+            from control_short import registrar_montaje
+            registrar_montaje(Path(ruta_salida), Path(dir_proyecto) / "historial_temas.json")
         print(f"[OK] Short final generado en: {ruta_salida}")
         ruta_metadata = (Path(dir_proyecto) / (ruta_guion or "guion.json")).with_name("metadata.json")
         metadata = json.loads(ruta_metadata.read_text(encoding="utf-8")) if ruta_metadata.exists() else {}

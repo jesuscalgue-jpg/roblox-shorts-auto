@@ -14,7 +14,7 @@ from googleapiclient.http import MediaFileUpload
 
 BASE_DIR = Path(__file__).resolve().parent
 RUTA_METADATA = BASE_DIR / "metadata.json"
-RUTA_VIDEO = BASE_DIR / "output" / "short_final.mp4"
+RUTA_VIDEO = Path(os.environ.get("SHORT_DIR", BASE_DIR / "output")) / "short_final.mp4"
 
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
@@ -267,6 +267,9 @@ def main() -> None:
 
     print("Cargando metadata.json...")
     metadata = cargar_metadata(RUTA_METADATA)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        from control_short import verificar_subida
+        verificar_subida(RUTA_VIDEO, BASE_DIR / "historial_temas.json", metadata["title"])
 
     print("Autenticando con YouTube Data API v3...")
     youtube = autenticar_youtube(client_id, client_secret, refresh_token)

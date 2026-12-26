@@ -29,156 +29,332 @@ class _Plano:
 
 TIPOS_PLANO = ("primer_plano", "detalle", "plano_medio", "plano_entero", "plano_general",
                "picado", "contrapicado", "espalda")
+MAX_PLANOS_ALTOS = 1
+PLANOS_ALTOS = ("picado", "plano_elevado", "multitud", "plano_general_amplio",
+                "esquina_alta", "galeria_alta", "cenital", "angulo_alto", "alta")
 MOVIMIENTOS = ("fijo", "suave", "seguimiento", "estatica_handheld", "dolly_in", "dolly_out",
                "zoom_rapido", "orbita_suave", "paneo_revelacion", "whip_pan", "camera_shake", "dutch_angle")
 ENFOQUES = ("personaje", "rostro", "prop", "multitud", "escenario")
 _ALIAS = {"zoom_in": "dolly_in", "zoom_out": "dolly_out", "zoom_dramatico": "zoom_rapido",
-          "follow": "seguimiento", "paneo_rapido": "whip_pan", "shake": "camera_shake",
-          "paneo_izq": "paneo_revelacion", "paneo_der": "paneo_revelacion"}
+          "punch_in": "zoom_rapido", "follow": "seguimiento", "paneo_rapido": "whip_pan",
+          "barrido": "whip_pan", "shake": "camera_shake", "temblor": "camera_shake",
+          "impacto": "camera_shake", "paneo_izq": "paneo_revelacion", "paneo_der": "paneo_revelacion"}
 
 
 def _clave(nombre):
     return "_".join(str(nombre or "").lower().split())
 
 
+def es_plano_alto(nombre):
+    return _clave(nombre) in PLANOS_ALTOS
+
+
 def movimiento_escena(escena):
-    """La indicación nueva prevalece sobre el movimiento de guiones antiguos."""
+    """La indicación explícita prevalece; el resto varía movimientos dinámicos reales."""
     for valor in (escena.get("camara"), escena.get("movimiento")):
         clave = _clave(valor)
         nombre = _ALIAS.get(clave, clave)
         if nombre in MOVIMIENTOS:
             return nombre
+    sugerido = _clave(escena.get("_movimiento_dinamico"))
+    if sugerido in MOVIMIENTOS:
+        return sugerido
     texto = str(escena.get("texto", "")).lower()
-    if escena.get("eventos_visuales"):
-        return "dolly_in"
+    eventos = escena.get("eventos_visuales") or ()
+    tipos_ev = {str(ev.get("tipo", "")).lower() for ev in eventos if isinstance(ev, dict)}
     if escena.get("enfoque") in ("multitud", "escenario"):
         return "paneo_revelacion"
-    if re.search(r"de repente|sorpresa|resulta que|¡pum|explosión", texto):
+    if re.search(r"de repente|sorpresa|resulta que|¡pum|explosión|imposible|qué acaba", texto):
         return "zoom_rapido"
-    if re.search(r"revel|descubr|misterio|secreto|entonces", texto):
+    if tipos_ev & {"temblar", "caer"} or escena.get("sfx") in ("bonk", "door_slam", "suspense_hit", "vine_boom"):
+        return "camera_shake"
+    if tipos_ev & {"desaparecer", "teletransportar"}:
+        return "zoom_rapido"
+    if eventos:
         return "dolly_in"
+    if re.search(r"golpe|estall|terremoto|sacud|portazo|choque|grit", texto):
+        return "camera_shake"
+    if re.search(r"maldición|prohibid|sombra|peligro|extrañ|oscuro|rígid|endurec|miedo|asust", texto):
+        return "dutch_angle"
+    if re.search(r"corre|huye|persigue|giró|miró a todos|busc|rápido", texto):
+        return "whip_pan"
+    if re.search(r"estatua|mármol|leyenda|gigante|brilla|épico|monumento|increíble", texto):
+        return "orbita_suave"
+    if re.search(r"revel|descubr|misterio|secreto|entonces|verdad", texto):
+        return "dolly_in"
+    if escena.get("tipo_plano") in ("contrapicado", "plano_contrapicado"):
+        return "orbita_suave"
     if escena.get("tipo_plano") == "plano_general":
         return "paneo_revelacion"
     if escena.get("conversacion_entre") or escena.get("tipo_voz") == "personaje":
-        return "estatica_handheld"
-    return "seguimiento" if escena.get("tipo_plano") == "plano_entero" else "suave"
+        return "dolly_in"
+    return "seguimiento" if escena.get("tipo_plano") in ("plano_entero", "plano_accion_3_4") else "orbita_suave"
+
+
+def _eventos_escena(escena):
+    eventos = escena.get("eventos_visuales")
+    if isinstance(eventos, list) and eventos:
+        return [ev for ev in eventos if isinstance(ev, dict)]
+    unico = escena.get("evento_visual")
+    return [unico] if isinstance(unico, dict) else []
 
 
 def dirigir_escenas(escenas):
-    """Planifica después de los recortes. También admite guiones antiguos."""
+    """Planifica planos adaptativos a pie de calle con máximo 1 plano alto por vídeo."""
+    # 1. Pre-selección estricta: como máximo MAX_PLANOS_ALTOS (1) plano alto en todo el vídeo,
+    #    eligiendo únicamente una escena sin eventos visuales y con la zona más poblada/decorada.
+    candidatos_altos = []
+    for idx, esc in enumerate(escenas):
+        if _eventos_escena(esc):
+            continue
+        cam = _clave(esc.get("camara"))
+        ped = _clave(esc.get("tipo_plano") or esc.get("plano"))
+        cortes_altos = any(
+            isinstance(pl, dict) and es_plano_alto(pl.get("camara") or pl.get("punto_vista") or pl.get("angulo"))
+            for pl in (esc.get("planos_camara") or esc.get("secuencia_camaras") or ())
+        )
+        pide_alto = es_plano_alto(cam) or es_plano_alto(ped) or cortes_altos
+        if not pide_alto:
+            continue
+        actores_e = esc.get("personajes") or []
+        vec_e = esc.get("vecinos")
+        n_vec = len(vec_e) if isinstance(vec_e, list) else int(vec_e or esc.get("cantidad_vecinos") or 0)
+        n_props = len(esc.get("props_escena") or esc.get("props") or ())
+        cerrado_e = esc.get("escenario") in ("tienda", "hospital", "dormitorio", "banco", "colegio", "prision", "mansion")
+        explicito = (cam == "picado" or ped == "picado" or bool(str(esc.get("justificacion_picado") or "").strip()))
+        riqueza = len(actores_e) + n_vec + 2 * n_props + (4 if cerrado_e or esc.get("fondo_cerrado") else 0)
+        if vec_e is False and len(actores_e) <= 1 and n_props == 0 and len(escenas) > 5:
+            continue
+        candidatos_altos.append(((explicito, riqueza, -idx), idx))
+
+    candidatos_altos.sort(reverse=True)
+    altos_permitidos = {idx for _, idx in candidatos_altos[:MAX_PLANOS_ALTOS]}
+
     anterior = None
-    ultimo_picado = -10
-    alternar = {"primer_plano": "detalle", "detalle": "primer_plano",
-                "plano_medio": "primer_plano", "plano_entero": "plano_general",
-                "plano_general": "plano_entero"}
+    mov_anterior = None
+    generales_calle = 0
+    max_generales_calle = 1 if len(escenas) <= 6 else 2
+    ciclo_calle = ("plano_medio", "contrapicado", "plano_americano", "plano_accion_3_4", "primer_plano")
+    ciclo_movs = ("dolly_in", "orbita_suave", "zoom_rapido", "dutch_angle", "whip_pan", "dolly_out")
+    alternar = {
+        "primer_plano": "plano_americano",
+        "detalle": "primer_plano",
+        "plano_medio": "contrapicado",
+        "contrapicado": "plano_accion_3_4",
+        "plano_accion_3_4": "plano_medio",
+        "plano_americano": "contrapicado",
+        "plano_entero": "plano_accion_3_4",
+        "plano_general": "contrapicado",
+    }
+
     for i, e in enumerate(escenas):
+        e.pop("_plano_alto_unico", None)
+        e.pop("_movimiento_dinamico", None)
         actores = e.get("personajes") or []
         texto = str(e.get("texto", "")).lower()
         camara = _clave(e.get("camara"))
         pedido = _clave(e.get("tipo_plano") or e.get("plano"))
-        if camara in (*TIPOS_PLANO, "cara", "close_up", "medio") and not pedido:
+        if camara in (*TIPOS_PLANO, *_PLANOS, "cara", "close_up", "medio") and not pedido:
             pedido = camara
         indicacion = _clave(e.get("enfoque") or e.get("objetivo_camara"))
         foco = indicacion
-        props = [p if isinstance(p, dict) else {"tipo": p}
-                 for p in e.get("props_escena") or e.get("props") or []]
+
+        # Sanitizar multicámara para que tampoco cuele planos altos fuera del único permitido
+        for clave_seq in ("planos_camara", "secuencia_camaras", "cortes_camara"):
+            seq = e.get(clave_seq)
+            if isinstance(seq, list):
+                usado_alto_seq = False
+                for pl in seq:
+                    if not isinstance(pl, dict):
+                        continue
+                    c_pl = pl.get("camara") or pl.get("punto_vista") or pl.get("angulo")
+                    if es_plano_alto(c_pl):
+                        if i in altos_permitidos and not usado_alto_seq:
+                            usado_alto_seq = True
+                            e["_plano_alto_unico"] = True
+                        else:
+                            pl["camara"] = "lateral_bajo"
+
+        props_raw = [p if isinstance(p, dict) else {"tipo": p}
+                     for p in e.get("props_escena") or e.get("props") or []]
+        props = [p for p in props_raw if not (isinstance(p, dict) and p.get("_fallback"))]
+        tiene_prop_mano = False
         for actor in actores:
             mano = actor.get("prop_mano")
             if mano and mano != "ninguno":
                 props.append(mano if isinstance(mano, dict) else {"tipo": mano})
+                tiene_prop_mano = True
         objetos = {p["tipo"]: p["tipo"] for p in props if p.get("tipo")}
         objetos.update({p["id"]: p["tipo"] for p in props if p.get("id") and p.get("tipo")})
-        if e.get("escenario") == "campo_futbol":
+        if e.get("escenario") == "campo_futbol" and e.get("pelota_futbol"):
             objetos["pelota_futbol"] = "pelota_futbol"
         if e.get("mascotas"):
             objetos["perro"] = "perro"
             objetos.update({m["nombre"]: "perro" for m in e["mascotas"] if m.get("nombre")})
         objetos = {"_".join(str(k).lower().split()): v for k, v in objetos.items()}
+
         vecinos = e.get("vecinos")
         reparto = actores + (vecinos if isinstance(vecinos, list) else [])
         nombres = {_clave(a[k]): a for a in reparto if isinstance(a, dict)
                    for k in ("nombre", "id") if a.get(k)}
-        if foco == "prop" or (not foco and re.search(r"\b(muestra|mostrar|mira|mirad|enseña|lee|enfoca|aparece)\b", texto)):
+
+        eventos = _eventos_escena(e)
+        tipos_ev = {_clave(ev.get("tipo")) for ev in eventos}
+        foco_evento = ""
+        for ev in eventos:
+            cand_ev = _clave(ev.get("prop") if ev.get("tipo") == "interactuar_prop" else ev.get("objetivo"))
+            if cand_ev in nombres or cand_ev in objetos:
+                foco_evento = cand_ev
+                break
+            cand_obj = _clave(ev.get("objetivo"))
+            if cand_obj in nombres or cand_obj in objetos:
+                foco_evento = cand_obj
+                break
+
+        menciona_prop = bool(objetos) and (
+            any(tipo.split("_")[0] in texto for tipo in objetos.values())
+            or bool(re.search(r"\b(muestra|mostrar|mira|mirad|enseña|lee|enfoca|aparece|objeto|libro|cartel|farol|collar|cofre|llave)\b", texto))
+        )
+        if foco == "prop" or (not foco and menciona_prop):
             foco = next((k for k, tipo in objetos.items() if tipo.split("_")[0] in texto),
-                        next(iter(objetos), "") if foco == "prop" else "")
+                        next(iter(objetos), "") if (foco == "prop" or menciona_prop) else "")
+        if foco_evento and foco not in objetos and indicacion not in ("rostro", "prop"):
+            foco = foco_evento
         if foco not in nombres and foco not in objetos:
             objetivo = _clave(e.get("objetivo_camara"))
             foco = objetivo if objetivo in nombres else _clave(e.get("hablante"))
             if foco not in nombres:
                 foco = next(iter(nombres), next(iter(objetos), ""))
+
         sujeto = nombres.get(foco, actores[0] if actores else {})
         accion = str(sujeto.get("animacion") or sujeto.get("accion") or "")
+        emocion = str(sujeto.get("emocion") or sujeto.get("expresion") or "").lower()
         cuerpo = (re.search("caminar|correr|pino|saltar|caer|desmayar|perseguir|patear|retroceder|espiar_sigilo", accion)
-                  or re.search(r"\b(camina|corre|salta|cae|pino|caída)\b", texto))
-        reaccion = re.search(r"\b(expresión|reacción|gesto|rostro|ojos|sonríe|sorprendido|asustado|frase clave|susurra)\b", texto)
-        cantidad = len(vecinos) if isinstance(vecinos, list) else int(vecinos or e.get("cantidad_vecinos") or 0)
-        dialogo = e.get("conversacion_entre") or e.get("tipo_voz") == "personaje"
-        # El guionista añade figurantes automáticos en exteriores. Su presencia
-        # no debe convertir cada réplica o seguimiento en una panorámica.
-        colectivo = (indicacion in ("multitud", "escenario") or
-                     (len(actores) + cantidad >= 8 and not (indicacion or dialogo or cuerpo or reaccion)) or
-                     re.search(r"\b(multitud|todo el pueblo|todos los vecinos|plaza llena)\b", texto))
-        cerrado = e.get("escenario") in ("tienda", "hospital", "dormitorio", "banco", "colegio", "prision", "mansion")
-        if indicacion in ("multitud", "escenario"):
-            plano = "plano_general"
+                  or re.search(r"\b(camina|corre|salta|cae|pino|caída|huye|persigue)\b", texto))
+        reaccion = (re.search(r"\b(expresión|reacción|gesto|rostro|ojos|sonríe|sorprendido|asustado|frase clave|susurra|aterrorizado|shock)\b", texto)
+                    or emocion in ("shock", "aterrorizado"))
+        dialogo = bool(e.get("conversacion_entre") or e.get("tipo_voz") == "personaje")
+        epico = bool(re.search(r"\b(estatua|mármol|piedra|gigante|leyenda|farol|torre|monumento|poder|cielo|rey|alcalde|imponente|maldición)\b", texto))
+
+        # Los vecinos automáticos de exteriores NUNCA convierten escenas narrativas en planos generales altos.
+        colectivo = (
+            indicacion in ("multitud", "escenario")
+            or bool(re.search(r"\b(multitud|todo el pueblo|todos los vecinos|plaza llena)\b", texto))
+            or (len(actores) >= 5 and not (eventos or dialogo or cuerpo or reaccion or objetos))
+        )
+
+        # En guiones largos ya guardados con "plano_general" repetido sin indicación colectiva, re-encuadrar a pie de calle.
+        if len(escenas) >= 5 and pedido == "plano_general" and not colectivo and camara != "plano_general":
+            pedido = ""
+        if es_plano_alto(pedido) and i not in altos_permitidos:
+            pedido = "" if eventos else ("contrapicado" if epico or i % 2 == 0 else "plano_accion_3_4")
+        if es_plano_alto(camara) and i not in altos_permitidos:
+            e["camara"] = "plano_entero" if eventos else "contrapicado"
+
+        # 2. Selección adaptativa del plano
+        if i in altos_permitidos and (es_plano_alto(pedido) or es_plano_alto(camara)):
+            plano = "picado"
+            e["_plano_alto_unico"] = True
+        elif indicacion in ("multitud", "escenario"):
+            if generales_calle < max_generales_calle:
+                plano = "plano_general"
+                generales_calle += 1
+            else:
+                plano = "contrapicado" if i % 2 == 0 else "plano_accion_3_4"
         elif indicacion == "rostro":
             plano = "primer_plano"
-        elif pedido in ("espalda", "contrapicado") or (pedido == "picado" and camara == "picado"):
-            plano = pedido
+        elif eventos:
+            # Cámara adaptativa a la altura del evento visual y del personaje/objeto
+            if pedido in ("primer_plano", "detalle", "contrapicado", "espalda", "plano_entero", "plano_americano"):
+                plano = pedido
+            elif foco in objetos or "interactuar_prop" in tipos_ev:
+                plano = "detalle" if foco in objetos and not actores else "plano_medio_amplio"
+            elif tipos_ev & {"agrandar", "flotar"}:
+                plano = "contrapicado"
+            elif tipos_ev & {"teletransportar", "caer", "encoger"}:
+                plano = "plano_entero"
+            else:
+                plano = "plano_americano"
         elif foco in objetos:
             plano = pedido if pedido in ("primer_plano", "detalle") else "detalle"
         elif pedido in ("primer_plano", "detalle", "cara", "close_up"):
             plano = "detalle" if pedido == "detalle" else "primer_plano"
-        elif pedido in TIPOS_PLANO and pedido != "picado" and not (cuerpo and pedido == "plano_medio"):
+        elif pedido in ("espalda", "contrapicado", "plano_contrapicado", "plano_accion_3_4", "plano_americano"):
             plano = pedido
-        elif colectivo and pedido != "picado":
+        elif dialogo:
+            # Conversación a la altura de ojos/pecho para ver bien expresiones e interlocutores
+            plano = pedido if pedido in ("primer_plano", "plano_americano", "contrapicado") else "plano_medio"
+        elif tiene_prop_mano or menciona_prop or bool(props):
+            # Prop importante en escena: tres cuartos cercano a la altura del objeto y expresión
+            plano = "contrapicado" if epico else "plano_americano"
+        elif pedido in ("plano_entero", "plano_medio", "plano_medio_amplio") and not (cuerpo and pedido == "plano_medio"):
+            plano = pedido
+        elif pedido == "plano_general" and generales_calle < max_generales_calle:
             plano = "plano_general"
+            generales_calle += 1
+        elif colectivo and generales_calle < max_generales_calle:
+            plano = "plano_general"
+            generales_calle += 1
         elif accion.startswith(("senalar", "saludar", "aplaudir")) and not colectivo:
-            plano = "detalle"
+            plano = "plano_medio_amplio" if epico else "detalle"
         elif reaccion:
             plano = "primer_plano"
-        elif (pedido == "picado" and i - ultimo_picado >= 10 and
-              str(e.get("justificacion_picado") or "").strip() and (cerrado or e.get("fondo_cerrado") is True)):
-            plano = "picado"
-            ultimo_picado = i
-        elif colectivo or (not cuerpo and pedido in ("plano_general_amplio", "plano_elevado")):
-            plano = "plano_general"
         elif re.search(r"\b(espalda|detrás de (?:él|ella)|mochila)\b", texto):
             plano = "espalda"
         elif cuerpo:
-            plano = "plano_entero"
-        elif dialogo or pedido in ("medio", "plano_medio_amplio"):
-            plano = "plano_medio"
+            plano = "plano_entero" if re.search("pino|saltar|caer|desmayar", accion) else (
+                "plano_accion_3_4" if i % 2 else "plano_entero"
+            )
+        elif epico:
+            plano = "contrapicado"
         else:
-            plano = "plano_general" if len(actores) > 2 or (i == 0 and not indicacion) else "plano_medio"
+            plano = ciclo_calle[i % len(ciclo_calle)]
+
         if (plano == anterior and plano in alternar and not pedido and not colectivo
-                and not cuerpo and not indicacion and not e.get("eventos_visuales")):
+                and not cuerpo and indicacion not in ("rostro", "prop", "multitud", "escenario") and not eventos):
             plano = alternar[plano]
+
         e.update(tipo_plano=plano, plano=plano, objetivo_camara=foco,
                  enfoque=indicacion if indicacion in ENFOQUES else foco)
+
+        # 3. Variar movimientos dinámicos para que nunca queden planos estáticos repetidos
+        tiene_mov_explicito = any(
+            _ALIAS.get(_clave(e.get(k)), _clave(e.get(k))) in MOVIMIENTOS
+            for k in ("camara", "movimiento")
+        )
+        if not tiene_mov_explicito:
+            mov_base = movimiento_escena(e)
+            if mov_base == mov_anterior and indicacion not in ("multitud", "escenario"):
+                rotacion = [m for m in ciclo_movs if m != mov_anterior]
+                mov_base = rotacion[i % len(rotacion)]
+            e["_movimiento_dinamico"] = mov_base
+            mov_anterior = mov_base
+        else:
+            mov_anterior = movimiento_escena(e)
+
         anterior = plano
 
 
 _PLANOS = {
-    "detalle": _Plano("Objeto o gesto en primer término.", .91, 0),
-    "plano_medio": _Plano("Diálogo a la altura de los interlocutores.", .92, 0, .41),
-    "plano_entero": _Plano("Acción de pies a cabeza.", .83, 3),
-    "plano_general": _Plano("Entorno y grupo completo.", .76, 6),
-    "picado": _Plano("Vista superior justificada.", .77, 32),
-    "plano_general_amplio": _Plano("Grupo completo y amplio contexto del escenario.", .49, 11),
-    "plano_abierto": _Plano("Cuerpos enteros con aire lateral y superior.", .77, 5),
-    "plano_americano": _Plano("Diálogo desde los muslos, conservando las manos.", .87, 3, .26),
-    "plano_medio_amplio": _Plano("Torso, rostro y gestos de los brazos.", .92, 2, .41),
-    "plano_accion_3_4": _Plano("Seguimiento de cuerpo entero en tres cuartos.", .71, 6, angulo=34),
-    "plano_lateral": _Plano("Perfil del grupo a cuerpo entero.", .74, 6, angulo=90),
-    "plano_contrapicado": _Plano("Vista baja hacia arriba.", .74, -5, angulo=20),
-    "contrapicado": _Plano("Vista baja hacia arriba.", .79, -7, angulo=20),
-    "espalda": _Plano("Tres cuartos desde atrás.", .84, 6, angulo=20),
-    "interaccion": _Plano("Cuerpo y objeto a tres cuartos.", .88, 14, angulo=24),
-    "dialogo": _Plano("Dos interlocutores en tres cuartos.", .91, 3, .37, 34),
-    "multitud": _Plano("Filas escalonadas con caras visibles.", .91, 22),
-    "plano_elevado": _Plano("Vista alta de la multitud en tres cuartos.", .73, 28, angulo=34),
-    "primer_plano": _Plano("Rostro para una reacción o susto puntual.", .83, 0, .70),
+    "detalle": _Plano("Objeto o gesto en primer término a su altura.", .91, 0),
+    "plano_medio": _Plano("Diálogo a la altura de ojos y pecho.", .92, 0, .41, 18),
+    "plano_entero": _Plano("Acción de pies a cabeza a pie de calle.", .84, 1),
+    "plano_general": _Plano("Grupo y entorno a pie de calle.", .79, 2),
+    "picado": _Plano("Único plano alto justificado en zona poblada.", .78, 28, angulo=24),
+    "plano_general_amplio": _Plano("Grupo completo y contexto amplio.", .56, 8),
+    "plano_abierto": _Plano("Cuerpos enteros con aire lateral a pie de calle.", .79, 2),
+    "plano_americano": _Plano("Tres cuartos cercano desde los muslos.", .88, 1, .26, 22),
+    "plano_medio_amplio": _Plano("Tres cuartos cercano de torso, rostro y manos.", .92, 1, .38, 20),
+    "plano_accion_3_4": _Plano("Seguimiento cercano en tres cuartos a pie de calle.", .81, 1, angulo=32),
+    "plano_lateral": _Plano("Perfil del grupo a pie de calle.", .76, 2, angulo=90),
+    "plano_contrapicado": _Plano("Contrapicado suave hacia arriba.", .78, -6, angulo=22),
+    "contrapicado": _Plano("Contrapicado épico desde abajo.", .82, -8, angulo=22),
+    "espalda": _Plano("Tres cuartos cercano desde atrás a pie de calle.", .85, 2, angulo=22),
+    "interaccion": _Plano("Personaje, expresión y objeto a la altura de la acción.", .89, 10, angulo=24),
+    "dialogo": _Plano("Dos interlocutores en tres cuartos a la altura de los ojos.", .91, 1, .38, 32),
+    "multitud": _Plano("Zona poblada y decorada con grupo visible.", .88, 20, angulo=20),
+    "plano_elevado": _Plano("Vista alta puntual de zona poblada en tres cuartos.", .76, 25, angulo=30),
+    "primer_plano": _Plano("Rostro cercano a la altura de los ojos.", .84, 0, .70, 12),
 }
 _GEOMETRIA = {"MESH", "CURVE", "SURFACE", "FONT", "META", "VOLUME"}
 _RESPALDOS = ("plano_general_amplio", "plano_abierto", "plano_medio_amplio",
@@ -244,7 +420,10 @@ def _actor(muestra, indice, familia, grafo, plano, multitud=False, props=None):
         puntos.extend(esquinas)
         if props and original in props:
             objetos.setdefault(props[original], []).extend(esquinas)
-        pieza = obj.get("parte", obj.name)
+        # Los ojos y la cabeza de una criatura también orientan el encuadre.
+        # Las piezas de un objeto en la mano nunca sustituyen la cara del actor.
+        pieza = (obj.get("articulacion", obj.name) if raiz.get("clase") == "criatura"
+                 else obj.get("parte", obj.name))
         piezas[pieza] = (obj, esquinas)
         muestra.cajas.append((*_limites(esquinas), obj.name, indice))
     if not puntos:
@@ -331,7 +510,7 @@ def _muestrear(escena, capa, frames, familias, excluir, plano, props):
         for i, familia in enumerate(familias):
             # Un prop recogido con COPY_TRANSFORMS sigue siendo una raíz aparte.
             # Permitir el contacto entre su superficie y la mano del protagonista.
-            propietario = 0 if familia[0] in props else i
+            propietario = 0 if familia[0] in props and familia[0].get("clase") != "criatura" else i
             _actor(muestra, propietario, familia, grafo, plano, len(familias) >= 3, props)
         if len(muestra.caras) == 2:
             bajo, alto = _limites(muestra.puntos)
@@ -379,6 +558,23 @@ def _solapan(bajo, alto, minimo, maximo):
     return (bajo.x <= maximo.x and alto.x >= minimo.x and
             bajo.y <= maximo.y and alto.y >= minimo.y and
             bajo.z <= maximo.z and alto.z >= minimo.z)
+
+
+def colision_tramo_manual(escena, datos, anterior, posicion, lente):
+    """Proteger también el inicio de cada corte y las esquinas de la lente en multicámara."""
+    from mathutils import Vector
+
+    hx, hy, sx, sy = _optica(datos, escena)
+    factor = datos.lens / lente
+    radio = datos.clip_start * sqrt(1 + factor**2*((hx+abs(sx))**2 + (hy+abs(sy))**2))
+    for inst in escena.view_layers[0].depsgraph.object_instances:
+        obj = inst.object
+        if obj.type not in _GEOMETRIA or not inst.show_self or obj.hide_render or not obj.visible_camera:
+            continue
+        bajo, alto = _limites(inst.matrix_world @ Vector(v) for v in obj.bound_box)
+        if _interseca(anterior, posicion, bajo, alto, radio):
+            return True
+    return False
 
 
 def _interferencias(muestra, posicion, anterior, radio, margen):
@@ -514,39 +710,74 @@ def _seguimiento(muestras, fps, movimiento, shake, acentos=(), impactos=(), lado
         avance = _suave(u)
         centro = ancla.copy()
         centro.z += escala * .022
-        giro = angulo + radians(1.3)*(2*avance-1) * (not estabilizado)
-        centro += escala * Vector((.003*sin(2.3*t), .002*cos(1.7*t), .0026*sin(3.2*t+.8)))
-        roll = radians(.105*sin(2.14*t) + .045*sin(3.8*t))
-        dolly = 1 + {"suave": .052, "seguimiento": .025, "dolly_in": .14,
-                     "orbita_suave": .065}.get(movimiento, 0.) * (1-avance)
+        giro = angulo + radians(2.4)*(2*avance-1) * (not estabilizado)
+        centro += escala * Vector((.0045*sin(2.3*t), .003*cos(1.7*t), .0038*sin(3.2*t+.8)))
+        roll = radians(.18*sin(2.14*t) + .08*sin(3.8*t))
+        dolly = 1 + {"suave": .14, "seguimiento": .09, "dolly_in": .36,
+                     "orbita_suave": .16, "dutch_angle": .22,
+                     "paneo_revelacion": .12, "camera_shake": .18}.get(movimiento, 0.) * (1-avance)
         zoom, paneo = 1., 0.
-        if movimiento == "dolly_out":
-            dolly = 1 + .16*avance
+        if movimiento == "dolly_in":
+            zoom = 1 + .14*avance
+        elif movimiento == "dolly_out":
+            dolly = 1 + .36*avance
+            zoom = 1 + .12*(1-avance)
         elif movimiento == "orbita_suave":
-            giro += radians(14)*lado*(2*avance-1)
+            giro += radians(25)*lado*(2*avance-1)
+            zoom = 1 + .07*avance
         elif movimiento == "dutch_angle":
-            roll += radians(4.5)*lado*(.35+.65*avance)
-        elif movimiento in ("paneo_revelacion", "whip_pan"):
-            barrido = _suave(.5 + (i-marcas[0])/(fps*.36)) if movimiento == "whip_pan" else avance
-            paneo = lado * (.26 if movimiento == "whip_pan" else .15) * (2*barrido-1)
+            roll += radians(13.0)*lado*(.42+.58*avance)
+            giro += radians(8)*lado*(2*avance-1)
+            zoom = 1 + .08*avance
+        elif movimiento == "whip_pan":
+            barrido = _suave(.5 + (i-marcas[0])/(fps*.34))
+            paneo = lado * .30 * (2*barrido-1)
+            giro += radians(18)*lado*(2*barrido-1)
+            roll += radians(2.8)*lado*sin(pi*barrido)
+            zoom = 1 + .08*sin(pi*barrido)
+        elif movimiento == "paneo_revelacion":
+            paneo = lado * .20 * (2*avance-1)
+            giro += radians(10)*lado*(2*avance-1)
+        elif movimiento == "camera_shake":
+            centro += escala * Vector((
+                .018*sin(9.5*t) + .011*cos(17.3*t),
+                .010*cos(8.1*t),
+                .015*sin(12.7*t+.6) + .008*cos(21.4*t),
+            ))
+            roll += radians(1.85*sin(8.7*t+.3) + .95*cos(15.6*t))
         # El punto de máxima focal coincide con la acción. El rebote se amortigua
         # y un segundo acento no multiplica indefinidamente la distancia focal.
-        if movimiento == "zoom_rapido" or acentos:
+        if movimiento == "zoom_rapido" and not acentos:
+            marca_snap = max(6, round(ultimo * .38))
+            s_snap = (i - marca_snap) / fps
+            snap = 1.14 * _suave(1 + s_snap / .28) - .14 * _suave(s_snap / .24)
+            zoom += .32 * snap
+            dolly *= 1 + .24 * (1 - _suave(i / marca_snap))
+        elif movimiento == "zoom_rapido" or acentos:
             rapido = movimiento in ("zoom_rapido", "fijo")
             tiempos = [(i-m)/fps for m in marcas]
-            empuje = max(_suave(1+s/(.27 if rapido else .72)) - .24*_suave(s/.27)
-                         + .055*_suave((s-.27)/.23) - .815*_suave((s-.5)/1.8) for s in tiempos)
+            empuje = max(_suave(1+s/(.40 if rapido else .72)) - .24*_suave(s/.27)
+                         + .06*_suave((s-.27)/.23) - .82*_suave((s-.5)/1.8) for s in tiempos)
             if rapido:
-                zoom += .115*empuje
-                dolly *= 1 + .055*(1-_suave(i/max(1, marcas[0])))
+                zoom += .195*empuje
+                escala_dolly = min(1., marcas[0]/max(1., fps*.85))
+                dolly *= 1 + .13*escala_dolly*(1-_suave(i/max(1, marcas[0])))
             else:
-                dolly *= 1 - .074*empuje
+                zoom += .08*empuje
+                dolly *= 1 - .14*empuje
+        dur_impacto = .55 if movimiento == "camera_shake" else .35
         for impacto in impactos:
             s = (i-impacto)/fps
-            if 0 <= s < .35:
-                fuerza = (shake or .62) * exp(-10*s) * (1-_suave(s/.35))
-                centro += escala*fuerza*Vector((.008*cos(39*s), 0, -.006*cos(46*s)))
-                roll += radians(.43)*fuerza*cos(39*s)
+            if 0 <= s < dur_impacto:
+                if movimiento == "camera_shake":
+                    fuerza = (shake or .92) * exp(-6.5*s) * (1-_suave(s/dur_impacto))
+                    centro += escala*fuerza*Vector((.032*cos(34*s), .014*sin(28*s), -.026*cos(41*s)))
+                    roll += radians(2.8)*fuerza*cos(33*s)
+                    zoom += .08*fuerza
+                else:
+                    fuerza = (shake or .78) * exp(-10*s) * (1-_suave(s/dur_impacto))
+                    centro += escala*fuerza*Vector((.012*cos(39*s), 0, -.009*cos(46*s)))
+                    roll += radians(.50)*fuerza*cos(39*s)
         if movimiento == "fijo":
             # Respetar la posición bloqueada de los guiones anteriores. El
             # impacto se percibe mediante la óptica y el roll local.
@@ -605,9 +836,14 @@ def _candidatos(plano, lens, dialogo):
     focales = {max(minima, f) for f in (1., .85, .7, .55, .4, .3, .2, 0.)}
     for angulo in (0, 10, 20, 24, 30, 34, 40, 50, 60, 72, 90):
         for lado in ((1, -1) if angulo else (1,)):
-            alturas = (0, 2, 3, 4) if plano.inclinacion < 0 else (0, 4, -3)
             if plano in (_PLANOS["primer_plano"], _PLANOS["detalle"]):
-                alturas = (0, -3)
+                alturas = (0, -2, 2)
+            elif plano.inclinacion < 0:
+                alturas = (0, 2, 4, 6)
+            elif plano.inclinacion >= 18:
+                alturas = (0, -4, 4)
+            else:
+                alturas = (0, -2, 2, -4)
             for altura in alturas:
                 for focal in focales:
                     coste = abs(angulo - plano.angulo) + 1.4*abs(altura) + 65*(1-focal)
@@ -774,6 +1010,8 @@ def animar_trayectoria(camara, frames, ruta, objetivo=None):
 def _aplicar(escena, camara, objetivo, frames, tipo_plano, plan):
     ruta, lente, frontal, angulo, evitados = plan
     animar_trayectoria(camara, frames, ruta, objetivo)
+    if tipo_plano not in ("primer_plano", "detalle", "interaccion", "dialogo"):
+        camara.data.dof.aperture_fstop = 4.0 if tipo_plano in ("plano_general", "multitud", "picado") else 2.8
     escena.camera = camara
     return {
         "tipo_plano": tipo_plano,
@@ -885,7 +1123,7 @@ def _respaldo_estatico(escena, camara, frames, tipo_plano, muestras, limites):
     mejor = None
     focales = {1., .55, min(1., 10/datos.lens)}
     for coste, angulo, altura, focal in _candidatos(plano, datos.lens, False):
-        if abs(angulo) not in (0, 34, 60, 90) or altura not in (0, 4, 15) or focal not in focales:
+        if abs(angulo) not in (0, 34, 60, 90) or altura not in (0, -2, 2, 4, -4) or focal not in focales:
             continue
         bases, distancia, tope, radio = _trayectoria(
             [caja], recorrido, plano, optica, radians(angulo),

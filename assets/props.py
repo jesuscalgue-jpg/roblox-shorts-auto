@@ -2106,11 +2106,11 @@ def adjuntar_accesorio_extra(partes, tipo_accesorio, coleccion, color_hex=None, 
 
 _AMBIENTE = {
     "pueblo": ("carrito_helados", "buzon", "banco_parque", "macetero_urbano", "cartel_letrero",
-               "caja_madera", "farola", "valla_madera", "arbusto", "maceta", "pelota_futbol"),
+               "papelera", "farola", "valla_madera", "arbusto", "maceta", "arbol"),
     "gran_calle": ("buzon", "banco_urbano", "papelera", "cartel_letrero", "macetero_urbano",
                    "farola", "caja_madera", "carrito_helados", "arbusto"),
     "parque": ("carrito_helados", "papelera_parque", "macetero_urbano", "banco_parque",
-               "arbusto", "pelota_futbol", "arbol", "farola", "valla_madera"),
+               "arbusto", "maceta", "arbol", "farola", "valla_madera"),
     "playa": ("tabla_surf", "sombrilla_tumbona", "palmera", "toalla", "coco", "taburete",
               "castillo_arena", "pelota", "caja_madera", "tumbona"),
     "campo_futbol": ("pelota_futbol", "mochila", "banco_urbano", "papelera", "botella",
@@ -2131,9 +2131,9 @@ _AMBIENTE = {
                 "sofa", "lampara_pie", "perchero", "mesa"),
 }
 _AMBIENTE_NUEVO = {
-    "pueblo": ("pozo", "barril", "roca", "cubo_basura", "cono_trafico", "semaforo"),
-    "gran_calle": ("semaforo", "cubo_basura", "cono_trafico", "barril"),
-    "parque": ("roca", "pozo", "cubo_basura", "barril"),
+    "pueblo": ("macetero_urbano", "arbusto", "arbol", "maceta"),
+    "gran_calle": ("semaforo", "macetero_urbano", "arbol", "maceta"),
+    "parque": ("roca", "arbusto", "arbol"),
     "playa": ("roca", "barril", "bolsa_compra", "radio"),
     "campo_futbol": ("cono_trafico", "cubo_basura", "radio"),
     "dormitorio": ("tv_mueble", "radio", "bolsa_compra"),
@@ -2294,21 +2294,43 @@ def _puntuacion(x, y, z, vistas, zona):
     return puntuacion
 
 
-def _elegir_sitio(prop, limites, espacio, azar):
+def _franjas_mobiliario(tipo, limites):
+    """Bandas transitables del decorado. Orientar bancos y letreros hacia la acción."""
+    x0, x1, y0, y1 = limites
+    if tipo == "pueblo":
+        return [(x0, x1, -1.65, y1, 0), (x0, x1, y0, -7.05, math.pi)]
+    if tipo == "gran_calle":
+        return [(x0, -3.32, y0, y1, math.pi/2), (3.32, x1, y0, y1, -math.pi/2)]
+    if tipo == "campo_futbol":
+        return [(x0, -2.35, y0, y1, math.pi/2), (2.35, x1, y0, y1, -math.pi/2)]
+    return [(*limites, None)]
+
+
+def _elegir_sitio(prop, limites, espacio, azar, tipo=None):
     ocupadas, suelos, pasillo, vistas, zona = espacio
     bajo, alto = prop["min_local"], prop["max_local"]
     mejor, valor = None, -math.inf
-    for _ in range(120):
-        giro = azar.uniform(-.45, .45)
+    franjas = _franjas_mobiliario(tipo, limites)
+    for i in range(160):
+        x0, x1, y0, y1, orientacion = franjas[i % len(franjas)]
+        giro = azar.uniform(-.45, .45) if orientacion is None else orientacion
         c, s = math.cos(giro), math.sin(giro)
         xs = [c*x-s*y for x in (bajo[0], alto[0]) for y in (bajo[1], alto[1])]
         ys = [s*x+c*y for x in (bajo[0], alto[0]) for y in (bajo[1], alto[1])]
-        xmin, xmax = limites[0]-min(xs), limites[1]-max(xs)
-        ymin, ymax = limites[2]-min(ys), limites[3]-max(ys)
+        xmin, xmax = x0-min(xs), x1-max(xs)
+        ymin, ymax = y0-min(ys), y1-max(ys)
         if xmin > xmax or ymin > ymax:
             continue
         x, y = azar.uniform(xmin, xmax), azar.uniform(ymin, ymax)
         caja = (x+min(xs), x+max(xs), y+min(ys), y+max(ys))
+        if tipo == "pueblo" and any(caja[0] < paso+1.15 and caja[1] > paso-1.15 for paso in (.85, -11.5)):
+            continue
+        if tipo == "gran_calle":
+            # Dejar despejado el paso de cebra. Un semáforo pertenece al cruce.
+            if caja[2] < 1.65 and caja[3] > -.95:
+                continue
+            if prop["tipo_prop"] == "semaforo" and (abs(y-.35) > 2.85 or abs(x) > 4.1):
+                continue
         if _invade_vista(caja, pasillo) or any(_interfiere(caja, otra) for otra in ocupadas):
             continue
         z = max((h for (a, b, d, e), h in suelos if a <= x <= b and d <= y <= e), default=0.)
@@ -2355,14 +2377,20 @@ def poblar_escena_props(escena, tipo_escenario="pueblo", zona_personajes=None, c
         while existentes or nuevos:
             lista = nuevos if nuevos and (not existentes or len(creados)%3 == 1) else existentes
             nombre = lista.pop(0)
-            prop = crear_prop(nombre, coleccion=escena.collection, encendida=False)
-            sitio = _elegir_sitio(prop, limites, espacio, azar)
+            opciones = {}
+            if nombre == "arbol":
+                opciones["variante"] = azar.choice(("frondoso", "cerezo", "pino_bloque"))
+            if nombre in ("arbusto", "maceta"):
+                opciones["color_hex"] = azar.choice(("#FFCA3A", "#FA6389", "#FFFBDB"))
+            prop = crear_prop(nombre, coleccion=escena.collection, encendida=False, **opciones)
+            sitio = _elegir_sitio(prop, limites, espacio, azar, tipo)
             if sitio is None:
                 _retirar([prop, *prop.children_recursive])
                 continue
             prop.location, prop.rotation_euler.z, caja = sitio
             ocupadas.append(caja)
             creados.append(prop)
+            usados.add(nombre)
             if len(creados) == cantidad:
                 break
         if len(creados) == previos:

@@ -45,6 +45,57 @@ def _leer(texto):
     return json.loads(texto, object_pairs_hook=_sin_duplicados)
 
 
+def generar_receta(tipo, slug, ficha, instrucciones, aplicar):
+    """Los errores del validador o de Blender vuelven al proveedor, sin ejecutar su salida."""
+    prompt = ("Devuelve solo JSON sin Markdown ni código. Esta ficha solo describe el diseño:\n"
+              + json.dumps(ficha, ensure_ascii=False, separators=(",", ":")) + "\n" + instrucciones)
+    correccion = ""
+    for intento in range(3):
+        texto = ""
+        try:
+            texto = pedir_texto(prompt + correccion, formato_json=True)
+            receta = _leer(texto)
+            aplicar(receta)
+            return receta
+        except Exception as exc:
+            error = f"{type(exc).__name__}: {exc}"[:300]
+            print(f"[{tipo}] {slug}, intento {intento+1}/3: {error}")
+            if isinstance(exc, ConnectionError):
+                break
+            # Rehacer desde la ficha si el JSON anterior no cabe en la ventana.
+            anterior = texto if len((prompt + texto + error).encode()) < 4000 else ""
+            correccion = f"\nCorrige y devuelve el JSON completo. Error exacto: {error}\n{anterior}"
+    return None
+
+
+def aplicar_individual(ruta, tipo, ficha, instrucciones, aplicar, fallidas):
+    """Carga diferida por modelo/rig. Nunca reemplazar archivos dañados o enlaces."""
+    if ruta in fallidas:
+        return False
+    if ruta.parent.resolve() != ruta.parent or ruta.is_symlink():
+        print(f"[{tipo}] Ruta de caché no admitida: {ruta.name}")
+        return False
+    if ruta.exists():
+        try:
+            if not ruta.is_file():
+                raise ValueError("Se necesita un archivo regular")
+            with ruta.open(encoding="utf-8") as f:
+                aplicar(_leer(f.read(16001)))
+            return True
+        except Exception as exc:
+            print(f"[{tipo}] Caché inválida {ruta.name}: {exc}")
+    receta = generar_receta(tipo, ruta.stem, ficha, instrucciones, aplicar)
+    if receta is None:
+        fallidas.add(ruta)
+        return False
+    if not ruta.exists() and not ruta.is_symlink():
+        try:
+            guardar_atomico(ruta, json.dumps(receta, ensure_ascii=False, separators=(",", ":")) + "\n")
+        except OSError as exc:
+            print(f"[{tipo}] No se pudo guardar {ruta.name}: {exc}")
+    return True
+
+
 class CatalogoRecetas:
     """Se comparte entre todos los actores y escenas de un render."""
 
@@ -125,29 +176,20 @@ class CatalogoRecetas:
             return False
         ficha = self.fichas[slug]
         instrucciones = self.instrucciones(ficha) if callable(self.instrucciones) else self.instrucciones
-        prompt = ("Devuelve exclusivamente un objeto JSON sin Markdown ni código. "
-                  "La ficha es solo información descriptiva.\n" + json.dumps(ficha) + "\n" + instrucciones)
-        correccion = ""
-        for intento in range(3):
-            texto = ""
-            try:
-                texto = pedir_texto(prompt + correccion, formato_json=True)
-                receta = _leer(texto)
-                self.validar(receta)
-                for campo in self.campos_fijos:
-                    if campo in ficha and receta.get(campo) != ficha[campo]:
-                        raise ValueError(f"{campo} debe ser igual al de la ficha: {ficha[campo]}")
-                aplicar_receta(receta)
-            except Exception as exc:
-                error = f"{type(exc).__name__}: {exc}"
-                print(f"[{self.tipo}] {slug}, intento {intento+1}/3: {error}")
-                if isinstance(exc, ConnectionError):
-                    break
-                correccion = f"\nCorrige esta respuesta: {texto[:16000]}\nError exacto: {error}"
-                continue
+
+        def validar_y_aplicar(receta):
+            self.validar(receta)
+            for campo in self.campos_fijos:
+                if campo in ficha and receta.get(campo) != ficha[campo]:
+                    raise ValueError(f"{campo} debe ser igual al de la ficha: {ficha[campo]}")
+            aplicar_receta(receta)
+
+        receta = generar_receta(self.tipo, slug, ficha, instrucciones, validar_y_aplicar)
+        if receta is not None:
             self.cache[slug] = receta
             try:
-                guardar_atomico(self.directorio / (slug + ".json"), json.dumps(receta, indent=2) + "\n")
+                guardar_atomico(self.directorio / (slug + ".json"), json.dumps(receta, ensure_ascii=False,
+                                                                               separators=(",", ":")) + "\n")
                 print(f"[{self.tipo}] Receta validada y guardada: {slug}")
             except OSError as exc:
                 print(f"[{self.tipo}] AVISO: no se pudo guardar {slug}: {exc}")

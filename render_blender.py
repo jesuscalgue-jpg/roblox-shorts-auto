@@ -33,10 +33,11 @@ if DIR_PROYECTO not in sys.path:
 from assets.accesorios import aplicar_accesorio, listar_accesorios, quitar_accesorios
 from assets.generador_modelos import catalogo_modelos, crear_prop_generado, slug_valido, vincular_props
 from assets.generador_animaciones import catalogo_animaciones
+from assets.solicitudes import completar_fichas
 from assets.eventos_visuales import fotograma, preparar_eventos
 from assets.efectos_visuales import coreografiar_eventos, terminar_eventos, tramo_evento
 from assets.generador_expresiones import catalogo_expresiones
-from assets.generador_escenarios import RESPALDOS, catalogo_escenarios
+from assets.generador_escenarios import RESPALDOS, ambiente_escenario, catalogo_escenarios, receta_local
 from assets.generador_ropa import ATUENDOS, aplicar_ropa, catalogo_ropa
 from assets.generador_accesorios import (
     SLOTS, aplicar_accesorio_generado, catalogo_accesorios, seleccionar_accesorios,
@@ -48,7 +49,10 @@ from assets.animaciones import (
     refinar_accion_clasica, suavizar_curvas,
 )
 from assets.sfx import HUSH, actores_hush, evento_escena
-from assets.camara import animar_trayectoria, dirigir_escenas, movimiento_escena, posicionar_camara_segura
+from assets.camara import (
+    MAX_PLANOS_ALTOS, PLANOS_ALTOS, animar_trayectoria, colision_tramo_manual, dirigir_escenas,
+    es_plano_alto, movimiento_escena, posicionar_camara_segura,
+)
 from assets.expresiones import aplicar_expresion, listar_expresiones
 from assets.nino import crear_nino
 from assets.pelos import aplicar_pelo, COLORES_PELO, PEINADOS_SOLO_ADULTOS
@@ -2253,10 +2257,10 @@ def construir_escenario_tienda():
 
 CAMARAS_PUEBLO = {
     "plano_general": {
-        "posicion": (0.45, -10.80, 2.95),
-        "objetivo": (0.45, 1.90, 1.52),
-        "lens": 24.0,
-        "peso_enfoque": 0.30,
+        "posicion": (0.45, -8.40, 1.68),
+        "objetivo": (0.45, 1.40, 1.48),
+        "lens": 25.0,
+        "peso_enfoque": 0.42,
     },
     "entrada": {
         "posicion": (-2.45, -6.50, 1.72),
@@ -2299,10 +2303,10 @@ LIMITES_CAMARA_TIENDA = {
 
 CAMARAS_TIENDA = {
     "plano_general": {
-        "posicion": (0.45, -7.25, 2.28),
-        "objetivo": (0.50, 0.65, 1.50),
-        "lens": 24.5,
-        "peso_enfoque": 0.35,
+        "posicion": (0.45, -6.65, 1.64),
+        "objetivo": (0.50, 0.55, 1.46),
+        "lens": 25.5,
+        "peso_enfoque": 0.44,
     },
     "entrada": {
         "posicion": (-0.65, -7.15, 1.68),
@@ -2339,6 +2343,8 @@ CAMARAS_TIENDA = {
 
 def completar_barrio(calle):
     """Amplía también las casas modulares de gran_calle sin cambiar su constructor."""
+    from assets.escenarios.modular import detallar_casa
+
     bpy.context.view_layer.update()
     for raiz in list(bpy.context.scene.objects):
         if not (raiz.name.startswith("Casa_") and raiz.name.endswith("_Root")):
@@ -2362,6 +2368,7 @@ def completar_barrio(calle):
                     copia.location.z += 1.26 * escala
                     raiz.users_collection[0].objects.link(copia)
         # Puertas de ~2.4 y fachadas de ~6.7 más la cubierta.
+        detallar_casa(raiz, escala)
         raiz.scale = (1.55, 1.56, 1.94)
 
     col = bpy.data.collections.new("Barrio_Fondo")
@@ -2406,8 +2413,8 @@ def _construir_receta_escenario(receta):
     try:
         construir_modular(receta)
         p = receta["paleta"]
-        brillo = {"dia": 1.42, "atardecer": 1.08, "noche": .72}[receta["momento_dia"]]
-        configurar_cielo_gradiente([(0, p["horizonte"]), (1, p["cielo"])], z_max=.4, intensidad=brillo)
+        brillo = {"dia": .92, "atardecer": .9, "noche": .72}[receta["momento_dia"]]
+        configurar_cielo_gradiente([(0, p["horizonte"]), (1, p["cielo"])], z_max=.63, intensidad=brillo)
         configurar_iluminacion(receta["tipo"], receta)
         bpy.context.view_layer.update()
     except Exception:
@@ -2444,10 +2451,9 @@ def construir_escenario(nombre_escenario, frame_fin=72, lugares=None):
         salida.setdefault("objetos", {})
         salida["waypoints"] = WAYPOINTS_POR_ESCENARIO.get(canon, {})
         obstaculos = list(OBSTACULOS_2D_POR_ESCENARIO.get(canon, []))
-        if canon in ("pueblo", "gran_calle"):
+        if canon in ("pueblo", "gran_calle", "parque", "playa", "campo_futbol"):
             bpy.context.view_layer.update()
-            # Las tablas de estas calles están vacías. Proyectar el mobiliario
-            # hasta la altura de la cabeza, excluyendo calzada y aceras.
+            # Proyectar el mobiliario hasta la altura de la cabeza, excluyendo el suelo.
             for obj in bpy.context.scene.objects:
                 if obj.type != "MESH" or obj.hide_render:
                     continue
@@ -2462,9 +2468,30 @@ def construir_escenario(nombre_escenario, frame_fin=72, lugares=None):
         datos = lugares.datos(nombre_pedido)
         if datos:
             tipo = datos["tipo"]
-            if lugares.aplicar(nombre_pedido, _construir_receta_escenario):
+            tema = None
+
+            def montar(receta):
+                nonlocal tema
+                tema = ambiente_escenario(receta, nombre_pedido, datos.get("descripcion", ""))
+                if "descripcion" in datos and tema != ambiente_escenario(receta, nombre_pedido):
+                    # Conservar en la caché un tema deducido únicamente de la descripción.
+                    receta["ambiente"] = tema
+                _construir_receta_escenario(dict(receta, ambiente=tema))
+
+            construido = lugares.aplicar(nombre_pedido, montar)
+            if not construido and "descripcion" in datos:
+                local = receta_local(datos)
+                if local:
+                    try:
+                        montar(local)
+                        construido = True
+                        print(f"[escenarios] Receta local de {tema} para {nombre_pedido}")
+                    except (ValueError, RuntimeError) as exc:
+                        print(f"[escenarios] Fallo de la receta local: {exc}")
+            if construido:
                 return tipo, nombre_pedido, _enriquecer_info(PLANTA_MODULAR, {
                     "planta": PLANTA_MODULAR,
+                    "ambiente": tema,
                     "modo_luz": tipo,
                     "camaras": {k: v for k, v in CAMARAS_PUEBLO.items() if k != "paso_cebra"},
                     "limites_camara": {"x": (-6, 6), "y_min": -13, "y_max": 5, "z_max": 6},
@@ -4401,130 +4428,56 @@ PUNTOS_VECINOS_POR_ESCENARIO_DEFECTO = {
 
 
 def resolver_vecinos_escena(escena_cfg, info_escenario, esc_canonico="pueblo"):
-    """
-    Construye la lista de personajes secundarios ('vecinos') a partir del guion
-    combinándola con los puntos de acera/puerta/plaza predefinidos del escenario
-    (gran_calle, pueblo, parque, playa, campo_futbol o cualquier escenario con límites seguros).
-    """
-    principales = escena_cfg.get("personajes") or []
-    exterior = (esc_canonico in (*PUNTOS_VECINOS_POR_ESCENARIO_DEFECTO, "gran_calle")
-                or (esc_canonico == PLANTA_MODULAR and info_escenario.get("modo_luz") == "exterior"))
-    colectiva = "todo el pueblo" in str(escena_cfg.get("texto", "")).lower()
-    minimo = max(8, 12 - len(principales)) if exterior or colectiva else 0
-    pedido = escena_cfg.get("vecinos", escena_cfg.get("cantidad_vecinos"))
-    if pedido is False:
-        return []
-    fichas = [p for p in pedido if isinstance(p, dict)] if isinstance(pedido, list) else []
-    cantidad = max(minimo, len(fichas))
-    if isinstance(pedido, list) and isinstance(escena_cfg.get("cantidad_vecinos"), (int, float)):
-        cantidad = max(cantidad, int(escena_cfg["cantidad_vecinos"]))
-    if pedido is True:
-        cantidad = max(4, cantidad)
-    elif isinstance(pedido, (int, float)):
-        cantidad = max(cantidad, int(pedido))
-    if not cantidad:
-        return []
+    from assets.vecinos import planificar_vecinos
+    plantillas = (info_escenario.get("puntos_vecinos")
+                  or PUNTOS_VECINOS_POR_ESCENARIO_DEFECTO.get(esc_canonico) or [])
+    alto = es_plano_alto(escena_cfg.get("tipo_plano")) or bool(escena_cfg.get("_plano_alto_unico"))
+    return planificar_vecinos(escena_cfg, info_escenario, esc_canonico, plantillas, alto)
 
-    plantillas = (
-        info_escenario.get("puntos_vecinos")
-        or PUNTOS_VECINOS_POR_ESCENARIO_DEFECTO.get(esc_canonico)
-        or []
-    )
-    if not plantillas:
-        # Generar plantillas seguras en los bordes de los waypoints del escenario si se pidieron vecinos en otro escenario
-        wps = list((info_escenario.get("waypoints") or {}).items())
-        paletas_fb = (
-            ("#F4C99E", "#EC4899", "#1E3A8A", "#7C2D12"),
-            ("#E0AC69", "#0EA5E9", "#334155", "#111827"),
-            ("#F1C27D", "#10B981", "#1F2937", "#4A2C11"),
-            ("#FFDBAC", "#8B5CF6", "#0F172A", "#B45309"),
-            ("#D2996C", "#F97316", "#1E293B", "#292524"),
-            ("#F4C99E", "#EAB308", "#1E3A8A", "#5C3A21"),
-        )
-        preferidos = [c for k, c in wps if k not in ("centro",)] or [c for _, c in wps] or [[-2.4, 1.2, 0.0], [2.4, 1.2, 0.0]]
-        for idx_fb in range(6):
-            base_c = preferidos[idx_fb % len(preferidos)]
-            piel, cam, pant, pelo_c = paletas_fb[idx_fb % len(paletas_fb)]
-            dx_fb = (-0.55 if idx_fb % 2 == 0 else 0.55) * (1 + (idx_fb // 2) * 0.35)
-            plantillas.append(
-                {
-                    "nombre": f"vecino_{idx_fb + 1}",
-                    "posicion": [round(float(base_c[0]) + dx_fb, 2), round(float(base_c[1]), 2), float(base_c[2])],
-                    "rotacion_z": -45.0 if base_c[0] < 0 else 45.0,
-                    "accion": ("mirar_lados", "hablar", "saludar", "gesticular", "idle", "cruzar_brazos")[idx_fb % 6],
-                    "emocion": ("sorprendido", "neutral", "feliz", "sorprendido", "neutral", "sorprendido")[idx_fb % 6],
-                    "pelo": True,
-                    "accesorio": None,
-                    "materiales": {
-                        "mat_piel": piel,
-                        "mat_camiseta": cam,
-                        "mat_pantalon": pant,
-                        "mat_pelo": pelo_c,
-                    },
-                }
-            )
 
-    from assets.escenarios.metadatos import LIMITES_SUELO_POR_ESCENARIO, resolver_waypoint_escenario
+def _inicio_reaccion(evento, escena, inicio, fin, fps, indice):
+    if not evento:
+        return inicio
+    marca = fotograma(evento, escena, inicio, fin, fps)
+    return min(fin, marca + round(fps*(.045 + .035*(indice%4))))
 
-    xmin, xmax, ymin, ymax = LIMITES_SUELO_POR_ESCENARIO[esc_canonico]
-    ocupados = [resolver_waypoint_escenario(esc_canonico,
-                p.get("waypoint") or p.get("inicio") or p.get("posicion", [0, 0])) for p in principales]
-    conjunto = (escena_cfg.get("tipo_plano") in ("plano_general", "picado")
-                and not escena_cfg.get("eventos_visuales") and cantidad >= 7)
-    centro = tuple(sum(p[j] for p in ocupados)/max(1, len(ocupados)) for j in (0, 1))
-    nombres = {str(p.get("nombre") or p.get("rol")).lower() for p in principales}
-    protegidos = ocupados.copy()
-    for item in (escena_cfg.get("mascotas") or []) + (escena_cfg.get("props_escena") or []):
-        if isinstance(item, dict):
-            protegidos.append(resolver_waypoint_escenario(esc_canonico, item.get("posicion") or item.get("waypoint")))
-    ocupados = protegidos.copy()
-    # Muestreo del punto más alejado sobre filas alternas. Evitar el eje
-    # frontal de cada interlocutor y de los objetos que aparecen en cámara.
-    huecos = []
-    for fila in range(1 + int((ymax - ymin) / 1.65)):
-        y = ymin + fila * 1.65
-        x = xmin + (fila % 2) * 0.9
-        while x <= xmax:
-            huecos.append([round(x, 2), round(y, 2), 0.0])
-            x += 1.8
-    resultado = []
-    for i in range(min(cantidad, 18)):
-        base = plantillas[i % len(plantillas)]
-        ficha = fichas[i] if i < len(fichas) else {}
-        vecino = {**base, **ficha}
-        vecino["materiales"] = {**base.get("materiales", {}), **ficha.get("materiales", {})}
-        if "pelo" not in ficha:
-            vecino["pelo"] = True
-        waypoint = vecino.pop("waypoint", None)
-        inicio = vecino.pop("inicio", None)
-        origen = resolver_waypoint_escenario(esc_canonico, waypoint or inicio or vecino["posicion"])
-        def prioridad(p):
-            libre = all(p[1] > q[1] or abs(p[0]-q[0]) > 1.65 for q in protegidos)
-            distancia = min((math.dist(p[:2], q[:2]) for q in ocupados), default=0)
-            if conjunto and not any(k in ficha for k in ("posicion", "waypoint", "inicio")):
-                # Reservar el pasillo del protagonista y llenar las filas
-                # cercanas antes de dispersar figurantes por todo el pueblo.
-                return libre, -math.hypot((p[0]-centro[0])*1.3, p[1]-centro[1]), distancia
-            return libre, distancia, -math.dist(p[:2], origen[:2])
 
-        candidatos = sorted([origen, *huecos], key=prioridad, reverse=True)
-        for x, y, z in candidatos:
-            if any(x0-.72 < x < x1+.72 and y0-.72 < y < y1+.72
-                   for x0, x1, y0, y1 in info_escenario.get("obstaculos_2d", ())):
-                continue
-            if all(math.hypot(x-q[0], y-q[1]) >= 1.55 for q in ocupados):
-                vecino["posicion"] = [x, y, z]
-                ocupados.append(vecino["posicion"])
-                break
-        else:
-            raise ValueError(f"No hay espacio libre para el vecino {i+1} en {esc_canonico}")
-        nombre = str(vecino.get("nombre") or f"vecino_{i+1}")
-        while nombre.lower() in nombres:
-            nombre = f"{nombre}_{i+1}"
-        vecino["nombre"] = nombre
-        nombres.add(nombre.lower())
-        resultado.append(vecino)
-    return resultado
+def orientar_testigos(instancias, objetivos, inicio, fin, fps):
+    """Seguir el foco ya animado, incluso si se eleva o cambia de lugar."""
+    miradas = []
+    for _, cfg, partes in instancias:
+        info = objetivos.get(cfg.get("_mirar_evento"))
+        if not info:
+            continue
+        blanco = info["partes"]["cabeza"] if info.get("partes") else info["objeto"]
+        if blanco != partes["cabeza"]:
+            miradas.append((partes["root"], partes["cabeza"], blanco))
+    if not miradas:
+        return
+    escena = bpy.context.scene
+    previo = {}
+    paso = math.radians(155)/fps
+    for f in range(inicio, fin+1):
+        escena.frame_set(f)
+        for raiz, cabeza, blanco in miradas:
+            centro = blanco.matrix_world.translation
+            if "max_local" in blanco and "min_local" in blanco:
+                centro = blanco.matrix_world @ ((Vector(blanco["max_local"])+Vector(blanco["min_local"]))* .5)
+            delta = centro - cabeza.matrix_world.translation
+            rumbo, inclinacion = previo.get(raiz, (raiz.rotation_euler.z, 0.))
+            distancia = max(.25, delta.xy.length)
+            deseado = math.atan2(delta.x, -delta.y)
+            giro = (deseado-rumbo+math.pi) % math.tau - math.pi
+            rumbo += max(-paso, min(paso, giro))
+            objetivo = max(-.36, min(.36, -math.atan2(delta.z, distancia)))
+            inclinacion += max(-paso/2, min(paso/2, objetivo-inclinacion))
+            previo[raiz] = rumbo, inclinacion
+            raiz.rotation_euler.z = rumbo
+            raiz.keyframe_insert(data_path="rotation_euler", index=2, frame=f)
+            cabeza.rotation_euler.x += inclinacion
+            cabeza.keyframe_insert(data_path="rotation_euler", index=0, frame=f)
+    suavizar_curvas([o for raiz, cabeza, _ in miradas for o in (raiz, cabeza)], inicio, fin)
+    escena.frame_set(inicio)
 
 
 def planificar_desplazamientos(instancias, objetivos, escenario, info, duracion, fps, principales, gestos=None):
@@ -4675,6 +4628,10 @@ def configurar_iluminacion(modo="exterior", receta=None):
         if momento == "noche":
             fill_energy, fill_color = 370, (1, .68, .47)
             rim_energy, rim_color = 320, (.36, .55, 1)
+            if receta.get("ambiente") in ("bosque", "mistico"):
+                # Sin farolas urbanas, conservar la lectura de las caras en entornos mágicos.
+                fill_energy, fill_color = 760, (1, .84, .74)
+                rim_energy, rim_color = 720, (.45, .68, 1)
         elif momento == "atardecer":
             fill_energy, fill_color = 310, (1, .85, .72)
             rim_energy, rim_color = 370, (1, .48, .19)
@@ -4733,87 +4690,87 @@ def configurar_iluminacion(modo="exterior", receta=None):
 PRESETS_CAMARA_POR_ESCENARIO = {
     "pueblo": {
         "limites": None,
-        "general": {"offset": (0.45, -11.2, 2.95), "lens": 24.0, "z_mirada": 1.50},
-        "medio": {"offset": (-0.25, -6.1, 1.66), "lens": 33.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.45, "z_extra": 0.03, "lens": 47.0},
-        "espalda": {"offset": (0.78, -3.15, 1.08), "lens": 31.0, "z_mirada": 1.68},
+        "general": {"offset": (0.45, -8.4, 1.66), "lens": 25.5, "z_mirada": 1.50},
+        "medio": {"offset": (-0.25, -5.6, 1.54), "lens": 34.0, "z_mirada": 1.54},
+        "primer_plano": {"dist_cara": 2.35, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (0.78, -3.05, 0.92), "lens": 31.5, "z_mirada": 1.66},
     },
     "tienda": {
         "limites": {"x": (-2.65, 3.65), "y_min": -7.40, "y_max": 1.55, "z_max": 3.90},
-        "general": {"offset": (-0.20, -7.35, 2.28), "lens": 24.0, "z_mirada": 1.52},
-        "medio": {"offset": (0.22, -5.65, 1.62), "lens": 32.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.35, "z_extra": 0.02, "lens": 47.0},
-        "espalda": {"offset": (-0.88, -3.05, 0.98), "lens": 31.0, "z_mirada": 1.66},
+        "general": {"offset": (-0.20, -6.65, 1.62), "lens": 25.0, "z_mirada": 1.50},
+        "medio": {"offset": (0.22, -5.35, 1.52), "lens": 33.0, "z_mirada": 1.54},
+        "primer_plano": {"dist_cara": 2.28, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (-0.88, -2.95, 0.88), "lens": 31.5, "z_mirada": 1.64},
     },
     "dormitorio": {
         "limites": {"x": (-2.15, 2.35), "y_min": -6.75, "y_max": 1.95, "z_max": 3.75},
-        "general": {"offset": (0.15, -6.85, 2.16), "lens": 22.5, "z_mirada": 1.46},
-        "medio": {"offset": (-0.18, -5.15, 1.58), "lens": 32.0, "z_mirada": 1.52},
-        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 46.0},
-        "espalda": {"offset": (0.82, -2.90, 0.96), "lens": 31.0, "z_mirada": 1.64},
+        "general": {"offset": (0.15, -6.10, 1.58), "lens": 24.0, "z_mirada": 1.46},
+        "medio": {"offset": (-0.18, -4.90, 1.48), "lens": 33.0, "z_mirada": 1.50},
+        "primer_plano": {"dist_cara": 2.24, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (0.82, -2.80, 0.86), "lens": 31.5, "z_mirada": 1.62},
     },
     "colegio": {
         "limites": {"x": (-2.62, 2.75), "y_min": -7.35, "y_max": 2.35, "z_max": 3.85},
-        "general": {"offset": (-0.25, -7.35, 2.42), "lens": 24.0, "z_mirada": 1.52},
-        "medio": {"offset": (0.20, -5.35, 1.64), "lens": 33.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.35, "z_extra": 0.02, "lens": 47.0},
-        "espalda": {"offset": (-0.80, -3.00, 1.04), "lens": 31.5, "z_mirada": 1.68},
+        "general": {"offset": (-0.25, -6.75, 1.64), "lens": 25.0, "z_mirada": 1.50},
+        "medio": {"offset": (0.20, -5.10, 1.54), "lens": 33.5, "z_mirada": 1.54},
+        "primer_plano": {"dist_cara": 2.28, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (-0.80, -2.90, 0.90), "lens": 32.0, "z_mirada": 1.66},
     },
     "parque": {
         "limites": None,
-        "general": {"offset": (-0.55, -11.4, 3.05), "lens": 24.0, "z_mirada": 1.44},
-        "medio": {"offset": (0.30, -5.95, 1.62), "lens": 33.0, "z_mirada": 1.48},
-        "primer_plano": {"dist_cara": 2.40, "z_extra": 0.02, "lens": 47.0},
-        "espalda": {"offset": (0.80, -3.10, 1.00), "lens": 31.0, "z_mirada": 1.62},
+        "general": {"offset": (-0.55, -8.5, 1.66), "lens": 25.5, "z_mirada": 1.46},
+        "medio": {"offset": (0.30, -5.55, 1.52), "lens": 34.0, "z_mirada": 1.48},
+        "primer_plano": {"dist_cara": 2.32, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (0.80, -3.00, 0.88), "lens": 31.5, "z_mirada": 1.62},
     },
     "hospital": {
         "limites": {"x": (-2.45, 2.55), "y_min": -6.95, "y_max": 2.15, "z_max": 3.80},
-        "general": {"offset": (0.18, -7.05, 2.24), "lens": 23.0, "z_mirada": 1.46},
-        "medio": {"offset": (0.22, -5.75, 1.62), "lens": 29.0, "z_mirada": 1.52},
-        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 46.0},
-        "espalda": {"offset": (-0.82, -2.90, 0.98), "lens": 31.0, "z_mirada": 1.64},
+        "general": {"offset": (0.18, -6.45, 1.60), "lens": 24.5, "z_mirada": 1.46},
+        "medio": {"offset": (0.22, -5.35, 1.52), "lens": 31.0, "z_mirada": 1.50},
+        "primer_plano": {"dist_cara": 2.24, "z_extra": 0.02, "lens": 47.0},
+        "espalda": {"offset": (-0.82, -2.85, 0.88), "lens": 31.5, "z_mirada": 1.64},
     },
     "campo_futbol": {
         "limites": None,
-        "general": {"offset": (3.10, -11.6, 3.85), "lens": 22.5, "z_mirada": 1.28},
-        "medio": {"offset": (-0.35, -6.20, 1.65), "lens": 33.0, "z_mirada": 1.38},
-        "primer_plano": {"dist_cara": 2.45, "z_extra": 0.02, "lens": 47.0},
-        "espalda": {"offset": (0.75, -3.30, 1.20), "lens": 31.0, "z_mirada": 1.45},
+        "general": {"offset": (2.20, -8.8, 1.72), "lens": 25.0, "z_mirada": 1.38},
+        "medio": {"offset": (-0.35, -5.75, 1.52), "lens": 34.0, "z_mirada": 1.40},
+        "primer_plano": {"dist_cara": 2.36, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (0.75, -3.15, 0.94), "lens": 31.5, "z_mirada": 1.52},
     },
     "gran_calle": {
         "limites": None,
-        "general": {"offset": (0.45, -12.6, 3.55), "lens": 22.5, "z_mirada": 1.62},
-        "medio": {"offset": (-0.32, -6.25, 1.68), "lens": 32.5, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.45, "z_extra": 0.03, "lens": 47.0},
-        "espalda": {"offset": (0.82, -3.25, 1.06), "lens": 31.0, "z_mirada": 1.66},
+        "general": {"offset": (0.45, -9.2, 1.70), "lens": 25.0, "z_mirada": 1.56},
+        "medio": {"offset": (-0.32, -5.75, 1.56), "lens": 33.5, "z_mirada": 1.54},
+        "primer_plano": {"dist_cara": 2.36, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (0.82, -3.10, 0.90), "lens": 31.5, "z_mirada": 1.66},
     },
     "banco": {
         "limites": {"x": (-4.35, 4.35), "y_min": -7.85, "y_max": 8.65, "z_max": 5.65},
-        "general": {"offset": (-0.35, -8.2, 2.85), "lens": 22.5, "z_mirada": 1.58},
-        "medio": {"offset": (0.28, -5.75, 1.66), "lens": 32.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.38, "z_extra": 0.02, "lens": 47.0},
-        "espalda": {"offset": (0.82, -3.05, 1.04), "lens": 31.0, "z_mirada": 1.66},
+        "general": {"offset": (-0.35, -7.2, 1.68), "lens": 24.5, "z_mirada": 1.54},
+        "medio": {"offset": (0.28, -5.45, 1.56), "lens": 33.0, "z_mirada": 1.54},
+        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (0.82, -2.95, 0.90), "lens": 31.5, "z_mirada": 1.66},
     },
     "prision": {
         "limites": {"x": (-3.15, 4.15), "y_min": -7.55, "y_max": 12.50, "z_max": 5.45},
-        "general": {"offset": (0.30, -7.8, 2.75), "lens": 22.5, "z_mirada": 1.56},
-        "medio": {"offset": (-0.25, -5.55, 1.64), "lens": 32.0, "z_mirada": 1.54},
-        "primer_plano": {"dist_cara": 2.35, "z_extra": 0.02, "lens": 47.0},
-        "espalda": {"offset": (0.78, -3.00, 1.02), "lens": 31.0, "z_mirada": 1.64},
+        "general": {"offset": (0.30, -6.9, 1.66), "lens": 24.5, "z_mirada": 1.52},
+        "medio": {"offset": (-0.25, -5.25, 1.54), "lens": 33.0, "z_mirada": 1.52},
+        "primer_plano": {"dist_cara": 2.28, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (0.78, -2.90, 0.88), "lens": 31.5, "z_mirada": 1.64},
     },
     "playa": {
         "limites": None,
-        "general": {"offset": (0.55, -10.8, 2.95), "lens": 23.0, "z_mirada": 1.46},
-        "medio": {"offset": (-0.28, -6.05, 1.64), "lens": 33.0, "z_mirada": 1.50},
-        "primer_plano": {"dist_cara": 2.42, "z_extra": 0.02, "lens": 47.0},
-        "espalda": {"offset": (0.80, -3.15, 1.04), "lens": 31.0, "z_mirada": 1.62},
+        "general": {"offset": (0.55, -8.4, 1.66), "lens": 25.0, "z_mirada": 1.46},
+        "medio": {"offset": (-0.28, -5.65, 1.52), "lens": 34.0, "z_mirada": 1.48},
+        "primer_plano": {"dist_cara": 2.34, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (0.80, -3.05, 0.90), "lens": 31.5, "z_mirada": 1.62},
     },
     "mansion": {
         "limites": {"x": (-5.80, 5.80), "y_min": -7.85, "y_max": 8.65, "z_max": 6.45},
-        "general": {"offset": (-0.35, -8.3, 2.85), "lens": 22.5, "z_mirada": 1.68},
-        "medio": {"offset": (0.30, -5.80, 1.66), "lens": 32.0, "z_mirada": 1.56},
-        "primer_plano": {"dist_cara": 2.38, "z_extra": 0.02, "lens": 47.0},
-        "espalda": {"offset": (-0.84, -3.05, 1.04), "lens": 31.0, "z_mirada": 1.66},
+        "general": {"offset": (-0.35, -7.3, 1.70), "lens": 24.5, "z_mirada": 1.60},
+        "medio": {"offset": (0.30, -5.45, 1.56), "lens": 33.0, "z_mirada": 1.54},
+        "primer_plano": {"dist_cara": 2.30, "z_extra": 0.02, "lens": 48.0},
+        "espalda": {"offset": (-0.84, -2.95, 0.90), "lens": 31.5, "z_mirada": 1.66},
     },
 }
 
@@ -5247,26 +5204,44 @@ def _calcular_estado_plano(
     lens_final = lens_base
 
     if mov_norm in ("dolly_in", "dolly_out"):
-        avance = u if mov_norm == "dolly_in" else 1-u
-        cam_pos = _aplicar_limites_sala(cam_pos.lerp(target_pos, .12*avance), limites)
+        avance = u if mov_norm == "dolly_in" else (1.0 - u)
+        lens_final = lens_base * (1.0 + 0.16 * avance)
+        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.28 * avance), limites)
     elif mov_norm == "zoom_in":
-        lens_final = lens_base * (1.0 + 0.28 * u)
-        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.14 * u), limites)
+        lens_final = lens_base * (1.0 + 0.36 * u)
+        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.22 * u), limites)
     elif mov_norm == "zoom_in_suave":
-        lens_final = lens_base * (1.0 + 0.11 * u)
-        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.06 * u), limites)
+        lens_final = lens_base * (1.0 + 0.20 * u)
+        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.12 * u), limites)
     elif mov_norm == "zoom_out":
-        lens_final = lens_base * (1.24 - 0.28 * u)
-        pos_cerca = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.12), limites)
+        lens_final = lens_base * (1.34 - 0.34 * u)
+        pos_cerca = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.22), limites)
         cam_pos = _aplicar_limites_sala(pos_cerca.lerp(cam_pos, u), limites)
     elif mov_norm == "zoom_out_suave":
-        lens_final = lens_base * (1.10 - 0.12 * u)
-        pos_cerca = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.06), limites)
+        lens_final = lens_base * (1.18 - 0.18 * u)
+        pos_cerca = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.12), limites)
         cam_pos = _aplicar_limites_sala(pos_cerca.lerp(cam_pos, u), limites)
     elif mov_norm in ("zoom_dramatico", "zoom_rapido", "punch_in"):
-        subida = min(1., max(0., (u-.28)/.22))
-        rebote = min(1., max(0., (u-.5)/.14))
-        lens_final = lens_base * (1 + .16*subida*subida*(3-2*subida) - .03*rebote*rebote*(3-2*rebote))
+        subida = min(1., max(0., (u - .24) / .20))
+        rebote = min(1., max(0., (u - .46) / .16))
+        snap = subida*subida*(3 - 2*subida)
+        settle = rebote*rebote*(3 - 2*rebote)
+        lens_final = lens_base * (1.0 + 0.34 * snap - 0.05 * settle)
+        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.18 * snap), limites)
+    elif mov_norm == "orbita_suave":
+        radio_xy = Vector((cam_pos.x - target_pos.x, cam_pos.y - target_pos.y, 0.0))
+        if radio_xy.length > 0.25:
+            giro_orb = math.radians(24.0) * (2.0 * u - 1.0) * (1.0 if indice_escena % 2 else -1.0)
+            rot_z = Matrix.Rotation(giro_orb, 3, "Z") @ radio_xy
+            cam_pos = _aplicar_limites_sala(
+                Vector((target_pos.x + rot_z.x, target_pos.y + rot_z.y, cam_pos.z)),
+                limites,
+            )
+            cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.14 * u), limites)
+            lens_final = lens_base * (1.0 + 0.08 * u)
+    elif mov_norm == "dutch_angle":
+        lens_final = lens_base * (1.0 + 0.14 * u)
+        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.18 * u), limites)
     elif mov_norm in ("paneo_rapido", "whip_pan", "barrido"):
         dir_vista = Vector((target_pos.x - cam_pos.x, target_pos.y - cam_pos.y, 0.0))
         if dir_vista.length > 1e-4:
@@ -5274,20 +5249,22 @@ def _calcular_estado_plano(
             derecha = Vector((dir_vista.y, -dir_vista.x, 0.0))
             s_whip = u * u * (3.0 - 2.0 * u)
             s_whip = s_whip * s_whip * (3.0 - 2.0 * s_whip)
-            despl = derecha * (1.45 * (s_whip - 0.5))
+            despl = derecha * (2.15 * (s_whip - 0.5))
             cam_pos = _aplicar_limites_sala(cam_pos + despl, limites)
-    elif mov_norm in ("paneo_der", "paneo_izq", "paneo_der_suave", "paneo_izq_suave"):
+            lens_final = lens_base * (1.0 + 0.10 * math.sin(math.pi * s_whip))
+    elif mov_norm in ("paneo_der", "paneo_izq", "paneo_revelacion", "paneo_der_suave", "paneo_izq_suave"):
         dir_vista = Vector((target_pos.x - cam_pos.x, target_pos.y - cam_pos.y, 0.0))
         if dir_vista.length > 1e-4:
             dir_vista.normalize()
             derecha = Vector((dir_vista.y, -dir_vista.x, 0.0))
-            signo_pan = 1.0 if "der" in mov_norm else -1.0
-            amplitud = 0.34 if mov_norm.endswith("_suave") else 0.62
+            signo_pan = -1.0 if "izq" in mov_norm else 1.0
+            amplitud = 0.58 if mov_norm.endswith("_suave") else 1.05
             s_pan = u * u * (3.0 - 2.0 * u)
             despl = derecha * (signo_pan * amplitud * (s_pan - 0.5))
             cam_pos = _aplicar_limites_sala(cam_pos + despl, limites)
-    elif mov_norm in ("shake", "temblor", "impacto"):
-        lens_final = lens_base * (1.0 + 0.14 * u)
+    elif mov_norm in ("camera_shake", "shake", "temblor", "impacto"):
+        lens_final = lens_base * (1.0 + 0.20 * u)
+        cam_pos = _aplicar_limites_sala(cam_pos.lerp(punto_hacia, 0.14 * u), limites)
 
     return cam_pos, target_pos, lens_final
 
@@ -5469,30 +5446,6 @@ def configurar_camara_dinamica(
         and frame_fin == frame_inicio
     )
 
-    if es_unico_estatico:
-        scene.frame_set(frame_inicio)
-        bpy.context.view_layer.update()
-        p0 = planos[0]
-        c_pos, t_pos, l_val = _calcular_estado_plano(
-            nombre_escenario=nombre_escenario,
-            camaras_esc=camaras_esc,
-            limites=limites,
-            nombre_camara=p0["camara"],
-            nombre_enfoque=p0["enfoque"],
-            movimiento=p0["movimiento"],
-            progreso_mov=0.0,
-            objetivos_enfoque=objetivos_enfoque,
-            personajes_cfg=personajes_cfg,
-            mascotas_cfg=mascotas_cfg,
-            indice_escena=indice_escena,
-            semilla_plano=0,
-            permitir_deriva_fijo=False,
-        )
-        direccion = t_pos-c_pos
-        rot = direccion.to_track_quat("-Z", "Y").to_euler()
-        animar_trayectoria(cam_obj, [frame_inicio], [(c_pos, rot, l_val, direccion.length)])
-        scene.camera = cam_obj
-        return cam_obj
 
     estado_follow = {}
     ruta = []
@@ -5526,7 +5479,7 @@ def configurar_camara_dinamica(
             mascotas_cfg=mascotas_cfg,
             indice_escena=indice_escena,
             semilla_plano=idx_act,
-            permitir_deriva_fijo=True,
+            permitir_deriva_fijo=not es_unico_estatico,
         )
 
         # Modo 'follow' (seguimiento suave acompañando el desplazamiento del personaje desde el ángulo elegido)
@@ -5555,12 +5508,30 @@ def configurar_camara_dinamica(
                 c_pos = st["cam_suave"].copy()
                 t_pos = eval_f[1].copy()
 
+        roll_extra = 0.0
+        if mov_pl == "dutch_angle":
+            signo_roll = 1.0 if (indice_escena + idx_act) % 2 else -1.0
+            s_roll = u_act * u_act * (3.0 - 2.0 * u_act)
+            roll_extra += math.radians(12.5) * signo_roll * (0.45 + 0.55 * s_roll)
+        elif mov_pl in ("paneo_rapido", "whip_pan", "barrido"):
+            s_roll = u_act * u_act * (3.0 - 2.0 * u_act)
+            roll_extra += math.radians(2.8) * math.sin(math.pi * s_roll)
+
         if mov_pl in ("camera_shake", "shake", "temblor", "impacto") or cfg_efectiva.get("shake"):
-            t = (f-pl_act["f_inicio"]-dur_pl//2)/fps
-            if 0 <= t < .35:
-                golpe = .013*math.exp(-11*t)*Vector((math.cos(39*t), 0, -.7*math.cos(46*t)))
+            t_abs = (f - pl_act["f_inicio"]) / fps
+            temblor_cont = Vector((
+                0.022 * math.sin(9.5 * t_abs) + 0.012 * math.cos(17.1 * t_abs),
+                0.010 * math.cos(8.3 * t_abs),
+                0.018 * math.sin(12.4 * t_abs + 0.6),
+            ))
+            c_pos = _aplicar_limites_sala(c_pos + temblor_cont, limites)
+            roll_extra += math.radians(1.9 * math.sin(8.9 * t_abs) + 0.9 * math.cos(15.4 * t_abs))
+            t = (f - pl_act["f_inicio"] - dur_pl // 2) / fps
+            if 0 <= t < .55:
+                golpe = .048 * math.exp(-6.5 * t) * Vector((math.cos(34 * t), 0, -.8 * math.cos(41 * t)))
                 c_pos = _aplicar_limites_sala(c_pos + golpe, limites)
-                t_pos += golpe
+                t_pos += golpe * 0.65
+                roll_extra += math.radians(2.6) * math.exp(-6.5 * t) * math.cos(33 * t)
 
         # Si estamos dentro de la ventana de transición suave desde el plano anterior, interpolar con smoothstep
         if ruta and idx_act > 0 and pl_act["transicion"] == "suave" and pl_act["frames_trans"] > 0:
@@ -5576,27 +5547,39 @@ def configurar_camara_dinamica(
                 l_val = l_prev + (l_val - l_prev) * s_t
 
         direccion = t_pos-c_pos
-        if ruta and f-1 not in frames_previos_corte:
-            previo = ruta[-1][0]
-            tramo = c_pos-previo
-            if tramo.length > 1e-6 and scene.ray_cast(
-                    bpy.context.evaluated_depsgraph_get(), previo, tramo.normalized(), distance=tramo.length)[0]:
-                # Si el travelling manual cruza geometría, sustituir la toma
-                # completa por un recorrido medido, sin saltar al otro lado.
-                partes = []
-                for plano in planos:
-                    info = objetivos_enfoque.get(plano["enfoque"], {})
-                    if "partes" in info and info["partes"] not in partes:
-                        partes.append(info["partes"])
-                if not partes:
-                    partes = [v["partes"] for v in objetivos_enfoque.values() if "partes" in v][:1]
-                if partes:
-                    scene.timeline_markers.clear()
-                    bpy.data.objects.remove(cam_obj, do_unlink=True)
-                    configurar_plano_seguro(cfg_efectiva, partes, objetivos_enfoque, frame_inicio, frame_fin,
-                                            limites, indice_escena)
-                    return scene.camera
-        rot = direccion.to_track_quat("-Z", "Y").to_euler()
+        continuo = bool(ruta) and f-1 not in frames_previos_corte
+        previo = ruta[-1][0] if continuo else c_pos
+        lente = min(l_val, ruta[-1][2]) if continuo else l_val
+        if colision_tramo_manual(scene, cam_data, previo, c_pos, lente):
+            # Si el volumen de la cámara toca geometría, sustituir la toma
+            # completa por un recorrido medido, sin saltar al otro lado.
+            partes = []
+            for plano in planos:
+                info = objetivos_enfoque.get(plano["enfoque"], {})
+                if "partes" in info and info["partes"] not in partes:
+                    partes.append(info["partes"])
+            if not partes:
+                partes = [v["partes"] for v in objetivos_enfoque.values() if "partes" in v][:1]
+            if partes or cfg_efectiva.get("objetivo_camara") in objetivos_enfoque:
+                scene.timeline_markers.clear()
+                bpy.data.objects.remove(cam_obj, do_unlink=True)
+                configurar_plano_seguro(cfg_efectiva, partes, objetivos_enfoque, frame_inicio, frame_fin,
+                                        limites, indice_escena)
+                return scene.camera
+            # Vista de establecimiento sin reparto ni objetivo nombrado.
+            for desplazamiento in (0, -2, 2):
+                alternativa = _aplicar_limites_sala(Vector((desplazamiento, -4, 1.5)), limites)
+                if not colision_tramo_manual(scene, cam_data, previo if continuo else alternativa,
+                                             alternativa, lente):
+                    c_pos = alternativa
+                    direccion = t_pos-c_pos
+                    break
+            else:
+                raise RuntimeError(f"No se encontró un tramo de cámara seguro en el fotograma {f}")
+        mat_rot = direccion.to_track_quat("-Z", "Y").to_matrix()
+        if abs(roll_extra) > 1e-6:
+            mat_rot @= Matrix.Rotation(roll_extra, 3, "Z")
+        rot = mat_rot.to_euler()
         ruta.append((c_pos, rot, l_val, direccion.length))
 
     animar_trayectoria(cam_obj, range(frame_inicio, frame_fin+1), ruta)
@@ -5871,6 +5854,16 @@ def despejar_props_guion(props, actores, escenario, inicio, fin):
             ocupados.append((punto, radio))
             break
         else:
+            if objeto.get("generado"):
+                # Priorizar separación incluso cuando el radio de una criatura excede el decorado.
+                def holgura(punto):
+                    personas = min((punto - p).length - 1 for p in recorrido)
+                    return min([personas, *((punto - p).length - r for p, r in ocupados)])
+                mejor = max(candidatos, key=holgura)
+                objeto.location.xy = mejor
+                ocupados.append((mejor, radio))
+                print(f"[Props] {objeto.name} se conserva en el punto de mayor separación.")
+                continue
             print(f"[Props] Sin waypoint libre para {objeto.name}, se omite del plano.")
             for pieza in objeto.children_recursive:
                 pieza.hide_render = True
@@ -5960,35 +5953,64 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin, limites=None, 
     if not cfg.get("tipo_plano") or not cfg.get("objetivo_camara"):
         dirigir_escenas([cfg])
     plano = cfg["tipo_plano"]
+    es_alto_unico = bool(cfg.get("_plano_alto_unico")) and es_plano_alto(plano)
+    if es_plano_alto(plano) and not es_alto_unico:
+        plano = "contrapicado" if indice % 2 == 0 else "plano_accion_3_4"
     datos.clip_end = 350
-    if plano == "plano_general" and len(actores) >= 8:
-        datos.lens = 22
+    if es_alto_unico and len(actores) >= 6:
+        datos.lens = 24
     foco = objetivos.get(cfg["objetivo_camara"], {})
     sujeto = foco.get("partes") or ({"root": foco["objeto"]} if "objeto" in foco else actores[0])
-    conversacion = bool(cfg.get("conversacion_entre"))
+    conversacion = bool(cfg.get("conversacion_entre") or (cfg.get("tipo_voz") == "personaje" and len(actores) >= 2))
     fps = escena.render.fps / escena.render.fps_base
     protagonistas, props, acentos, impactos = _accion_camara(cfg, objetivos, inicio, fin, fps)
-    if "objeto" in foco and not acentos:
+    for entidad in objetivos.values():
+        objeto = entidad.get("objeto")
+        if objeto and objeto.get("generado") and objeto not in props:
+            props.append(objeto)
+    if "objeto" in foco and foco["objeto"] not in props and not acentos:
         props.append(foco["objeto"])
+    # Incorporar también props importantes de historia cercanos al sujeto (no el mobiliario de relleno)
+    if not es_alto_unico and not conversacion and "partes" in foco:
+        pos_sujeto = foco["partes"]["root"].location.xy
+        if foco["partes"].get("prop_objeto") is not None and foco["partes"]["prop_objeto"] not in props:
+            props.append(foco["partes"]["prop_objeto"])
+        for info_obj in objetivos.values():
+            if info_obj.get("tipo") != "objeto":
+                continue
+            obj_cand = info_obj["objeto"]
+            if obj_cand.get("_fallback") or not obj_cand.get("tipo_prop") or obj_cand in props:
+                continue
+            if (obj_cand.matrix_world.translation.xy - pos_sujeto).length <= 3.6:
+                props.append(obj_cand)
+                break
     # En la mano el objeto ya pertenece al árbol del actor. En el suelo o tras
     # soltarlo se mide como otra familia, incluso si cambia de padre por constraint.
     for actor in actores:
         if actor.get("prop_objeto") in props and actor not in protagonistas:
             protagonistas.append(actor)
-    if props and acentos and not protagonistas and actores:
+    if props and (acentos or any(o.get("clase") == "criatura" for o in props)) and not protagonistas and actores:
         protagonistas.append(sujeto if "partes" in foco else actores[0])
     if protagonistas:
         actores = protagonistas
         sujeto = actores[0]
-        if plano not in ("espalda", "picado", "contrapicado"):
-            plano = "interaccion" if props else "plano_entero"
-    elif plano in ("primer_plano", "detalle", "plano_entero", "espalda", "contrapicado") or foco.get("tipo") in ("objeto", "mascota"):
+        if plano not in ("espalda", "contrapicado", "plano_contrapicado"):
+            plano = "interaccion" if props else ("plano_americano" if plano == "plano_americano" else "plano_entero")
+    elif es_alto_unico:
+        # En el único plano alto permitido, encuadrar el núcleo poblado alrededor del protagonista
+        # para mostrar personajes, vecinos y decoración sin abrir a descampados lejanos.
+        pos_base = sujeto["root"].location.xy
+        cercanos = [a for a in actores if (a["root"].location.xy - pos_base).length <= 7.8]
+        actores = cercanos if len(cercanos) >= 4 else actores[:10]
+    elif (plano in ("primer_plano", "detalle", "plano_entero", "espalda", "contrapicado",
+                    "plano_contrapicado", "plano_accion_3_4", "plano_americano", "plano_medio_amplio")
+          or foco.get("tipo") in ("objeto", "mascota")):
         actores = [sujeto]
     elif plano == "plano_medio":
         actores = [sujeto] + [a for a in actores if a is not sujeto][:1]
-        if conversacion:
+        if conversacion and len(actores) >= 2:
             plano = "dialogo"
-    multitud = len(actores) >= 8 and plano in ("plano_general", "picado")
+    multitud = es_alto_unico and len(actores) >= 6
     if multitud and plano == "plano_general":
         plano = "multitud"
     movimiento = movimiento_escena(cfg)
@@ -6181,7 +6203,7 @@ def aplicar_fallback_variedad_escena(escena_cfg, esc_canonico, indice_escena, ge
         sin_acc_modular = (not isinstance(acc_lista, list)) or len(acc_lista) == 0
         sin_acc_legado = not p.get("accesorio") and not p.get("usar_gorra") and not p.get("gorra")
         if sin_acc_modular and sin_acc_legado and not (p.get("atuendo") or p.get("ropa")):
-            p["accesorios"] = _elegir_accesorios_fallback(nombre_p, es_nino, p_idx, indice_escena)
+            p["accesorios"] = _elegir_accesorios_fallback(nombre_p, es_nino, 0, _hash_estable(nombre_p))
             detalles["accesorios"].append((nombre_p, [a["nombre"] for a in p["accesorios"]]))
 
         # Fallback de expresion suave y variada
@@ -6231,7 +6253,10 @@ def aplicar_fallback_variedad_escena(escena_cfg, esc_canonico, indice_escena, ge
         or copia_escena.get("objetos_escena")
         or copia_escena.get("props")
     )
-    if esc_canonico != PLANTA_MODULAR and not (isinstance(props_existentes, list) and props_existentes):
+    if (esc_canonico not in (PLANTA_MODULAR, "pueblo", "gran_calle", "parque", "playa", "campo_futbol")
+            and not copia_escena.get("eventos_visuales")
+            and not any(p.get("prop_mano") for p in personajes_out)
+            and not (isinstance(props_existentes, list) and props_existentes)):
         from assets.escenarios.metadatos import WAYPOINTS_POR_ESCENARIO
 
         pool_props = [
@@ -6251,7 +6276,7 @@ def aplicar_fallback_variedad_escena(escena_cfg, esc_canonico, indice_escena, ge
             tipo_pr = pool_props[(indice_escena + k) % len(pool_props)]
             wp_pr = wps_libres[(indice_escena + k) % len(wps_libres)]
             rot_pr = float(((indice_escena * 17 + k * 45) % 90) - 45)
-            props_generados.append({"tipo": tipo_pr, "waypoint": wp_pr, "rotacion_z": rot_pr})
+            props_generados.append({"tipo": tipo_pr, "waypoint": wp_pr, "rotacion_z": rot_pr, "_fallback": True})
         if props_generados:
             copia_escena["props_escena"] = props_generados
             detalles["props_escena"] = props_generados
@@ -6284,12 +6309,13 @@ def renderizar_guion():
         guion = json.load(f)
     cabecera = guion if isinstance(guion, dict) else {}
     escenas = cabecera.get("escenas", guion)
+    cabecera = completar_fichas(escenas, cabecera)
     gestos = catalogo_animaciones(escenas, cabecera)
     caras = catalogo_expresiones(escenas, cabecera)
     lugares = catalogo_escenarios(escenas, cabecera)
     ropa = catalogo_ropa(escenas, cabecera)
     vestibles = catalogo_accesorios(escenas, cabecera)
-    modelos = catalogo_modelos(escenas)
+    modelos = catalogo_modelos(escenas, cabecera)
     for escena in escenas:
         vincular_props(escena)
         if not escena.get("eventos_visuales") and isinstance(escena.get("evento_visual"), dict):
@@ -6311,6 +6337,9 @@ def renderizar_guion():
         output_dir = os.path.join(dir_proyecto, "output")
     os.makedirs(output_dir, exist_ok=True)
 
+    if not escenas:
+        raise RuntimeError("Guion sin escenas para renderizar")
+
     # Limpiar clips previos solo en modo vídeo completo
     if frame_unico is None:
         for clip_viejo in glob.glob(os.path.join(output_dir, "escena_*.mp4")):
@@ -6318,7 +6347,34 @@ def renderizar_guion():
         for tmp_viejo in glob.glob(os.path.join(output_dir, "_tmp_escena_*.mp4")):
             os.remove(tmp_viejo)
 
+    planos_altos_usados = 0
     for idx, escena_cfg in enumerate(escenas, start=1):
+        # Salvaguarda global en producción: nunca permitir más de MAX_PLANOS_ALTOS (1) plano alto por vídeo
+        pide_alto_esc = (
+            es_plano_alto(escena_cfg.get("tipo_plano"))
+            or es_plano_alto(escena_cfg.get("camara"))
+            or bool(escena_cfg.get("_plano_alto_unico"))
+            or any(
+                isinstance(pl, dict) and es_plano_alto(pl.get("camara") or pl.get("punto_vista") or pl.get("angulo"))
+                for pl in (escena_cfg.get("planos_camara") or escena_cfg.get("secuencia_camaras") or ())
+            )
+        )
+        if pide_alto_esc:
+            if planos_altos_usados < MAX_PLANOS_ALTOS and not escena_cfg.get("eventos_visuales"):
+                planos_altos_usados += 1
+                escena_cfg["_plano_alto_unico"] = True
+            else:
+                escena_cfg.pop("_plano_alto_unico", None)
+                reemplazo_calle = "contrapicado" if idx % 2 == 0 else "plano_accion_3_4"
+                if es_plano_alto(escena_cfg.get("tipo_plano")):
+                    escena_cfg["tipo_plano"] = reemplazo_calle
+                    escena_cfg["plano"] = reemplazo_calle
+                if es_plano_alto(escena_cfg.get("camara")):
+                    escena_cfg["camara"] = "lateral_bajo"
+                for clave_seq in ("planos_camara", "secuencia_camaras", "cortes_camara"):
+                    for pl in (escena_cfg.get(clave_seq) or ()):
+                        if isinstance(pl, dict) and es_plano_alto(pl.get("camara") or pl.get("punto_vista") or pl.get("angulo")):
+                            pl["camara"] = "lateral_bajo"
         nombre_escena = escena_cfg.get("id") if frame_unico is not None and escena_cfg.get("id") else f"escena_{idx}"
         ruta_mp4_final = os.path.join(output_dir, f"{nombre_escena}.mp4")
         prefijo_tmp = os.path.join(output_dir, f"_tmp_{nombre_escena}_")
@@ -6406,7 +6462,7 @@ def renderizar_guion():
                     coords_pr = resolver_waypoint_escenario(esc_canonico, pos_pr_in)
                 ficha = modelos.get(slug_valido(tipo_pr))
                 if ficha and not normalizar_nombre_prop(tipo_pr):
-                    obj_pr = crear_prop_generado(col_props, ficha)
+                    obj_pr = crear_prop_generado(col_props, ficha, instancia=pr_cfg)
                     obj_pr.location = coords_pr
                     obj_pr.rotation_euler.z = math.radians(float(pr_cfg.get("rotacion_z", 0.0)))
                     obj_pr.scale = (float(pr_cfg.get("escala", 1.0)),) * 3
@@ -6423,6 +6479,8 @@ def renderizar_guion():
                         abierto=tipo_pr == "libro" and bool({tipo_pr, pr_cfg.get("id")} & manipulados),
                     )
                 if obj_pr is not None:
+                    if pr_cfg.get("_fallback"):
+                        obj_pr["_fallback"] = True
                     clave_pr = "_".join((pr_cfg.get("id") or obj_pr["tipo_prop"]).lower().split())
                     if obj_pr.location.z <= 0.02 and not {tipo_pr, clave_pr} & (manipulados | objetivos_eventos):
                         props_suelo.append(obj_pr)
@@ -6450,7 +6508,7 @@ def renderizar_guion():
         todos_personajes = personajes_principales + vecinos_extra
         personalizar_reparto(todos_personajes)
         if not indices and evento and evento.ruta.stem == HUSH and not actores_hush(todos_personajes):
-            todos_personajes = [dict(p, animacion=HUSH) for p in todos_personajes]
+            todos_personajes = [dict(p, animacion=HUSH) for p in personajes_principales] + vecinos_extra
 
         instancias_personajes = []
         for p_idx, p_cfg in enumerate(todos_personajes, start=1):
@@ -6523,8 +6581,13 @@ def renderizar_guion():
                             "hablar_normal" if accion == "hablar" else "idle_respirar")
                         aplicar_animacion(partes, respaldo, f_ini, f_fin, destino_xy=destino)
                 elif animacion in CATALOGO_ANIMACIONES:
-                    aplicar_animacion(partes, animacion, f_ini, f_fin,
-                                      bucle=animacion not in _SIN_BUCLE, destino_xy=destinos_xy.get(p_idx))
+                    reaccion = _inicio_reaccion(p_cfg.get("_reaccion"), escena_cfg, f_ini, f_fin, fps, p_idx)
+                    if reaccion > f_ini:
+                        aplicar_animacion(partes, "idle_respirar", f_ini, reaccion)
+                    if reaccion < f_fin or reaccion == f_ini:
+                        aplicar_animacion(partes, animacion, reaccion, f_fin,
+                                          bucle=animacion not in _SIN_BUCLE and animacion != "susto_salto",
+                                          destino_xy=destinos_xy.get(p_idx))
                 else:
                     animar_personaje(
                         partes=partes,
@@ -6543,7 +6606,11 @@ def renderizar_guion():
                     if not aplicado:
                         aplicar_expresion(partes, "neutral", frame=f_ini, duracion_transicion=0)
                 elif expresion in listar_expresiones():
-                    aplicar_expresion(partes, expresion, frame=f_ini, duracion_transicion=0)
+                    reaccion = _inicio_reaccion(p_cfg.get("_reaccion_cara"), escena_cfg, f_ini, f_fin, fps, p_idx)
+                    if reaccion > f_ini:
+                        aplicar_expresion(partes, "neutral", frame=f_ini, duracion_transicion=0)
+                    aplicar_expresion(partes, expresion, frame=reaccion,
+                                      duracion_transicion=min(3, f_fin-reaccion) if reaccion > f_ini else 0)
                 elif animacion != "congelarse":
                     animar_expresion_facial(
                         partes=partes,
@@ -6558,13 +6625,27 @@ def renderizar_guion():
         fijos = [p for i, _, p in instancias_personajes if i-1 in indices and i not in destinos_xy]
         resolver_colisiones_personajes(actores, frame_inicio=f_ini, frame_fin=f_fin, fijos=fijos)
         visibilidad = coreografiar_eventos(escena_cfg, objetivos_enfoque, f_ini, f_fin, fps)
+        orientar_testigos(instancias_personajes[len(personajes_principales):], objetivos_enfoque, f_ini, f_fin, fps)
         principales = actores[:len(personajes_principales)] or actores
         cortes = any(escena_cfg.get(k) for k in ("planos_camara", "secuencia_camaras", "cortes_camara", "camaras"))
         cortes = cortes or isinstance(escena_cfg.get("camara"), list)
         foco_disponible = escena_cfg.get("objetivo_camara") in objetivos_enfoque
+        es_alto_esc = bool(escena_cfg.get("_plano_alto_unico"))
         if (actores or foco_disponible) and (eventos or not cortes):
             despejar_props_guion(props_suelo, actores, esc_canonico, f_ini, f_fin)
-            objetivos_plano = actores if escena_cfg["tipo_plano"] in ("plano_general", "picado") else (grupo or principales)
+            if es_alto_esc:
+                objetivos_plano = actores
+            elif escena_cfg["tipo_plano"] == "plano_general" and escena_cfg.get("enfoque") in ("multitud", "escenario"):
+                centro_p = sum((p["root"].location.xy for p in principales), Vector((0.0, 0.0))) / max(1, len(principales))
+                # Encuadrar la primera pareja del fondo. La perspectiva ya incorpora
+                # a los demás por los laterales del encuadre vertical.
+                cercanos = sorted(
+                    (a for a in actores if a not in principales and (a["root"].location.xy - centro_p).length <= 5.0),
+                    key=lambda a: (a["root"].location.y < centro_p.y+.8, (a["root"].location.xy - centro_p).length),
+                )[:2]
+                objetivos_plano = list(principales) + cercanos
+            else:
+                objetivos_plano = grupo or principales
             configurar_plano_seguro(escena_cfg, objetivos_plano,
                                     objetivos_enfoque, f_ini, f_fin, info_esc.get("limites_camara"), idx)
         else:
@@ -6573,7 +6654,7 @@ def renderizar_guion():
                 nombre_escenario=esc_canonico,
                 preset_camara=escena_cfg.get("camara", "medio"),
                 nombre_enfoque=escena_cfg.get("enfoque"),
-                movimiento=escena_cfg.get("movimiento", "fijo"),
+                movimiento=escena_cfg.get("movimiento") or escena_cfg.get("_movimiento_dinamico", "dolly_in"),
                 objetivos_enfoque=objetivos_enfoque,
                 personajes_cfg=personajes_principales or todos_personajes,
                 mascotas_cfg=mascotas_cfg,
@@ -6587,9 +6668,10 @@ def renderizar_guion():
 
         # El poblador mide la geometría animada y el pasillo de cámara en todos los frames.
         if esc_canonico != PLANTA_MODULAR:  # La decoración modular ya ocupa el perímetro.
-            # Dejar espacio negativo donde desaparece el actor, sin añadir
-            # figuración aleatoria que se confunda con el objeto del guion.
-            poblar_escena_props(bpy.context.scene, esc_canonico, cantidad=2 if interacciones else 8, semilla=idx)
+            # En el único plano alto permitido poblar con más decoración para evitar zonas vacías;
+            # en interacciones con props dejar espacio negativo limpio alrededor del objeto del guion.
+            cant_ambiente = 18 if es_alto_esc else (4 if interacciones else 14 if modo_luz == "exterior" else 9)
+            poblar_escena_props(bpy.context.scene, esc_canonico, cantidad=cant_ambiente, semilla=idx)
 
         terminar_eventos(visibilidad, f_ini, f_fin, fps)
         _obturador_eventos(bpy.context.scene, escena_cfg, f_ini, f_fin, fps)
@@ -6621,12 +6703,14 @@ def renderizar_guion():
         # 7. Renderizar animación y renombrar al archivo final exacto
         print(f"[RENDER] Renderizando frames {f_ini}..{f_fin} -> {ruta_mp4_final}")
         t0 = time.perf_counter()
-        bpy.ops.render.render(animation=True)
+        estado = bpy.ops.render.render(animation=True)
+        if "FINISHED" not in estado:
+            raise RuntimeError(f"Render incompleto de {nombre_escena}: {estado}")
         dt = time.perf_counter() - t0
 
         generados = sorted(glob.glob(f"{prefijo_tmp}*.mp4"))
-        if not generados:
-            raise RuntimeError(f"Blender no generó el archivo MP4 esperado para {nombre_escena}")
+        if len(generados) != 1 or not os.path.getsize(generados[0]):
+            raise RuntimeError(f"Se esperaba un único MP4 nuevo y no vacío para {nombre_escena}")
 
         os.replace(generados[-1], ruta_mp4_final)
         n_frames = max(1, f_fin - f_ini + 1)

@@ -18,12 +18,21 @@ jobs:
     timeout-minutes: 330
 
     env:
+      SHORT_DIR: ${{ github.workspace }}/output/${{ github.run_id }}-${{ github.run_attempt }}
       BLENDER_VERSION: '5.3.1'
       BLENDER_MAJOR_MINOR: '5.3'
 
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}  # Incluir el último historial también al reintentar.
+
+      - name: Preparar un directorio exclusivo para este intento
+        run: |
+          mkdir -p output
+          mkdir "$SHORT_DIR"
+          rm -f guion.json guion.txt metadata.json
 
       - name: Instalar FFmpeg (con libass), fuentes y librerías gráficas headless para Blender
         run: |
@@ -113,7 +122,11 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python generar_guion.py
+        run: |
+          python generar_guion.py
+          for archivo in guion.json guion.txt metadata.json; do
+            test -s "$archivo" || exit 1
+          done
 
       - name: Conservar la cola y cualquier tema pendiente de reintento
         if: ${{ !cancelled() && steps.leer-cola.outcome == 'success' && hashFiles('.telegram_cola/offset', 'tema_pendiente.json') != '' }}
@@ -127,16 +140,18 @@ jobs:
       - name: 2. Generar voces y subtítulos con Gemini TTS (fallback edge-tts) y sincronizar duraciones
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python generar_voces.py --guion guion.json
+        run: python generar_voces.py --guion guion.json --output-dir "$SHORT_DIR"
 
       - name: 3. Renderizar escenas 3D en Blender (headless)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: blender --background --python render_blender.py -- --guion guion.json
+        run: blender --background --python render_blender.py -- --guion guion.json --salida-dir "$SHORT_DIR"
 
       - name: 4. Unir clips 3D con voz sincronizada, subtítulos quemados y música de fondo
-        run: python unir_clips.py --guion guion.json --salida short_final.mp4
+        run: |
+          python unir_clips.py --guion guion.json --salida short_final.mp4
+          sha256sum guion.json metadata.json "$SHORT_DIR/short_final.mp4" | tee "$SHORT_DIR/montaje.sha256"
 
       - name: 5. Subir Short a YouTube y enviar vídeo a Telegram
         env:
@@ -146,7 +161,9 @@ jobs:
           YOUTUBE_PRIVACY_STATUS: 'public'
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python subir_youtube.py
+        run: |
+          sha256sum --check "$SHORT_DIR/montaje.sha256"
+          python subir_youtube.py
 
       - name: 6. Guardar guion, historial, modelos y recetas validadas en el repositorio
         run: |
@@ -154,7 +171,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add historial_temas.json guion.json guion.txt metadata.json
           shopt -s nullglob
-          generados=(assets/generados/*.py assets/expresiones_generadas/*.json
+          generados=(assets/generados/*.py assets/generados/*.json assets/generados/gestos/*.json
+                     assets/expresiones_generadas/*.json
                      assets/animaciones_generadas/*.json assets/escenarios_generados/*.json
                      assets/ropa_generada/*.json assets/accesorios_generados/*.json)
           if (( ${#generados[@]} )); then

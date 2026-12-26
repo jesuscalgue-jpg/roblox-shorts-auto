@@ -112,7 +112,8 @@ class Fluidez(unittest.TestCase):
             dict(tipo="desaparecer", momento="mitad", objetivo="lector"),
             dict(tipo="inventado", objetivo="leo")])
         salida = json.dumps(dict(escenas=escenas, title="¿Por qué nadie abre los libros del pueblo?"))
-        with patch.object(g.requests, "post") as post:
+        with patch.object(g.requests, "post") as post, patch.object(g.time, "sleep"), \
+                patch.object(g, "VENTANA"):
             post.return_value.json.return_value = {"choices": [{"message": {"content": salida}}]}
             guion = g.generar_contenido_con_groq("simulada", "Prueba", "Prueba")
             self.assertEqual(post.call_count, 3)

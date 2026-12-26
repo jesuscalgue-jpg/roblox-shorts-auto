@@ -17,7 +17,10 @@ sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "tests"))
 import render_blender as render
 from assets.animaciones import curvas_objeto
-from assets.camara import MOVIMIENTOS, dirigir_escenas, movimiento_escena, posicionar_camara_segura
+from assets.camara import (
+    MAX_PLANOS_ALTOS, MOVIMIENTOS, es_plano_alto,
+    dirigir_escenas, movimiento_escena, posicionar_camara_segura,
+)
 from comprobar_fluidez_blender import ACTOR
 
 SALIDA = RAIZ / "output" / "prueba_camara"
@@ -50,6 +53,7 @@ def comprobar_movimientos():
                                        movimiento=mov, orden_respaldo=())
         assert info["trayectoria_despejada"] and info["movimiento_usado"] == mov, info
         distancias, giros = [], []
+        lentes_mov = []
         for f in range(1, 50):
             scene.frame_set(f)
             x, y, z = cam.location
@@ -59,16 +63,22 @@ def comprobar_movimientos():
                 assert .06 < u < .94 and .06 < v < .94 and d > .1, (mov, f, u, v)
             distancias.append((actor.location-cam.location).length)
             giros.append(cam.rotation_euler.copy())
+            lentes_mov.append(cam.data.lens)
         if mov == "dolly_in":
-            assert distancias[0] > distancias[-1]*1.1
+            assert distancias[0] > distancias[-1]*1.25 and lentes_mov[-1] > lentes_mov[0]*1.10
         if mov == "dolly_out":
-            assert distancias[0]*1.1 < distancias[-1]
+            assert distancias[0]*1.25 < distancias[-1] and lentes_mov[0] > lentes_mov[-1]*1.08
+        if mov == "zoom_rapido":
+            assert max(lentes_mov) > lentes_mov[0]*1.28 and distancias[0] > distancias[-1]*1.18
         if mov == "orbita_suave":
-            assert abs(giros[-1].z-giros[0].z) > .4
+            assert abs(giros[-1].z-giros[0].z) > .75
         if mov == "dutch_angle":
-            assert abs(giros[-1].y) > .06
+            assert abs(giros[-1].y) > .18
         if mov == "whip_pan":
-            assert abs(giros[27].z-giros[21].z) > .06
+            assert abs(giros[27].z-giros[21].z) > .22
+        if mov == "camera_shake":
+            saltos = [(giros[k].y - giros[k-1].y) for k in range(1, len(giros))]
+            assert max(abs(s) for s in saltos) > .012
         return info
 
     for mov in MOVIMIENTOS:
@@ -94,6 +104,28 @@ def comprobar_movimientos():
     assert movimiento_escena(escenas[0]) == "paneo_revelacion"
     assert escenas[1]["tipo_plano"] == "primer_plano" and escenas[2]["tipo_plano"] == "picado"
     assert movimiento_escena(escenas[3]) == "zoom_rapido" and escenas[4]["objetivo_camara"] == "libro"
+
+    # Límite estricto: máximo 1 plano alto por vídeo, eligiendo la escena poblada (nunca descampado vacío),
+    # y cámara adaptativa a pie de calle en eventos visuales, props y conversaciones.
+    lote = [
+        dict(camara="picado", vecinos=False, personajes=[dict(nombre="Leo")], texto="Descampado vacío"),
+        dict(camara="picado", vecinos=12, props_escena=["banco_urbano", "farola"],
+             personajes=[dict(nombre="Leo"), dict(nombre="Ana")], texto="Plaza llena"),
+        dict(tipo_plano="plano_elevado", vecinos=11, personajes=[dict(nombre="Leo")], texto="Otro plano alto"),
+        dict(camara="esquina_alta", planos_camara=[dict(camara="esquina_alta", t=0), dict(camara="cenital", t=.5)],
+             vecinos=11, personajes=[dict(nombre="Leo")], texto="Tercer intento alto"),
+        dict(camara="picado", vecinos=11, personajes=[dict(nombre="Leo")],
+             eventos_visuales=[dict(tipo="teletransportar", objetivo="leo", destino=[1, 1, 0])],
+             texto="Se teletransporta"),
+        dict(vecinos=11, tipo_voz="personaje", conversacion_entre=["Leo", "Ana"],
+             personajes=[dict(nombre="Leo"), dict(nombre="Ana")], texto="¡Mira esto!"),
+    ]
+    dirigir_escenas(lote)
+    altos = [i for i, esc in enumerate(lote) if es_plano_alto(esc["tipo_plano"])]
+    assert MAX_PLANOS_ALTOS == 1 and altos == [1], (altos, [e["tipo_plano"] for e in lote])
+    assert all(not es_plano_alto(p["camara"]) for p in lote[3]["planos_camara"])
+    assert lote[4]["tipo_plano"] == "plano_entero" and lote[5]["tipo_plano"] == "plano_medio"
+    print("OK límite estricto de 1 plano alto poblado y cámara adaptativa a pie de calle")
 
 
 def comprobar_toma(scene):

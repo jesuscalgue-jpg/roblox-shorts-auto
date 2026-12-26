@@ -72,6 +72,8 @@ def _validar(raw, escenario, actores, props, modelos):
             raise ValueError("La interacción requiere un personaje")
         prop = _nombre(raw.get("prop"))
         prop = normalizar_nombre_prop(prop) or prop
+        if raw.get("accion") == "soltar" and prop not in props:
+            raise ValueError(f"No se puede soltar un objeto ausente: {prop}")
         nombre = props.get(prop, prop)
         if nombre not in PROPS_MANO_VALIDOS and nombre not in modelos:
             raise ValueError("El prop no es de mano ni tiene ficha")
@@ -80,6 +82,36 @@ def _validar(raw, escenario, actores, props, modelos):
             raise ValueError("Mano o acción de prop inválida")
         evento["prop"] = prop
     return evento
+
+
+_VERBOS_VISUALES = {
+    "aparece": "aparecer", "apareció": "aparecer",
+    "desaparece": "desaparecer", "desapareció": "desaparecer",
+    "flota": "flotar", "flotó": "flotar", "voló": "flotar",
+    "cae": "caer", "cayó": "caer", "tiembla": "temblar", "tembló": "temblar",
+    "brilla": "brillar", "brilló": "brillar", "encogió": "encoger",
+    "agrandó": "agrandar", "creció": "agrandar",
+}
+
+
+def _efecto_explicito(texto, eventos, actores, props):
+    """Solo sujeto local + verbo inequívoco. Nunca crear un objetivo desde el texto."""
+    import unicodedata
+
+    def simple(s):
+        return "".join(c for c in unicodedata.normalize("NFD", s.casefold()) if not unicodedata.combining(c))
+
+    nombres = {simple(k.replace("_", " ")): k for k in (*actores, *props)}
+    if not nombres or re.search(r"\b(si|cuando|quizás|podría|ojalá)\b|[¿?]", texto, re.I):
+        return
+    verbos = {simple(k): v for k, v in _VERBOS_VISUALES.items()}
+    patron = (r"\b(" + "|".join(map(re.escape, sorted(nombres, key=len, reverse=True)))
+              + r")\s+(?:se\s+)?(" + "|".join(verbos) + r")\b")
+    for m in re.finditer(patron, simple(texto)):
+        objetivo, tipo = nombres[m[1]], verbos[m[2]]
+        if any(e["tipo"] == tipo for e in eventos):
+            continue
+        eventos.append(dict(tipo=tipo, objetivo=objetivo, palabra=texto[m.start(2):m.end(2)], momento="mitad"))
 
 
 def _completar_regla(escena, eventos, actores, props):
@@ -99,6 +131,7 @@ def _completar_regla(escena, eventos, actores, props):
             if ultima in _CONSECUENCIAS:
                 consecuencia = ultima
     if not leer and not consecuencia:
+        _efecto_explicito(texto, eventos, actores, props)
         return
     lectores = [e for e in eventos if e["tipo"] == "interactuar_prop"
                 and props.get(e["prop"], e["prop"]) == "libro"]

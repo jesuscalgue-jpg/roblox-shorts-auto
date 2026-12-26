@@ -165,6 +165,57 @@ def suavizar_curvas(objetos, inicio, fin):
             curva.update()
 
 
+def aplicar_gesto_modelo(raiz, partes, receta):
+    """Animar solo los pivotes internos. Dejar libre la raíz para eventos y agarre."""
+    import bpy
+
+    escena = bpy.context.scene
+    inicio, fin = escena.frame_start, escena.frame_end
+    fps = escena.render.fps / escena.render.fps_base
+    duracion = max(1, fin - inicio)
+    control = partes["raiz"]
+    altura, giro = raiz.get("flotar", 0), radians(raiz.get("giro", 0))
+    pistas = {p["parte"]: p for p in receta["pistas"]} if receta else {}
+    ciclos = max(1, round(duracion/(fps*receta["duracion_ciclo"]))) if receta and receta["bucle"] else 1
+    # Cinco poses no equidistantes. La curva frena al cambiar de dirección.
+    perfil = ((0., 0.), (.18, -.19), (.46, 1.), (.75, -.105), (1., 0.))
+    activos = {control, *(partes[k] for k in pistas)}
+    try:
+        for nombre, obj in partes.items():
+            pista = pistas.get(nombre)
+            if not pista and obj != control:
+                continue
+            retraso = (pista["desfase"] if pista else 0) * duracion / ciclos
+            periodo = (duracion - retraso) / ciclos
+            if pista or giro:
+                claves = [(inicio, 0.)]
+                if pista:
+                    for n in range(ciclos):
+                        for fase, peso in perfil:
+                            claves.append((inicio + retraso + (n + fase)*periodo, peso))
+                else:
+                    claves.append((fin, 0.))
+                for f, peso in claves:
+                    xyz = [radians(a)*peso for a in pista["grados"]] if pista else [0., 0., 0.]
+                    if obj == control:
+                        xyz[2] += giro * (f - inicio) / fps
+                    obj.rotation_euler = xyz
+                    obj.keyframe_insert(data_path="rotation_euler", frame=f)
+        if altura:
+            pulsos = max(1, round(duracion/(1.7*fps)))
+            for i in range(4*pulsos + 1):
+                control.location.z = altura * (1 - .24*cos(i*pi/2))
+                control.keyframe_insert(data_path="location", index=2, frame=inicio + duracion*i/(4*pulsos))
+        suavizar_curvas(activos, inicio, fin)
+    except Exception:
+        # Son objetos recién creados y exclusivos del modelo.
+        for obj in activos:
+            obj.animation_data_clear()
+            obj.rotation_euler = (0, 0, 0)
+        control.location.z = 0
+        raise
+
+
 def _ritmo(t, rampa, fuerte):
     """Pequeño contramovimiento y amortiguación antes de fijar la pose."""
     u = t / max(.001, rampa)
@@ -535,7 +586,7 @@ def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
         ciclo = compilar_ciclo(receta)
         if nombre_animacion in _CATALOGO:
             raise ValueError("Una receta no puede sustituir una animación integrada")
-        bucle = True
+        bucle = receta.get("bucle", True)
         if not receta["es_desplazamiento"] or en_sitio:
             destino_xy = None
     elif nombre_animacion not in _CATALOGO:
@@ -579,6 +630,8 @@ def aplicar_animacion(personaje, nombre_animacion, frame_inicio=1, frame_fin=60,
         retrasos = (2, 4, 3, 3, 0, 0)
     elif caida:
         retrasos = (0, 2, 3, 4, 0, 0)
+    if receta and receta.get("desfases"):
+        retrasos = [receta["desfases"].get(k, d/fps)*fps for k, d in zip(_PIEZAS, retrasos)]
     retrasos = [min(d, duracion*.12, duracion/ciclos*.18) for d in retrasos]
     ultimo = max(retrasos)
     semilla = _semilla(root)
