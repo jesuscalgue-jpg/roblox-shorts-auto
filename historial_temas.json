@@ -83,5 +83,13 @@
     "fecha": "2026-12-25T19:14:40Z",
     "titulo": "En este pueblo cada vez que cantas te vuelves piedra 🗿",
     "premisa": "En este pueblo cantar convierte a la gente en piedra, pero un niño descubre cómo romper la maldición."
+  },
+  {
+    "fecha": "2026-12-26T14:33:14Z",
+    "titulo": "En este pueblo todo flota menos yo",
+    "premisa": "En este pueblo todo flota cuando respiran, menos el protagonista. La extraña excepción desencadena una cadena de eventos que alteran la escala de la pista y el destino del pueblo.",
+    "guion_sha256": "f0f081f1be3c97b80739f69551734df10608aee1004fd8c47182211ca1b46d01",
+    "video_sha256": "78a17d07367c398b2d61ebc663b26dfbb518e33a5acd0b7594d3717eb7b3e895",
+    "intento": "51961509081-1"
   }
 ]

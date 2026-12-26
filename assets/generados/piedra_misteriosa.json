@@ -1,0 +1,1 @@
+{"clase":"prop","tamano_aprox_metros":0.3,"flotar":0.5,"giro":45,"piezas":[{"id":"cuerpo_piedra","padre":"raiz","forma":"gema","centro":[0,0,0],"medidas":[0.3,0.3,0.3],"color":"#EE3399","metal":0.2},{"id":"runa_brillante","padre":"cuerpo_piedra","forma":"caja","centro":[0,-0.15,0],"medidas":[0.05,0.01,0.05],"color":"#FFFFFF","emision":1}]}
