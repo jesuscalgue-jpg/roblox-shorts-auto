@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import tempfile
 import time
+import unicodedata
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -34,18 +35,120 @@ def listar_generados():
                    and p.is_file() and not p.is_symlink() and slug_valido(p.stem) == p.stem})
 
 
+def normalizar_slug_entidad(valor):
+    """Convierte nombres con tildes, espacios o signos (ej. 'dragón_luz') a un slug ASCII válido."""
+    if not isinstance(valor, str):
+        return None
+    limpio = valor.strip().lower()
+    if not 1 <= len(limpio) <= 96:
+        return None
+    sin_tildes = "".join(
+        c for c in unicodedata.normalize("NFD", limpio) if not unicodedata.combining(c)
+    )
+    slug = re.sub(r"[^a-z0-9]+", "_", sin_tildes).strip("_")
+    if not slug or slug in ("ninguno", "none", "null"):
+        return None
+    if not slug[0].isalpha():
+        slug = f"entidad_{slug}"
+    slug = slug[:64].rstrip("_")
+    if re.fullmatch(r"con|aux|prn|nul|(?:com|lpt)[1-9]", slug):
+        slug = f"prop_{slug}"
+    return slug_valido(slug)
+
+
+_PATRON_PORTAL = re.compile(
+    r"\b(portal\w*|umbral\w*|vortice\w*|brecha\w*|grieta\w*|fisura\w*|agujero_negro)\b"
+)
+_PATRON_CRIATURA = re.compile(
+    r"\b(criatura\w*|monstruo\w*|drag[oó]?n\w*|bestia\w*|tit[aá]?n\w*|gigante\w*|coloso\w*|"
+    r"g[oó]?lem\w*|serpiente\w*|alien\w*|kraken\w*|dinosaurio\w*|lobo\w*|ara[nñ]a\w*|"
+    r"demonio\w*|espectro\w*|fantasma\w*|f[eé]?nix\w*|hidra\w*|ogro\w*|troll\w*|"
+    r"guardi[aá]?n\w*|mutante\w*|leviat[aá]?n\w*|quimera\w*|minotauro\w*|gusano\w*)\b"
+)
+_PATRON_RELIQUIA = re.compile(
+    r"\b(reliquia\w*|amuleto\w*|talism[aá]?n\w*|orbe\w*|cristal\w*|runa\w*|cetro\w*|"
+    r"artefacto\w*|t[oó]?tem\w*|altar\w*|gema\w*|grimorio\w*|grial\w*|hechiz\w*|"
+    r"m[aá]gic\w*|m[ií]tic\w*|encantad\w*|maldit\w*|sagrad\w*|arcan\w*|estelar\w*|"
+    r"lunar\w*|solar\w*|divin\w*)\b"
+)
+_COLORES_TEMATICOS = (
+    (r"fuego|inferno|infierno|lava|llama|magma|ascua|volcan|piro|rojo|sangre", "#FF4500"),
+    (r"luz|oro|dorad|sol|solar|divin|celest|estrella|rayo|relampago|ambar", "#FFD43B"),
+    (r"hielo|agua|mar|lunar|luna|azul|cristal|aurora|glacial|escarcha|diamante", "#38BDF8"),
+    (r"sombra|oscur|abismo|vacio|noche|negro|portal|dimensional|espectro|maldit|arcano", "#8B5CF6"),
+    (r"bosque|selva|veneno|esmeralda|verde|musgo|planta|arbol|jade", "#22C55E"),
+    (r"piedra|roca|hierro|acero|metal|golem|titan|plata|gris", "#94A3B8"),
+)
+
+
+def _color_por_nombre(texto):
+    for patron, color in _COLORES_TEMATICOS:
+        if re.search(patron, texto):
+            return color
+    return "#5577CC"
+
+
 def clase_modelo(datos):
     clase = datos.get("clase")
     if clase in ("monstruo", "ser_vivo"):
         return "criatura"
-    if clase in ("magico", "objeto_mitico"):
+    if clase in ("magico", "objeto_mitico", "portal", "reliquia"):
         return "mitico"
     if clase in ("criatura", "mitico", "prop"):
         return clase
-    texto = (str(datos.get("nombre_slug")) + " " + str(datos.get("descripcion", "")).split(". ")[0]).lower()
-    if re.search("criatura|monstruo|drag[oó]n|bestia|titan|gigante vivo|golem|gólem|serpiente|alien|kraken|dinosaurio|lobo|araña", texto):
+    slug_txt = str(datos.get("nombre_slug") or "").lower().replace("_", " ")
+    desc_txt = str(datos.get("descripcion", "")).split(". ")[0].lower().replace("_", " ")
+    texto = f"{slug_txt} {desc_txt}".strip()
+    if _PATRON_PORTAL.search(slug_txt) or (not _PATRON_CRIATURA.search(slug_txt) and _PATRON_RELIQUIA.search(slug_txt)):
+        return "mitico"
+    if _PATRON_CRIATURA.search(texto):
         return "criatura"
-    return "mitico" if re.search("m[aá]gic|m[ií]tic|portal|hechiz|runa|encantad|maldit", texto) else "prop"
+    return "mitico" if (_PATRON_PORTAL.search(texto) or _PATRON_RELIQUIA.search(texto)) else "prop"
+
+
+def clasificar_entidad_visual(nombre, contexto="", ubicacion="suelo"):
+    """Clasifica un objetivo nuevo (criatura, portal, reliquia o prop) y genera su ficha procedural."""
+    slug = normalizar_slug_entidad(nombre)
+    if not slug:
+        return None, None
+    palabras = slug.replace("_", " ")
+    ctx = " ".join(str(contexto or "").split())[:180]
+    color = _color_por_nombre(f"{palabras} {ctx.lower()}")
+    ubic = "mano" if ubicacion == "mano" else "suelo"
+
+    if _PATRON_PORTAL.search(palabras):
+        categoria = "portal"
+        clase = "mitico"
+        tamano = 0.45 if ubic == "mano" else 3.2
+        desc = f"Portal dimensional {palabras} con anillo energético emisivo, marco y runas brillantes"
+    elif _PATRON_CRIATURA.search(palabras):
+        categoria = "criatura"
+        clase = "criatura"
+        es_coloso = bool(re.search(r"\b(gigante\w*|coloso\w*|tit[aá]?n\w*|kraken\w*|leviat[aá]?n\w*)\b", palabras))
+        tamano = 0.45 if ubic == "mano" else (4.2 if es_coloso else 3.4)
+        desc = f"Criatura {palabras} articulada con cuerpo, cabeza, ojos brillantes y extremidades"
+    elif _PATRON_RELIQUIA.search(palabras):
+        categoria = "reliquia"
+        clase = "mitico"
+        tamano = 0.35 if ubic == "mano" else 1.15
+        desc = f"Objeto mítico {palabras} con núcleo emisivo brillante y ornamentos mágicos"
+    else:
+        categoria = "prop"
+        clase = "prop"
+        tamano = 0.32 if ubic == "mano" else 1.05
+        desc = f"Objeto 3D {palabras} con estructura definida y detalles reconocibles"
+
+    if ctx:
+        desc = f"{desc}. {ctx}"
+    ficha = normalizar_ficha({
+        "nombre_slug": slug,
+        "clase": clase,
+        "descripcion": desc,
+        "tamano_aprox_metros": tamano,
+        "color_principal": color,
+        "ubicacion": ubic,
+    })
+    return categoria, ficha
 
 
 def normalizar_ficha(datos):

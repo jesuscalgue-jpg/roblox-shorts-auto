@@ -103,7 +103,7 @@ def completar_fichas(escenas, cabecera=None, *, inferir_lugares=True):
         for e in _lista(escena.get("eventos_visuales")) or [escena.get("evento_visual")]:
             if not isinstance(e, dict):
                 continue
-            actor = slug_valido(e.get("objetivo"))
+            actor = slug_valido(e.get("objetivo") or e.get("actor"))
             if (e.get("tipo") == "interactuar_prop" and e.get("accion") != "soltar"
                     and actor and actor in nombres and slug_valido(e.get("prop")) not in ids):
                 modelo(e.get("prop"), "mano", {})

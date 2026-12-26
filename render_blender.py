@@ -34,7 +34,7 @@ from assets.accesorios import aplicar_accesorio, listar_accesorios, quitar_acces
 from assets.generador_modelos import catalogo_modelos, crear_prop_generado, slug_valido, vincular_props
 from assets.generador_animaciones import catalogo_animaciones
 from assets.solicitudes import completar_fichas
-from assets.eventos_visuales import fotograma, preparar_eventos
+from assets.eventos_visuales import OBJETIVO_ENTORNO, fotograma, materializar_eventos_visuales, preparar_eventos
 from assets.efectos_visuales import coreografiar_eventos, terminar_eventos, tramo_evento
 from assets.generador_expresiones import catalogo_expresiones
 from assets.generador_escenarios import RESPALDOS, ambiente_escenario, catalogo_escenarios, receta_local
@@ -5912,6 +5912,12 @@ def _accion_camara(cfg, objetivos, inicio, fin, fps):
     """Usar los mismos IDs, marcas de voz y tramos recortados de efectos_visuales."""
     actores, props, acentos, impactos, gestos = [], [], set(), set(), set()
     for e in cfg.get("eventos_visuales", []):
+        if e.get("objetivo") == OBJETIVO_ENTORNO:
+            f = fotograma(e, cfg, inicio, fin, fps)
+            if e["tipo"] in ("temblar", "brillar"):
+                impactos.add(f)
+            acentos.add(f)
+            continue
         info = objetivos.get(e["objetivo"])
         if not info:
             continue
@@ -6316,10 +6322,19 @@ def renderizar_guion():
     ropa = catalogo_ropa(escenas, cabecera)
     vestibles = catalogo_accesorios(escenas, cabecera)
     modelos = catalogo_modelos(escenas, cabecera)
+    from assets.escenarios.metadatos import resolver_nombre_escenario
     for escena in escenas:
-        vincular_props(escena)
         if not escena.get("eventos_visuales") and isinstance(escena.get("evento_visual"), dict):
             escena["eventos_visuales"] = [escena["evento_visual"]]
+        if isinstance(escena.get("eventos_visuales"), list) and escena["eventos_visuales"]:
+            slug_esc = slug_valido(escena.get("escenario"))
+            esc_ev = PLANTA_MODULAR if lugares.datos(slug_esc) else resolver_nombre_escenario(
+                escena.get("escenario"), respaldo=lugares.respaldos.get(slug_esc, "pueblo")
+            )
+            escena["eventos_visuales"] = materializar_eventos_visuales(
+                escena["eventos_visuales"], escena, esc_ev, modelos=modelos
+            )
+        vincular_props(escena)
     dirigir_escenas(escenas)
 
     ruta_modelo_base = os.path.join(dir_proyecto, "assets", "personaje_base.blend")

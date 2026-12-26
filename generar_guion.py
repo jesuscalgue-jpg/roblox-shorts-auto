@@ -27,13 +27,19 @@ from assets.escenarios.metadatos import (
     resolver_waypoint_escenario,
 )
 from assets.accesorios import listar_accesorios
-from assets.generador_modelos import catalogo_modelos, listar_generados, slug_valido, vincular_props
+from assets.generador_modelos import (
+    catalogo_modelos,
+    listar_generados,
+    normalizar_slug_entidad,
+    slug_valido,
+    vincular_props,
+)
 from assets.generador_animaciones import catalogo_animaciones
 from assets.solicitudes import completar_fichas
 from assets.presupuesto_groq import (
     VENTANA, limitar_salida, duracion as _parsear_duracion_groq, espera_429 as _extraer_espera_429_groq,
 )
-from assets.eventos_visuales import CAMPOS, MOMENTOS, preparar_eventos
+from assets.eventos_visuales import CAMPOS, MOMENTOS, materializar_eventos_visuales, preparar_eventos
 from assets.generador_expresiones import catalogo_expresiones
 from assets.generador_escenarios import LUZ, RESPALDOS, catalogo_escenarios
 from assets.generador_ropa import ATUENDOS, catalogo_ropa
@@ -1195,92 +1201,15 @@ def sanitizar_eventos_visuales(
     entradas: object,
     escena: dict,
     escenario: str,
+    modelos: dict | None = None,
 ) -> object:
-    """Limpia claves desconocidas y omite eventos con objetivo ausente o inválido sin abortar el guion."""
-    if not isinstance(entradas, list):
-        return entradas
-
-    escena_id = escena.get("id", "escena")
-    actores: set[str] = set()
-    props: set[str] = set()
-    vecinos = escena.get("vecinos")
-    for p in [*(escena.get("personajes") or []), *(vecinos if isinstance(vecinos, list) else [])]:
-        if not isinstance(p, dict):
-            continue
-        for nombre in (p.get("nombre"), p.get("id")):
-            if isinstance(nombre, str) and 0 < len(nombre.strip()) <= 96:
-                actores.add("_".join(nombre.lower().split()))
-        mano = p.get("prop_mano")
-        if isinstance(mano, dict):
-            mano = mano.get("tipo")
-        if isinstance(mano, str) and 0 < len(mano.strip()) <= 96 and mano != "ninguno":
-            norm_mano = "_".join(mano.lower().split())
-            props.add(norm_mano)
-            props.add(normalizar_nombre_prop(mano) or norm_mano)
-    for p in escena.get("props_escena") or escena.get("objetos_escena") or escena.get("props") or []:
-        if isinstance(p, str):
-            p = {"tipo": p}
-        if isinstance(p, dict) and isinstance(p.get("tipo"), str) and 0 < len(p["tipo"].strip()) <= 96:
-            norm_tipo = "_".join(p["tipo"].lower().split())
-            props.add(normalizar_nombre_prop(p["tipo"]) or norm_tipo)
-            if isinstance(p.get("id"), str) and 0 < len(p["id"].strip()) <= 96:
-                props.add("_".join(p["id"].lower().split()))
-    if escenario == "campo_futbol":
-        props.add("pelota_futbol")
-    # Incluir props que vayan a vincularse desde interactuar_prop en esta misma escena
-    for ev in entradas:
-        if isinstance(ev, dict) and ev.get("tipo") == "interactuar_prop":
-            prop_ev = ev.get("prop")
-            if isinstance(prop_ev, str) and 0 < len(prop_ev.strip()) <= 96:
-                norm_prop = "_".join(prop_ev.lower().split())
-                props.add(norm_prop)
-                props.add(normalizar_nombre_prop(prop_ev) or norm_prop)
-
-    limpios: list = []
-    for ev in entradas:
-        if not isinstance(ev, dict):
-            limpios.append(ev)
-            continue
-        tipo = ev.get("tipo")
-        if not isinstance(tipo, str) or tipo not in CAMPOS:
-            # Dejar tipos desconocidos para que preparar_eventos gestione aviso/autorreparación
-            limpios.append(ev)
-            continue
-
-        permitidas = {"tipo", "objetivo", "momento", "duracion", "palabra", *CAMPOS[tipo]}
-        desconocidas = sorted(k for k in ev.keys() if k not in permitidas)
-        if desconocidas:
-            ev = {k: v for k, v in ev.items() if k in permitidas}
-            print(
-                f"[Aviso] eventos_visuales en {escena_id}: eliminadas claves desconocidas "
-                f"{desconocidas} del evento '{tipo}'."
-            )
-
-        objetivo_raw = ev.get("objetivo")
-        if not isinstance(objetivo_raw, str) or not 1 <= len(objetivo_raw.strip()) <= 96:
-            print(
-                f"[Aviso] eventos_visuales en {escena_id}: omitido evento '{tipo}' "
-                f"por objetivo ausente o inválido ({objetivo_raw!r})."
-            )
-            continue
-        objetivo_norm = "_".join(objetivo_raw.lower().split())
-        if objetivo_norm not in actores and objetivo_norm not in props:
-            print(
-                f"[Aviso] eventos_visuales en {escena_id}: omitido evento '{tipo}' "
-                f"por objetivo desconocido ({objetivo_norm!r})."
-            )
-            continue
-        if tipo == "interactuar_prop" and objetivo_norm not in actores:
-            print(
-                f"[Aviso] eventos_visuales en {escena_id}: omitido evento '{tipo}' "
-                f"porque el objetivo ({objetivo_norm!r}) no es un personaje."
-            )
-            continue
-
-        ev["objetivo"] = objetivo_norm
-        limpios.append(ev)
-
-    return limpios
+    """
+    Normaliza claves ('actor' -> 'objetivo'), redirige objetivos ambientales
+    ('cielo', 'escenario', 'dormitorio', 'otro_mundo') a efectos de entorno o portales,
+    y auto-registra objetivos desconocidos en props_escena / props_nuevos para que el
+    generador procedural los construya y Blender los ejecute sin omitir eventos.
+    """
+    return materializar_eventos_visuales(entradas, escena, escenario, modelos=modelos)
 
 
 def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None, *, revisar_eventos=False,
@@ -1725,9 +1654,22 @@ def sanitizar_y_validar_escenas(escenas_raw: list[dict], cabecera=None, *, revis
         if not eventos_raw and isinstance(raw.get("evento_visual"), dict):
             eventos_raw = [raw["evento_visual"]]
         escena_obj["eventos_visuales"] = sanitizar_eventos_visuales(
-            eventos_raw, escena_obj, escenario
+            eventos_raw, escena_obj, escenario, modelos=modelos
         )
         preparar_eventos(escena_obj, escenario, modelos, estricto=revisar_eventos)
+        for pr_item in escena_obj.get("props_escena") or []:
+            if isinstance(pr_item, dict):
+                for campo_pr in ("tipo", "id"):
+                    if pr_item.get(campo_pr):
+                        nombres_validos_enfoque.add(str(pr_item[campo_pr]))
+        for actor_item in escena_obj.get("personajes") or []:
+            if isinstance(actor_item, dict) and actor_item.get("prop_mano") not in (None, "", "ninguno"):
+                nombres_validos_enfoque.add(str(actor_item["prop_mano"]))
+        enfoque_slug = normalizar_slug_entidad(enfoque_raw) or enfoque_raw
+        if not escena_obj.get("enfoque") and enfoque_slug in nombres_validos_enfoque:
+            escena_obj["enfoque"] = enfoque_slug
+            if raw.get("objetivo_camara"):
+                escena_obj["objetivo_camara"] = enfoque_slug
 
         efecto = efecto_escena({**escena_obj, "sfx": raw.get("sfx")})
         if efecto:
@@ -2250,7 +2192,8 @@ def _prompt_groq(direccion, tendencias, historial, pendiente):
 Escenarios: {','.join(ESCENARIOS_VALIDOS)}. Raíz escenarios_nuevos:[{{"slug":"x","tipo":"interior","momento_dia":"noche","descripcion":"lugar"}}] o exterior/dia/atardecer.
 Animaciones: susto_salto,senalar_arriba,hablar_alterado,correr_panico,pensar_barbilla,espiar_sigilo o inventa
 animaciones_nuevas en raíz [{{"slug":"x","descripcion":"gesto humano","es_desplazamiento":false,"velocidad_aprox":0}}].
-Caras: shock,sospecha,aterrorizado,furioso,confundido,emocionado,triste. Varía al menos 5 gestos y 4 caras."""
+Caras: shock,sospecha,aterrorizado,furioso,confundido,emocionado,triste. Varía al menos 5 gestos y 4 caras.
+En eventos_visuales usa siempre nombres de objetivo claros y descriptivos en snake_case (ej. portal_inferno, gigante_fuego, reliquia_viva)."""
     if pendiente is not None:
         # Un encargo no se recorta: si excede el presupuesto, pasa entero a Gemini.
         return instrucciones + "\nEncargo: " + json.dumps(pendiente, ensure_ascii=False, separators=(",", ":"))

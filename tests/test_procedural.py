@@ -32,7 +32,8 @@ def respuesta():
     escenas[2].append(dict(props_escena=[dict(tipo="dragon_lunar", id="bruma", animacion="extender_alas")],
                            eventos_visuales=[dict(tipo="aparecer", objetivo="bruma", ignorar=True),
                                              dict(tipo="brillar", objetivo="cetro_mitico"),
-                                             dict(tipo="temblar", objetivo="ausente")]))
+                                             dict(tipo="temblar", objetivo="portal_inferno"),
+                                             dict(tipo="aparecer", objetivo="")]))
     escenas[4].append(dict(props_escena=["dragon_lunar"]))
     return dict(title="El último guardián de las estrellas", escenas=escenas, reparto={"leo": dict(tipo="nino")})
 
@@ -75,9 +76,12 @@ class Procedural(unittest.TestCase):
         self.assertEqual(plano["expresiones_nuevas"][0]["slug"], "mirada_electrica")
         self.assertEqual(plano["props_escena"][0]["animacion"], "extender_alas")
         self.assertEqual({f["clase"] for f in plano["props_nuevos"]}, {"mitico", "criatura"})
+        self.assertIn("portal_inferno", {f["nombre_slug"] for f in plano["props_nuevos"]})
+        self.assertIn("portal_inferno", {p["tipo"] for p in plano["props_escena"]})
         self.assertNotIn("props_nuevos", limpio[4])
         self.assertEqual(plano["eventos_visuales"], [dict(tipo="aparecer", objetivo="bruma"),
-                                                     dict(tipo="brillar", objetivo="cetro_mitico")])
+                                                     dict(tipo="brillar", objetivo="cetro_mitico"),
+                                                     dict(tipo="temblar", objetivo="portal_inferno")])
         self.assertNotIn("vecinos", plano)
         for escena in datos["escenas"]:
             escena[1] = "pueblo"
@@ -158,6 +162,7 @@ class Procedural(unittest.TestCase):
             payload = llamada.kwargs["json"]
             texto = " ".join(m["content"] for m in payload["messages"])
             self.assertIn("escenarios_nuevos", texto)
+            self.assertIn("nombres de objetivo claros y descriptivos", texto)
             self.assertTrue(all(k in texto for k in g.CAMPOS))
             entrada = sum(len(m["content"].encode()) for m in payload["messages"]) + cuota.MARGEN
             self.assertLessEqual(entrada + payload["max_completion_tokens"], 8000)
@@ -194,3 +199,63 @@ class Procedural(unittest.TestCase):
                 self.assertNotIn("simulada", ruta.read_text())
                 cuota.Ventana(ruta).esperar(6000)
                 self.assertEqual(pausa.call_count, 2)
+
+    def test_auto_materializacion_actor_y_objetivos_ambientales(self):
+        datos = respuesta()
+        datos["escenas"][5].append(dict(eventos_visuales=[
+            dict(tipo="aparecer", objetivo="gigante_fuego", momento="inicio"),
+            dict(tipo="flotar", objetivo="dragón_luz", altura=1.4),
+            dict(tipo="brillar", objetivo="portal_inferno"),
+            dict(tipo="aparecer", objetivo="llave"),
+            dict(tipo="interactuar_prop", actor="leo", prop="reliquia_viva", extra_invalida=1),
+        ]))
+        datos["escenas"][7].append(dict(eventos_visuales=[
+            dict(tipo="cambiar_color", objetivo="cielo", color="#FF2200"),
+            dict(tipo="temblar", objetivo="escenario"),
+            dict(tipo="brillar", objetivo="dormitorio"),
+            dict(tipo="aparecer", objetivo="otro_mundo"),
+        ]))
+        procesado = g._procesar_respuesta_guion(json.dumps(datos), "simulado", 0, "A")
+        esc_entidades = procesado["escenas"][5]
+        fichas_5 = {f["nombre_slug"]: f for f in esc_entidades.get("props_nuevos", [])}
+        self.assertEqual(fichas_5["gigante_fuego"]["clase"], "criatura")
+        self.assertEqual(fichas_5["dragon_luz"]["clase"], "criatura")
+        self.assertEqual(fichas_5["reliquia_viva"]["clase"], "mitico")
+        self.assertEqual(fichas_5["reliquia_viva"]["ubicacion"], "mano")
+        self.assertNotIn("llave", fichas_5)
+
+        tipos_props_5 = {p["tipo"] for p in esc_entidades["props_escena"]}
+        self.assertTrue({"gigante_fuego", "dragon_luz", "portal_inferno", "llave"}.issubset(tipos_props_5))
+        self.assertEqual(esc_entidades["personajes"][0]["prop_mano"], "reliquia_viva")
+        self.assertEqual(
+            [(e["tipo"], e["objetivo"]) for e in esc_entidades["eventos_visuales"]],
+            [
+                ("aparecer", "gigante_fuego"),
+                ("flotar", "dragon_luz"),
+                ("brillar", "portal_inferno"),
+                ("aparecer", "llave"),
+                ("interactuar_prop", "leo"),
+            ],
+        )
+
+        # Comprobar que cada ficha auto-registrada dispara y valida el generador procedural
+        catalogo_total = modelos.catalogo_modelos(procesado["escenas"])
+        for slug in ("gigante_fuego", "dragon_luz", "portal_inferno", "reliquia_viva"):
+            self.assertIn(slug, catalogo_total)
+            receta_proc = modelos.modelo_local(catalogo_total[slug])
+            modelos.validar_modelo(receta_proc)
+
+        # Comprobar redirección de objetivos ambientales sin descartar eventos
+        esc_amb = procesado["escenas"][7]
+        self.assertEqual(
+            [(e["tipo"], e["objetivo"]) for e in esc_amb["eventos_visuales"]],
+            [
+                ("cambiar_color", "entorno"),
+                ("temblar", "entorno"),
+                ("brillar", "entorno"),
+                ("aparecer", "portal_transicion"),
+            ],
+        )
+        self.assertIn("portal_transicion", {p["tipo"] for p in esc_amb["props_escena"]})
+        self.assertIn("portal_transicion", catalogo_total)
+        modelos.validar_modelo(modelos.modelo_local(catalogo_total["portal_transicion"]))

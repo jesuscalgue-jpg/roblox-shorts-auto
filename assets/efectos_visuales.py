@@ -11,7 +11,7 @@ from mathutils import Euler, Vector
 
 from .animaciones import _suave, curvas_objeto, suavizar_curvas
 from .escenarios.constructores import crear_material_solido, parsear_color
-from .eventos_visuales import fotograma
+from .eventos_visuales import OBJETIVO_ENTORNO, fotograma
 from .props import acoplar_prop_mano, PROPS_MANO_VALIDOS
 
 
@@ -283,11 +283,93 @@ def _visibilidad(obj, eventos, inicio, fin, fps, ocultos):
                 ocultos[pieza].add(f)
 
 
+def _animar_entorno(eventos, centro_destello, inicio, fin, fps):
+    """Anima cambios de luz/ambiente, destellos (flash) y sacudidas sobre el entorno de la escena."""
+    escena = bpy.context.scene
+    luces = [o.data for o in escena.objects if o.type == "LIGHT" and o.data is not None]
+    nodo_bg = None
+    nodos_rampa = []
+    if escena.world and escena.world.node_tree:
+        for nodo in escena.world.node_tree.nodes:
+            if nodo.type == "BACKGROUND":
+                nodo_bg = nodo
+            elif nodo.type == "VALTORGB":
+                nodos_rampa.append(nodo)
+
+    for centro, e in eventos:
+        tipo = e["tipo"]
+        a, b = tramo_evento(e, centro, inicio, fin, fps)
+        m = (a + b) // 2
+        if tipo == "cambiar_color":
+            rgba = parsear_color(e.get("color", "#7C3AED"))
+            rgb = (rgba[0], rgba[1], rgba[2])
+            luminancia = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+            factor_energia = 0.42 if luminancia < 0.08 else 1.0
+            for luz in luces:
+                col_ini = tuple(luz.color)
+                en_ini = float(luz.energy)
+                _clave(luz, "color", a, col_ini)
+                _clave(luz, "color", b, tuple(0.35 * c0 + 0.65 * c1 for c0, c1 in zip(col_ini, rgb)))
+                if factor_energia < 1.0:
+                    _clave(luz, "energy", a, en_ini)
+                    _clave(luz, "energy", b, en_ini * factor_energia)
+            if nodo_bg is not None:
+                fuerza_bg = nodo_bg.inputs["Strength"]
+                st_ini = float(fuerza_bg.default_value)
+                if factor_energia < 1.0:
+                    _clave(fuerza_bg, "default_value", a, st_ini)
+                    _clave(fuerza_bg, "default_value", b, st_ini * 0.48)
+                if not nodos_rampa:
+                    col_bg = nodo_bg.inputs["Color"]
+                    prev_bg = tuple(col_bg.default_value)
+                    _clave(col_bg, "default_value", a, prev_bg)
+                    _clave(col_bg, "default_value", b, rgba)
+            for rampa in nodos_rampa:
+                for elem in rampa.color_ramp.elements:
+                    try:
+                        prev_el = tuple(elem.color)
+                        mezcla = tuple(0.30 * c0 + 0.70 * c1 for c0, c1 in zip(prev_el[:3], rgb)) + (1.0,)
+                        _clave(elem, "color", a, prev_el)
+                        _clave(elem, "color", b, mezcla)
+                    except Exception:
+                        pass
+        elif tipo == "brillar":
+            rgba = parsear_color(e.get("color", "#FFE76D"))
+            rgb = (rgba[0], rgba[1], rgba[2])
+            for luz in luces:
+                col_ini = tuple(luz.color)
+                en_ini = float(luz.energy)
+                mezcla = tuple(0.45 * c0 + 0.55 * c1 for c0, c1 in zip(col_ini, rgb))
+                for f, col_f, en_f in ((a, col_ini, en_ini), (m, mezcla, en_ini * 2.15), (b, col_ini, en_ini)):
+                    _clave(luz, "color", f, col_f)
+                    _clave(luz, "energy", f, en_f)
+            if nodo_bg is not None:
+                fuerza_bg = nodo_bg.inputs["Strength"]
+                st_ini = float(fuerza_bg.default_value)
+                for f, st_f in ((a, st_ini), (m, st_ini * 1.75), (b, st_ini)):
+                    _clave(fuerza_bg, "default_value", f, st_f)
+            _destello(centro_destello, 1.35, m, inicio, fin, fps)
+        elif tipo == "temblar":
+            for luz in luces:
+                en_ini = float(luz.energy)
+                for f in range(a, b + 1):
+                    pulso = 1.0 + 0.24 * sin(tau * 5.0 * (f - a) / max(1.0, fps))
+                    _clave(luz, "energy", f, en_ini * pulso)
+            _clave_fin = b + 1 if b < fin else b
+            for luz in luces:
+                if _clave_fin <= fin:
+                    _clave(luz, "energy", _clave_fin, float(luz.energy))
+
+
 def coreografiar_eventos(cfg, objetivos, inicio, fin, fps):
     """Resolver IDs locales, animar contactos y reservar los cambios de visibilidad."""
     grupos, interacciones = defaultdict(list), defaultdict(list)
     para_ocultar = defaultdict(list)
+    eventos_entorno = []
     for e in cfg.get("eventos_visuales", []):
+        if e.get("objetivo") == OBJETIVO_ENTORNO:
+            eventos_entorno.append((fotograma(e, cfg, inicio, fin, fps), e))
+            continue
         info = objetivos.get(e["objetivo"])
         if not info:
             print("[Eventos] Objetivo ausente:", e["objetivo"])
@@ -330,6 +412,17 @@ def coreografiar_eventos(cfg, objetivos, inicio, fin, fps):
             _interaccion(actor, prop, lado, desde, hasta, inicio, fin, fps)
         except Exception as exc:
             print(f"[Eventos] Interacción omitida para {obj.name}: {exc}")
+    if eventos_entorno:
+        centro_env = Vector((0.0, 0.0, 1.6))
+        for info in objetivos.values():
+            actor = info.get("partes")
+            if actor and actor.get("root") is not None:
+                centro_env = actor["root"].matrix_world.translation + Vector((0.0, -0.35, 1.45))
+                break
+        try:
+            _animar_entorno(sorted(eventos_entorno, key=lambda x: x[0]), centro_env, inicio, fin, fps)
+        except Exception as exc:
+            print(f"[Eventos] Efecto de entorno omitido: {exc}")
     bpy.context.scene.frame_set(inicio)
     return para_ocultar
 
