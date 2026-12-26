@@ -169,9 +169,16 @@ class _Prenda:
         rgb = self.color if color is None else _rgb(color)
         clave = (rgb, rugosidad)
         if clave not in self.materiales:
-            mat = crear_material(self.raiz.name+"_Mate", (*rgb, 1),
-                                 roughness=rugosidad, metallic=0)
-            mat[_MARCA] = True
+            firma = (
+                f"mat_acc_shared_"
+                f"{int(round(rgb[0] * 200))}_{int(round(rgb[1] * 200))}_{int(round(rgb[2] * 200))}_"
+                f"r{int(round(rugosidad * 10))}"
+            )
+            mat = bpy.data.materials.get(firma)
+            if mat is None:
+                mat = crear_material(firma, (*rgb, 1), roughness=rugosidad, metallic=0)
+                mat[_MARCA] = True
+                mat["_compartido"] = True
             self.materiales[clave] = mat
         return self.materiales[clave]
 
@@ -408,7 +415,7 @@ def _eliminar(raices):
             if not malla.users:
                 bpy.data.meshes.remove(malla)
         for material in materiales:
-            if not material.users:
+            if not material.users and not material.get("_protegido_escena"):
                 bpy.data.materials.remove(material)
 
 

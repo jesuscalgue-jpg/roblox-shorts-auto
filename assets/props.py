@@ -10,6 +10,7 @@ rotacion_z usa radianes como Blender. rotacion_z_deg y angulo_apertura usan grad
 """
 
 import math
+import os
 import random
 from functools import lru_cache, partial
 from importlib import import_module
@@ -1390,7 +1391,7 @@ def _recetas(fuente):
     )
     entorno = {n: v for n, v in vars(modulo).items() if n.isupper()}
     entorno.update(
-        math=math, bpy=virtual, configurar_cielo_gradiente=_ignorar,
+        math=math, os=os, bpy=virtual, configurar_cielo_gradiente=_ignorar,
         crear_material_solido=_material_pendiente, crear_material_damero=_ignorar,
         crear_prop=_ignorar, crear_nube_lowpoly=_ignorar, _crear_pelota_futbol=_ignorar,
     )
@@ -2275,6 +2276,23 @@ def _espacio(escena, zona, centro):
     return ocupadas, suelos, _pasillo(zona, posiciones), vistas, zona
 
 
+def _visible_en_vistas(x, y, z, radio_xy, vistas):
+    if not vistas:
+        return True
+    for inversa, bajo, alto, tipo in vistas:
+        for dx, dy in ((0.0, 0.0), (-radio_xy, 0.0), (radio_xy, 0.0), (0.0, -radio_xy), (0.0, radio_xy)):
+            punto = inversa @ Vector((x + dx, y + dy, z))
+            if punto.z >= -0.05:
+                continue
+            if tipo != "ORTHO":
+                punto *= bajo.z / punto.z
+            u = (punto.x - bajo.x) / (alto.x - bajo.x)
+            v = (punto.y - bajo.y) / (alto.y - bajo.y)
+            if -0.18 <= u <= 1.18 and -0.18 <= v <= 1.18:
+                return True
+    return False
+
+
 def _puntuacion(x, y, z, vistas, zona):
     # Favorecer el fondo visible y los laterales del encuadre vertical.
     cx, cy = (zona[0]+zona[1])*.5, (zona[2]+zona[3])*.5
@@ -2334,6 +2352,9 @@ def _elegir_sitio(prop, limites, espacio, azar, tipo=None):
         if _invade_vista(caja, pasillo) or any(_interfiere(caja, otra) for otra in ocupadas):
             continue
         z = max((h for (a, b, d, e), h in suelos if a <= x <= b and d <= y <= e), default=0.)
+        radio_pr = 0.5 * max(caja[1] - caja[0], caja[3] - caja[2], 0.5)
+        if vistas and not _visible_en_vistas(x, y, z + alto[2] * .55, radio_pr, vistas):
+            continue
         nota = _puntuacion(x, y, z+alto[2]*.55, vistas, zona) + azar.uniform(0, .35)
         if nota > valor:
             mejor, valor = ((x, y, z), giro, caja), nota

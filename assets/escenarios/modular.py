@@ -129,24 +129,23 @@ def detallar_casa(raiz, escala):
     def pieza(grupo, mat, tam, pos):
         m.bloque(grupo, mat, tuple(d*escala for d in tam), tuple(v*escala for v in pos))
 
-    pieza("Revestimiento", "borde", (.79, .068, 1.37), (0, -.01, .685))
-    pieza("Revestimiento", "oro", (.22, .025, .04), (0, -.081, .4))
+    pieza("Detalle", "borde", (.79, .068, 1.37), (0, -.01, .685))
+    pieza("Detalle", "oro", (.22, .025, .04), (0, -.081, .4))
     for z in (1.97, 3.36):
-        pieza("Molduras", "filete", (2.76, .13, .094), (0, -.03, z))
-        pieza("Molduras", "borde", (2.71, .105, .036), (0, -.025, z-.059))
+        pieza("Detalle", "filete", (2.76, .13, .094), (0, -.03, z))
+        pieza("Detalle", "borde", (2.71, .105, .036), (0, -.025, z-.059))
     for s in (-1, 1):
         x = s*.76
-        grupo = f"Jardin_{s}"
         for z in (1.36, 2.62):
             for dx in (-.365, .365):
-                pieza("Persianas", "persiana", (.135, .062, .61), (x+dx, -.03, z))
+                pieza("Detalle", "persiana", (.135, .062, .61), (x+dx, -.03, z))
                 for j in (-1, 1):
-                    pieza("Persianas", "borde", (.14, .03, .028), (x+dx, -.065, z+j*.19))
-        pieza(grupo, "caja", (.76, .21, .16), (x, -.09, .94))
-        pieza(grupo, "filete", (.79, .23, .046), (x, -.1, 1))
-        pieza(grupo, "verde", (.74, .19, .092), (x, -.12, 1.06))
+                    pieza("Detalle", "borde", (.14, .03, .028), (x+dx, -.065, z+j*.19))
+        pieza("Detalle", "caja", (.76, .21, .16), (x, -.09, .94))
+        pieza("Detalle", "filete", (.79, .23, .046), (x, -.1, 1))
+        pieza("Detalle", "verde", (.74, .19, .092), (x, -.12, 1.06))
         for i in range(-2, 3):
-            pieza(grupo, "flor" if i%2 else "oro", (.078, .08, .078), (x+i*.135, -.19, 1.12-.04*(i%2)))
+            pieza("Detalle", "flor" if i%2 else "oro", (.078, .08, .078), (x+i*.135, -.19, 1.12-.04*(i%2)))
     m.crear(.008, padre=raiz)
 
 

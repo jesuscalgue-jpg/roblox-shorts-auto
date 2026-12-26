@@ -134,6 +134,20 @@ class Procedural(unittest.TestCase):
             self.assertEqual(ruta.read_text(), "mal")
             self.assertEqual(pedir.call_count, 3)
 
+    def test_nombre_slug_en_receta_no_desperdicia_reintentos(self):
+        with tempfile.TemporaryDirectory() as carpeta, patch("assets.recetas.pedir_texto") as pedir:
+            for idx, slug in enumerate(("ley_gravedad", "reliquia_viva", "puerta_hospital"), start=1):
+                _, ficha = modelos.clasificar_entidad_visual(slug)
+                receta_con_slug = dict(modelos.modelo_local(ficha), nombre_slug=slug)
+                pedir.return_value = json.dumps(receta_con_slug)
+                ruta = Path(carpeta).resolve() / f"{slug}.json"
+                self.assertTrue(aplicar_individual(ruta, "Modelos", ficha, "prueba", modelos.validar_modelo, set()))
+                self.assertEqual(pedir.call_count, idx)
+                guardada = json.loads(ruta.read_text(encoding="utf-8"))
+                self.assertNotIn("nombre_slug", guardada)
+            with self.assertRaises(ValueError):
+                modelos.validar_modelo(dict(modelos.modelo_local(ficha), clave_desconocida=123))
+
     def test_hito_sin_edificios(self):
         receta = mercado()
         ficha = modelos.normalizar_ficha(dict(nombre_slug="portal_mitico"))

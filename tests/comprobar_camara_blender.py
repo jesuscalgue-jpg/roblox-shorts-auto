@@ -127,6 +127,48 @@ def comprobar_movimientos():
     assert lote[4]["tipo_plano"] == "plano_entero" and lote[5]["tipo_plano"] == "plano_medio"
     print("OK límite estricto de 1 plano alto poblado y cámara adaptativa a pie de calle")
 
+    # Hospital + puerta_hospital en escena_4 (interaccion) y último recurso centrado sin abortar
+    from assets import generador_modelos as gmod
+    render.limpiar_escena()
+    scene = bpy.context.scene
+    scene.render.fps = 24
+    scene.render.resolution_x, scene.render.resolution_y = 1080, 1920
+    _, _, info_hosp = render.construir_escenario("hospital", frame_fin=24)
+    render.configurar_iluminacion(modo="hospital")
+    ruta_base = str(RAIZ / "assets" / "personaje_base.blend")
+    render.asegurar_modelo_base(ruta_base)
+    partes_h = render.cargar_personaje(
+        ruta_base,
+        dict(ACTOR, posicion=[-2.60, 4.10, 0.0], rotacion_z=180.0),
+        1,
+        esc_canonico="hospital",
+    )
+    _, ficha_puerta = gmod.clasificar_entidad_visual("puerta_hospital", ubicacion="suelo")
+    ficha_puerta["tamano_aprox_metros"] = 2.4
+    with patch("assets.recetas.pedir_texto", side_effect=ConnectionError("local")):
+        obj_puerta = gmod.crear_prop_generado(scene.collection, ficha_puerta)
+    obj_puerta.location = (2.65, -1.25, 0.0)
+    objetivos_h = {
+        "leo": {"tipo": "personaje", "partes": partes_h},
+        "lector": {"tipo": "personaje", "partes": partes_h},
+        "puerta_hospital": {"tipo": "objeto", "objeto": obj_puerta},
+    }
+    cfg_h = dict(
+        id="escena_4",
+        escenario="hospital",
+        tipo_plano="plano_americano",
+        objetivo_camara="leo",
+        texto="Leo abre la puerta del hospital.",
+        eventos_visuales=[dict(tipo="brillar", objetivo="puerta_hospital", momento="mitad")],
+    )
+    res_h = render.configurar_plano_seguro(
+        cfg_h, [partes_h], objetivos_h, 1, 24, limites=info_hosp["limites_camara"], indice=4
+    )
+    assert res_h["plano_usado"] != "camara_actual" and scene.camera is not None, res_h
+    lx0, lx1 = info_hosp["limites_camara"]["x"]
+    assert lx0 - 1e-4 <= scene.camera.location.x <= lx1 + 1e-4, scene.camera.location
+    print("OK hospital + puerta_hospital en interaccion:", res_h["plano_usado"])
+
 
 def comprobar_toma(scene):
     cam = scene.camera

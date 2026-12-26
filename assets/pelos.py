@@ -124,26 +124,32 @@ def aplicar_pelo(personaje, tipo_pelo, color_pelo=None, es_nino=False):
     anterior = pelo.data
     material_anterior = pelo.active_material
     nueva = bpy.data.meshes.new(f"Pelo_{tipo_pelo}")
-    material = None
+    nombre_mat = f"mat_pelo_shared_{color_pelo}"
+    material = bpy.data.materials.get(nombre_mat)
+    creado = False
     try:
         _llenar_malla(nueva, _MODELOS[tipo_pelo]())
-        # Clonar el shader original mantiene los ajustes del modelo por instancia.
-        material = material_anterior.copy()
-        material.name = f"Pelo_{color_pelo}"
-        material.diffuse_color = rgba
-        shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        shader.inputs["Base Color"].default_value = rgba
+        if material is None:
+            material = material_anterior.copy()
+            material.name = nombre_mat
+            material.diffuse_color = rgba
+            shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            shader.inputs["Base Color"].default_value = rgba
+            material["pelo_modular"] = True
+            material["_compartido"] = True
+            creado = True
         nueva.materials.append(material)
-        nueva["pelo_modular"] = material["pelo_modular"] = True
+        nueva["pelo_modular"] = True
         pelo.data = nueva
     except Exception:
         bpy.data.meshes.remove(nueva)
-        if material is not None and not material.users:
+        if creado and material is not None and not material.users:
             bpy.data.materials.remove(material)
         raise
 
     if anterior.get("pelo_modular") and not anterior.users:
         bpy.data.meshes.remove(anterior)
-    if material_anterior.get("pelo_modular") and not material_anterior.users:
-        bpy.data.materials.remove(material_anterior)
+    if material_anterior is not None and not material_anterior.users and not material_anterior.get("_protegido_escena"):
+        if material_anterior.get("pelo_modular") or material_anterior.get("_compartido"):
+            bpy.data.materials.remove(material_anterior)
     return pelo

@@ -10,6 +10,7 @@ Escenario interior amplio 'hospital':
 """
 
 import math
+import os
 import bpy
 from ..props import crear_prop
 from .constructores import (
@@ -253,7 +254,7 @@ def construir_escenario_hospital(frame_fin=72):
     luz_clinica_data.energy = 225.0
     luz_clinica_data.color = (0.82, 0.93, 1.0)
     luz_clinica_data.size = 5.4
-    luz_clinica_data.use_shadow = True
+    luz_clinica_data.use_shadow = os.environ.get("GITHUB_ACTIONS") != "true"
     luz_clinica_obj = bpy.data.objects.new("Luz_Clinica_Azulada", luz_clinica_data)
     luz_clinica_obj.location = (0.2, 0.2, z_techo - 0.25)
     luz_clinica_obj.rotation_euler = (0.0, 0.0, 0.0)

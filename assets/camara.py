@@ -351,6 +351,7 @@ _PLANOS = {
     "contrapicado": _Plano("Contrapicado épico desde abajo.", .82, -8, angulo=22),
     "espalda": _Plano("Tres cuartos cercano desde atrás a pie de calle.", .85, 2, angulo=22),
     "interaccion": _Plano("Personaje, expresión y objeto a la altura de la acción.", .89, 10, angulo=24),
+    "medio_elevado": _Plano("Plano medio ligeramente elevado para interiores con obstáculos.", .90, 13, .34, 20),
     "dialogo": _Plano("Dos interlocutores en tres cuartos a la altura de los ojos.", .91, 1, .38, 32),
     "multitud": _Plano("Zona poblada y decorada con grupo visible.", .88, 20, angulo=20),
     "plano_elevado": _Plano("Vista alta puntual de zona poblada en tres cuartos.", .76, 25, angulo=30),
@@ -828,25 +829,30 @@ def _trayectoria(muestras, recorrido, plano, optica, azimut, elevacion, focal, d
     return bases, distancia, tope, radio
 
 
-def _candidatos(plano, lens, dialogo):
+def _candidatos(plano, lens, dialogo, limites=None):
     # Coste creciente: preferir el frente (o 3/4 en acción) y la focal
     # original. Acortar la focal permite entrar entre una pared y el grupo.
     opciones = []
     minima = min(1., 10/lens)
     focales = {max(minima, f) for f in (1., .85, .7, .55, .4, .3, .2, 0.)}
-    for angulo in (0, 10, 20, 24, 30, 34, 40, 50, 60, 72, 90):
-        for lado in ((1, -1) if angulo else (1,)):
+    angulos = (0, 10, 20, 24, 30, 34, 40, 50, 60, 72, 90)
+    if limites:
+        angulos = (*angulos, 115, 140, 165, 180)
+    for angulo in angulos:
+        lados = (1, -1) if 0 < angulo < 180 else (1,)
+        for lado in lados:
             if plano in (_PLANOS["primer_plano"], _PLANOS["detalle"]):
-                alturas = (0, -2, 2)
+                alturas = (0, -2, 2, 6, 10) if limites else (0, -2, 2)
             elif plano.inclinacion < 0:
                 alturas = (0, 2, 4, 6)
             elif plano.inclinacion >= 18:
                 alturas = (0, -4, 4)
             else:
-                alturas = (0, -2, 2, -4)
+                alturas = (0, -2, 2, -4, 6, 12) if limites else (0, -2, 2, -4)
             for altura in alturas:
                 for focal in focales:
-                    coste = abs(angulo - plano.angulo) + 1.4*abs(altura) + 65*(1-focal)
+                    penal_trasera = 95 if angulo > 90 else 0
+                    coste = abs(angulo - plano.angulo) + 1.4*abs(altura) + 65*(1-focal) + penal_trasera
                     opciones.append((coste, lado*angulo, altura, focal))
                     if dialogo and angulo <= 20:
                         opciones.append((coste + 1, 180 + lado*angulo, altura, focal))
@@ -901,12 +907,13 @@ def _buscar(muestras, recorrido, escala, plano, datos, escena, limites, lado):
                 profundidad = (pos-foco).dot(rot.to_matrix().col[2])
                 ruta.append((pos, rot, datos.lens*focal*zoom, profundidad))
             else:
-                penalizacion = 80*(factor-1) + 160*max(0., coseno_objetivo-frontal)
+                penal_frente = 0. if abs(angulo) > 90 else 160*max(0., coseno_objetivo-frontal)
+                penalizacion = 80*(factor-1) + penal_frente
                 return ruta, frontal, penalizacion
         return None
 
     mejor, precio = None, float("inf")
-    for coste, angulo, altura, focal in _candidatos(plano, datos.lens, dialogo):
+    for coste, angulo, altura, focal in _candidatos(plano, datos.lens, dialogo, limites=limites):
         if coste >= precio:
             break
         angulo *= lado
@@ -968,12 +975,22 @@ def _suavizar(bloque, canales, frames):
 
 def animar_trayectoria(camara, frames, ruta, objetivo=None):
     """Escribe (posición, rotación, focal, profundidad) en las dos rutas del render."""
+    import os
     from mathutils import Vector
 
     anterior = None
     canales = {"location"}
     datos = camara.data
-    datos.dof.use_dof = True
+    es_ci = os.environ.get("GITHUB_ACTIONS") == "true"
+    dof_env = os.environ.get("BLENDER_DOF", "").strip().lower()
+    mb_env = os.environ.get("BLENDER_MOTION_BLUR", "").strip().lower()
+    if dof_env in ("1", "true", "yes"):
+        usar_dof = True
+    elif dof_env in ("0", "false", "no"):
+        usar_dof = False
+    else:
+        usar_dof = (not es_ci) or (mb_env in ("1", "true", "yes"))
+    datos.dof.use_dof = usar_dof
     datos.dof.focus_object = None
     datos.dof.aperture_fstop = 1.6
     profundidades = _filtrar([p[3] for p in ruta], 3)
@@ -1121,14 +1138,22 @@ def _respaldo_estatico(escena, camara, frames, tipo_plano, muestras, limites):
     datos = camara.data
     optica = _optica(datos, escena)
     mejor = None
-    focales = {1., .55, min(1., 10/datos.lens)}
-    for coste, angulo, altura, focal in _candidatos(plano, datos.lens, False):
-        if abs(angulo) not in (0, 34, 60, 90) or altura not in (0, -2, 2, 4, -4) or focal not in focales:
+    focales = {1., .7, .55, .35, min(1., 10/datos.lens)} if limites else {1., .55, min(1., 10/datos.lens)}
+    angulos_est = (0, 34, 60, 90, 115, 140, 165, 180) if limites else (0, 34, 60, 90)
+    alturas_est = (0, -2, 2, 4, -4, 6, 12) if limites else (0, -2, 2, 4, -4)
+    for coste, angulo, altura, focal in _candidatos(plano, datos.lens, False, limites=limites):
+        if abs(angulo) not in angulos_est or altura not in alturas_est or focal not in focales:
             continue
         bases, distancia, tope, radio = _trayectoria(
             [caja], recorrido, plano, optica, radians(angulo),
             radians(plano.inclinacion + altura), focal, datos)
         centro, eje, rot, _, _ = bases[0]
+        # Si en interiores la distancia inicial cae tras un muro, probar un paso más compacto dentro de límites.
+        if limites and not _dentro(centro + eje * distancia, radio, limites):
+            for recorte in (.86, .74, .62):
+                if 0 < distancia * recorte < tope and _dentro(centro + eje * (distancia * recorte), radio, limites):
+                    distancia *= recorte
+                    break
         # Si la cámara cae dentro de geometría, buscar espacio más atrás.
         while 0 < distancia < tope:
             pos = centro + eje * distancia

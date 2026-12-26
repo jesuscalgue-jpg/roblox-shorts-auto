@@ -367,6 +367,8 @@ def _crear_pieza(malla, forma, centro, medidas, giro):
 def validar_modelo(receta):
     from .recetas import claves, color_hex, numero
 
+    if isinstance(receta, dict):
+        receta.pop("nombre_slug", None)
     claves(receta, ("clase", "tamano_aprox_metros", "piezas"), ("flotar", "giro"))
     if receta["clase"] not in ("prop", "criatura", "mitico"):
         raise ValueError("clase desconocida")
@@ -422,7 +424,7 @@ def _construir(coleccion, nombre, tamano, piezas):
     from mathutils import Color, Vector
 
     raiz = bpy.data.objects.new(nombre, None)
-    objetos, mallas, materiales = [raiz], [], {}
+    objetos, mallas, materiales, mats_nuevos = [raiz], [], {}, []
     try:
         control = bpy.data.objects.new(nombre + "_movimiento", None)
         objetos.append(control)
@@ -432,18 +434,24 @@ def _construir(coleccion, nombre, tamano, piezas):
             color = p["color"]
             if not re.fullmatch(r"#[a-fA-F0-9]{6}", color):
                 raise ValueError(f"Color inválido: {color!r}")
-            clave = color, p.get("emision", 0), p.get("metal", 0)
+            clave = color.upper(), round(float(p.get("emision", 0)), 2), round(float(p.get("metal", 0)), 2)
             if clave not in materiales:
-                mat = materiales[clave] = bpy.data.materials.new(nombre + color)
-                mat.use_nodes = True
-                rgb = Color(tuple(int(color[i:i+2], 16) / 255 for i in (1, 3, 5)))
-                mat.diffuse_color = (*rgb.from_srgb_to_scene_linear(), 1)
-                bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-                bsdf.inputs["Base Color"].default_value = mat.diffuse_color
-                bsdf.inputs["Metallic"].default_value = clave[2]
-                bsdf.inputs["Roughness"].default_value = .46 - .28*clave[2]
-                bsdf.inputs["Emission Color"].default_value = mat.diffuse_color
-                bsdf.inputs["Emission Strength"].default_value = clave[1]
+                firma = f"mat_gen_shared_{clave[0][1:]}_{int(round(clave[1] * 20))}_{int(round(clave[2] * 10))}"
+                mat = bpy.data.materials.get(firma)
+                if mat is None:
+                    mat = bpy.data.materials.new(firma)
+                    mat.use_nodes = True
+                    rgb = Color(tuple(int(color[i:i+2], 16) / 255 for i in (1, 3, 5)))
+                    mat.diffuse_color = (*rgb.from_srgb_to_scene_linear(), 1)
+                    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                    bsdf.inputs["Base Color"].default_value = mat.diffuse_color
+                    bsdf.inputs["Metallic"].default_value = clave[2]
+                    bsdf.inputs["Roughness"].default_value = .46 - .28*clave[2]
+                    bsdf.inputs["Emission Color"].default_value = mat.diffuse_color
+                    bsdf.inputs["Emission Strength"].default_value = clave[1]
+                    mat["_compartido"] = True
+                    mats_nuevos.append(mat)
+                materiales[clave] = mat
             malla = bpy.data.meshes.new(nombre)
             mallas.append(malla)
             _crear_pieza(malla, p["forma"], p["centro"], p["medidas"], p.get("giro", (0, 0, 0)))
@@ -486,8 +494,9 @@ def _construir(coleccion, nombre, tamano, piezas):
             bpy.data.objects.remove(obj, do_unlink=True)
         for malla in mallas:
             bpy.data.meshes.remove(malla)
-        for mat in materiales.values():
-            bpy.data.materials.remove(mat)
+        for mat in mats_nuevos:
+            if not mat.users:
+                bpy.data.materials.remove(mat)
         raise
 
 

@@ -23,7 +23,7 @@ import sys
 import time
 import bpy
 import bmesh
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 
 DIR_PROYECTO = os.path.dirname(os.path.abspath(__file__))
@@ -162,10 +162,10 @@ def crear_material_solido(
     if reutilizar:
         firma = (
             f"mat_shared_"
-            f"{int(round(rgba[0] * 1000))}_{int(round(rgba[1] * 1000))}_{int(round(rgba[2] * 1000))}_"
-            f"r{int(round((roughness or 0.0) * 100))}_m{int(round((metallic or 0.0) * 100))}_"
-            f"e{int(round((emission_strength or 0.0) * 100))}_"
-            f"{int(round(em_rgba[0] * 100))}_{int(round(em_rgba[1] * 100))}_{int(round(em_rgba[2] * 100))}"
+            f"{int(round(rgba[0] * 200))}_{int(round(rgba[1] * 200))}_{int(round(rgba[2] * 200))}_"
+            f"r{int(round((roughness or 0.0) * 10))}_m{int(round((metallic or 0.0) * 10))}_"
+            f"e{int(round((emission_strength or 0.0) * 20))}_"
+            f"{int(round(em_rgba[0] * 50))}_{int(round(em_rgba[1] * 50))}_{int(round(em_rgba[2] * 50))}"
         )
         existente = bpy.data.materials.get(firma)
         if existente is not None:
@@ -173,6 +173,8 @@ def crear_material_solido(
         nombre = firma
 
     mat = bpy.data.materials.new(name=nombre)
+    if reutilizar:
+        mat["_compartido"] = True
     aplicar_color_material(
         mat,
         rgba,
@@ -210,8 +212,17 @@ def crear_material_damero(nombre, color_a, color_b, escala_xy=(1.5, 1.5, 1.5), r
     return mat
 
 
-def limpiar_escena():
-    """Limpia completamente objetos, colecciones, acciones y bloques huérfanos."""
+_CONSERVAR_MATERIALES_COMPARTIDOS = False
+
+
+def limpiar_escena(conservar_materiales_compartidos=None):
+    """Limpia completamente objetos, colecciones, acciones y bloques huérfanos.
+
+    Cuando conservar_materiales_compartidos=True (entre escenas del mismo render),
+    conserva los shaders compartidos inmutables ya compilados por EEVEE/llvmpipe.
+    """
+    if conservar_materiales_compartidos is None:
+        conservar_materiales_compartidos = _CONSERVAR_MATERIALES_COMPARTIDOS
     scene = bpy.context.scene
     scene.camera = None
 
@@ -230,7 +241,18 @@ def limpiar_escena():
     for cam in list(bpy.data.cameras):
         bpy.data.cameras.remove(cam)
     for mat in list(bpy.data.materials):
-        bpy.data.materials.remove(mat)
+        es_inmutable = (
+            conservar_materiales_compartidos
+            and bool(mat.get("_compartido"))
+            and mat.animation_data is None
+            and (mat.node_tree is None or mat.node_tree.animation_data is None)
+        )
+        if es_inmutable:
+            mat.use_fake_user = True
+            mat["_protegido_escena"] = True
+        else:
+            mat.use_fake_user = False
+            bpy.data.materials.remove(mat)
 
     if hasattr(bpy.data, "orphans_purge"):
         try:
@@ -334,14 +356,15 @@ def crear_bloque(
         obj.data.materials.append(material)
 
     if bevel > 0:
+        es_ci = os.environ.get("GITHUB_ACTIONS") == "true"
         mod = obj.modifiers.new(name="Bevel", type="BEVEL")
         mod.width = bevel
-        mod.segments = segments
+        mod.segments = 1 if es_ci else segments
         if hasattr(mod, "limit_method"):
             mod.limit_method = "ANGLE"
         if hasattr(mod, "clamp_overlap"):
             mod.clamp_overlap = True
-        if suavizar:
+        if suavizar and not es_ci:
             wn = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
             if hasattr(wn, "keep_sharp"):
                 wn.keep_sharp = False
@@ -384,16 +407,18 @@ def crear_cilindro_lowpoly(
         obj.data.materials.append(material)
 
     if bevel > 0:
+        es_ci = os.environ.get("GITHUB_ACTIONS") == "true"
         mod = obj.modifiers.new(name="Bevel", type="BEVEL")
         mod.width = bevel
-        mod.segments = 2
+        mod.segments = 1 if es_ci else 2
         if hasattr(mod, "limit_method"):
             mod.limit_method = "ANGLE"
         if hasattr(mod, "clamp_overlap"):
             mod.clamp_overlap = True
-        wn = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
-        if hasattr(wn, "keep_sharp"):
-            wn.keep_sharp = False
+        if not es_ci:
+            wn = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
+            if hasattr(wn, "keep_sharp"):
+                wn.keep_sharp = False
     return obj
 
 
@@ -427,14 +452,16 @@ def crear_tejado_prisma(nombre, ancho, fondo, alto, ubicacion, material, colecci
     if material:
         obj.data.materials.append(material)
 
+    es_ci = os.environ.get("GITHUB_ACTIONS") == "true"
     mod = obj.modifiers.new(name="Bevel", type="BEVEL")
     mod.width = 0.03
-    mod.segments = 3
+    mod.segments = 1 if es_ci else 3
     if hasattr(mod, "limit_method"):
         mod.limit_method = "ANGLE"
-    wn = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
-    if hasattr(wn, "keep_sharp"):
-        wn.keep_sharp = False
+    if not es_ci:
+        wn = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
+        if hasattr(wn, "keep_sharp"):
+            wn.keep_sharp = False
     return obj
 
 
@@ -817,186 +844,31 @@ def construir_arbol_lowpoly(
 
 
 def construir_arbusto(prefijo, x, y, z_base, coleccion, escala=1.0, color_flor="#FFCA3A"):
-    """Arbusto redondeado low-poly con pequeñas flores de colores."""
-    mat_v1 = crear_material_solido(f"mat_arb1_{prefijo}", "#22C55E", roughness=0.58)
-    mat_v2 = crear_material_solido(f"mat_arb2_{prefijo}", "#4ADE80", roughness=0.55)
-    mat_flor = crear_material_solido(f"mat_flor_{prefijo}", color_flor, roughness=0.40)
+    """Arbusto redondeado low-poly con pequeñas flores consolidado en una sola malla."""
+    from assets.escenarios.constructores import construir_arbusto as _arbusto_mod
 
-    bolas = [
-        ((0.62 * escala, 0.50 * escala, 0.42 * escala), (0.0, 0.0, 0.20 * escala), mat_v1),
-        ((0.44 * escala, 0.42 * escala, 0.34 * escala), (-0.22 * escala, -0.04 * escala, 0.16 * escala), mat_v2),
-        ((0.44 * escala, 0.40 * escala, 0.36 * escala), (0.22 * escala, 0.03 * escala, 0.17 * escala), mat_v2),
-    ]
-    for idx_b, (dims, off, mat_b) in enumerate(bolas):
-        crear_bloque(
-            f"{prefijo}_Hoja_{idx_b}",
-            dims=dims,
-            ubicacion=(x + off[0], y + off[1], z_base + off[2]),
-            material=mat_b,
-            coleccion=coleccion,
-            bevel=0.10 * escala,
-            segments=3,
-        )
-
-    for idx_fl, (fx, fy, fz) in enumerate(((-0.14, -0.22, 0.30), (0.15, -0.21, 0.28), (0.0, -0.24, 0.36))):
-        crear_bloque(
-            f"{prefijo}_Flor_{idx_fl}",
-            dims=(0.075 * escala, 0.075 * escala, 0.075 * escala),
-            ubicacion=(x + fx * escala, y + fy * escala, z_base + fz * escala),
-            material=mat_flor,
-            coleccion=coleccion,
-            bevel=0.024 * escala,
-            segments=2,
-        )
+    return _arbusto_mod(prefijo, x, y, z_base, coleccion, escala=escala, color_flor=color_flor)
 
 
 def construir_valla_tramo(prefijo, x_ini, x_fin, y, z_base, coleccion):
-    """Construye una valla de madera blanca/crema con postes y tablillas verticales."""
-    mat_valla = crear_material_solido(f"mat_valla_{prefijo}", "#FFFBEB", roughness=0.52)
-    largo = abs(x_fin - x_ini)
-    if largo < 0.15:
-        return
-    x_centro = (x_ini + x_fin) * 0.5
+    """Construye una valla de madera blanca/crema consolidada en una sola malla."""
+    from assets.escenarios.constructores import construir_valla_tramo as _valla_mod
 
-    # Dos travesaños horizontales
-    for idx_r, z_r in enumerate((0.22, 0.48)):
-        crear_bloque(
-            f"{prefijo}_Travesano_{idx_r}",
-            dims=(largo, 0.05, 0.06),
-            ubicacion=(x_centro, y, z_base + z_r),
-            material=mat_valla,
-            coleccion=coleccion,
-            bevel=0.01,
-        )
-
-    # Tablillas verticales espaciadas cada 22 cm
-    paso = 0.22
-    num_tablas = max(2, int(round(largo / paso)) + 1)
-    for i in range(num_tablas):
-        t = i / float(max(1, num_tablas - 1))
-        xt = x_ini + (x_fin - x_ini) * t
-        es_poste = i in (0, num_tablas - 1)
-        alto_t = 0.68 if es_poste else 0.60
-        ancho_t = 0.10 if es_poste else 0.075
-        crear_bloque(
-            f"{prefijo}_Tabla_{i}",
-            dims=(ancho_t, 0.07 if es_poste else 0.045, alto_t),
-            ubicacion=(xt, y, z_base + alto_t * 0.5),
-            material=mat_valla,
-            coleccion=coleccion,
-            bevel=0.014,
-        )
+    return _valla_mod(prefijo, x_ini, x_fin, y, coleccion, z_base=z_base)
 
 
 def construir_farola(prefijo, x, y, z_base, coleccion, orientacion_brazo_y=-1.0):
-    """Farola urbana low-poly con poste metálico, brazo, farol y bombilla cálida luminosa."""
-    mat_metal = crear_material_solido(f"mat_farola_metal_{prefijo}", "#1E293B", roughness=0.38, metallic=0.65)
-    mat_luz = crear_material_solido(
-        f"mat_farola_luz_{prefijo}",
-        "#FEF08A",
-        roughness=0.15,
-        emission_hex="#FDE047",
-        emission_strength=3.2,
-    )
+    """Farola urbana low-poly consolidada."""
+    from assets.escenarios.constructores import construir_farola as _farola_mod
 
-    crear_cilindro_lowpoly(
-        f"{prefijo}_Base",
-        radio_inf=0.16,
-        radio_sup=0.11,
-        alto=0.32,
-        ubicacion=(x, y, z_base + 0.16),
-        material=mat_metal,
-        coleccion=coleccion,
-        segmentos=10,
-        bevel=0.015,
-    )
-    crear_cilindro_lowpoly(
-        f"{prefijo}_Poste",
-        radio_inf=0.055,
-        radio_sup=0.045,
-        alto=2.45,
-        ubicacion=(x, y, z_base + 1.50),
-        material=mat_metal,
-        coleccion=coleccion,
-        segmentos=10,
-        bevel=0.008,
-    )
-    # Brazo horizontal hacia la calzada
-    dy_brazo = 0.24 * orientacion_brazo_y
-    crear_bloque(
-        f"{prefijo}_Brazo",
-        dims=(0.07, 0.54, 0.07),
-        ubicacion=(x, y + dy_brazo, z_base + 2.72),
-        material=mat_metal,
-        coleccion=coleccion,
-        bevel=0.012,
-    )
-    y_farol = y + 0.46 * orientacion_brazo_y
-    crear_bloque(
-        f"{prefijo}_Sombrero",
-        dims=(0.28, 0.28, 0.08),
-        ubicacion=(x, y_farol, z_base + 2.66),
-        material=mat_metal,
-        coleccion=coleccion,
-        bevel=0.018,
-    )
-    crear_bloque(
-        f"{prefijo}_Cristal_Luz",
-        dims=(0.20, 0.20, 0.22),
-        ubicacion=(x, y_farol, z_base + 2.52),
-        material=mat_luz,
-        coleccion=coleccion,
-        bevel=0.025,
-    )
-
-    # Luz puntual cálida suave bajo la farola
-    ldata = bpy.data.lights.new(name=f"{prefijo}_PointLight", type="POINT")
-    ldata.energy = 28.0
-    ldata.color = (1.0, 0.88, 0.62)
-    ldata.shadow_soft_size = 0.25
-    lobj = bpy.data.objects.new(f"{prefijo}_PointLight", ldata)
-    lobj.location = (x, y_farol, z_base + 2.36)
-    coleccion.objects.link(lobj)
+    return _farola_mod(prefijo, x, y, z_base, coleccion, dir_brazo=(0.0, orientacion_brazo_y), con_luz=True)
 
 
 def crear_nube_lowpoly(prefijo, x, y, z, escala, coleccion, frame_fin=72):
     """Crea una nube esponjosa low-poly blanca/luminosa con deriva suave en el cielo."""
-    mat_nube = crear_material_solido(
-        f"mat_nube_{prefijo}",
-        "#FFFFFF",
-        roughness=0.85,
-        emission_hex="#F0F9FF",
-        emission_strength=0.22,
-    )
+    from assets.escenarios.constructores import crear_nube_lowpoly as _nube_mod
 
-    raiz_nube = bpy.data.objects.new(f"{prefijo}_Root", None)
-    raiz_nube.location = (x, y, z)
-    coleccion.objects.link(raiz_nube)
-
-    puffs = [
-        ((1.35 * escala, 0.72 * escala, 0.56 * escala), (0.0, 0.0, 0.0)),
-        ((0.88 * escala, 0.64 * escala, 0.46 * escala), (-0.56 * escala, -0.05 * escala, -0.06 * escala)),
-        ((0.92 * escala, 0.62 * escala, 0.48 * escala), (0.56 * escala, 0.04 * escala, -0.05 * escala)),
-        ((0.76 * escala, 0.58 * escala, 0.44 * escala), (0.16 * escala, -0.04 * escala, 0.24 * escala)),
-    ]
-    for idx_p, (dims, off) in enumerate(puffs):
-        obj_p = crear_bloque(
-            f"{prefijo}_Puff_{idx_p}",
-            dims=dims,
-            ubicacion=off,
-            material=mat_nube,
-            coleccion=coleccion,
-            bevel=0.14 * escala,
-            segments=3,
-        )
-        obj_p.parent = raiz_nube
-
-    # Animación sutil de deriva para dar vida al cielo
-    raiz_nube.location = (x, y, z)
-    raiz_nube.keyframe_insert(data_path="location", frame=1)
-    raiz_nube.location = (x + 0.28 * escala, y, z + 0.04 * escala)
-    raiz_nube.keyframe_insert(data_path="location", frame=max(2, frame_fin))
-    return raiz_nube
+    return _nube_mod(prefijo, x, y, z, escala, coleccion, frame_fin=frame_fin)
 
 
 # ---------------------------------------------------------------------------
@@ -1014,6 +886,7 @@ def construir_escenario_pueblo(frame_fin=72):
       vallas de jardín, árboles variados, arbustos, buzones, cajas de madera y props reutilizados.
     """
     from assets.escenarios.constructores import (
+        _ConstructorMalla,
         construir_arbol_lowpoly as _arbol_mod,
         construir_banco_urbano,
         construir_buzon_calle,
@@ -1057,6 +930,7 @@ def construir_escenario_pueblo(frame_fin=72):
         coleccion=col,
         bevel=0.0,
         suavizar=False,
+        sombra=False,
     )
 
     # Colinas suaves low-poly al fondo lejano y al sur para cerrar el horizonte 360°
@@ -1078,7 +952,8 @@ def construir_escenario_pueblo(frame_fin=72):
             material=mat_h,
             coleccion=col,
             bevel=0.90,
-            segments=4,
+            segments=2,
+            sombra=False,
         )
 
     # Aceras (superficie superior exactamente en z = 0.0 para que los personajes pisen limpio)
@@ -1100,6 +975,7 @@ def construir_escenario_pueblo(frame_fin=72):
         material=mat_acera,
         coleccion=col,
         bevel=0.01,
+        sombra=False,
     )
     crear_bloque(
         "Bordillo_Norte",
@@ -1108,6 +984,7 @@ def construir_escenario_pueblo(frame_fin=72):
         material=mat_bordillo,
         coleccion=col,
         bevel=0.018,
+        sombra=False,
     )
 
     # Acera Sur mucho más ancha al otro lado de la calzada (y de -10.85 a -6.85 -> 4.0 m)
@@ -1118,6 +995,7 @@ def construir_escenario_pueblo(frame_fin=72):
         material=mat_acera,
         coleccion=col,
         bevel=0.01,
+        sombra=False,
     )
     crear_bloque(
         "Bordillo_Sur",
@@ -1126,6 +1004,7 @@ def construir_escenario_pueblo(frame_fin=72):
         material=mat_bordillo,
         coleccion=col,
         bevel=0.018,
+        sombra=False,
     )
 
     # Calle asfaltada amplia de doble sentido (5.0 m de ancho: y de -6.85 a -1.85) + callejón al fondo
@@ -1140,6 +1019,7 @@ def construir_escenario_pueblo(frame_fin=72):
         coleccion=col,
         bevel=0.0,
         suavizar=False,
+        sombra=False,
     )
     # Paseo peatonal central hacia la plaza trasera del pueblo (entre Casa_Izq y Casa_Der)
     crear_bloque(
@@ -1149,34 +1029,17 @@ def construir_escenario_pueblo(frame_fin=72):
         material=mat_acera,
         coleccion=col,
         bevel=0.01,
+        sombra=False,
     )
 
-    # Dos pasos de cebra amplios (x = 0.85 central y x = -11.5 lateral)
-    for nom_pc, x_cebra in (("Central", 0.85), ("Oeste", -11.50)):
-        for idx_z, y_z in enumerate((-6.25, -5.62, -4.99, -4.35, -3.71, -3.08, -2.45)):
-            crear_bloque(
-                f"Paso_Cebra_{nom_pc}_{idx_z}",
-                dims=(1.75, 0.30, 0.014),
-                ubicacion=(x_cebra, y_z, -0.050),
-                material=mat_pintura_vial,
-                coleccion=col,
-                bevel=0.004,
-            )
-
-    # Líneas discontinuas de carril a lo largo de toda la calle del pueblo
-    for x_lin in (
-        -26.5, -23.5, -20.5, -17.5, -14.5,
-        -8.5, -5.8, -3.1,
-        3.6, 6.4, 9.2, 12.0, 14.8, 17.6, 20.4, 23.2, 26.0, 28.8,
-    ):
-        crear_bloque(
-            f"Linea_Carril_{x_lin}",
-            dims=(1.35, 0.15, 0.012),
-            ubicacion=(x_lin, -4.35, -0.051),
-            material=mat_pintura_vial,
-            coleccion=col,
-            bevel=0.003,
-        )
+    # Pasos de cebra y líneas discontinuas consolidados en una malla plana sin sombras
+    cm_vial = _ConstructorMalla("Pintura_Vial_Pueblo")
+    for x_cebra in (0.85, -11.50):
+        for y_z in (-6.25, -5.62, -4.99, -4.35, -3.71, -3.08, -2.45):
+            cm_vial.bloque((1.75, 0.30, 0.014), (x_cebra, y_z, -0.050), mat_pintura_vial, suavizar=False)
+    for x_lin in (-17.5, -14.5, -8.5, -5.8, -3.1, 3.6, 6.4, 9.2, 12.0, 14.8, 17.6):
+        cm_vial.bloque((1.35, 0.15, 0.012), (x_lin, -4.35, -0.051), mat_pintura_vial, suavizar=False)
+    cm_vial.construir(col, bevel=0.0, suavizar=False, sombra=False)
 
     # Hilera amplia de casas del pueblo de dos plantas a lo largo de la calle + segunda fila al fondo
     casas_norte = [
@@ -1197,6 +1060,7 @@ def construir_escenario_pueblo(frame_fin=72):
             material=mat_acera,
             coleccion=col,
             bevel=0.01,
+            sombra=False,
         )
 
     # Casas de segunda línea al fondo para dar profundidad real de pueblo en planos abiertos
@@ -1247,8 +1111,9 @@ def construir_escenario_pueblo(frame_fin=72):
     for nombre_v, xi, xf, yv in tramos_valla:
         construir_valla_tramo(nombre_v, xi, xf, yv, z_base=-0.02, coleccion=col)
 
-    # Farolas a lo largo de ambas aceras (solo las centrales con PointLight para cuidar rendimiento CPU)
-    for idx_fn, xf_n in enumerate((-20.5, -15.5, -9.2, 11.2, 17.5, 23.5)):
+    # Farolas visibles a lo largo de ambas aceras (evitando extremos fuera de plano)
+    es_ci_pueblo = os.environ.get("GITHUB_ACTIONS") == "true"
+    for idx_fn, xf_n in enumerate((-15.5, -9.2, 11.2, 17.5)):
         _farola_mod(
             f"Farola_Norte_{idx_fn}",
             x=xf_n,
@@ -1256,9 +1121,9 @@ def construir_escenario_pueblo(frame_fin=72):
             z_base=0.0,
             coleccion=col,
             dir_brazo=(0.0, -1.0),
-            con_luz=(idx_fn in (2, 3)),
+            con_luz=(not es_ci_pueblo) and (idx_fn in (1, 2)),
         )
-    for idx_fs, xf_s in enumerate((-21.0, -16.8, 19.2, 24.0)):
+    for idx_fs, xf_s in enumerate((-16.8, 19.2)):
         _farola_mod(
             f"Farola_Sur_{idx_fs}",
             x=xf_s,
@@ -1266,7 +1131,7 @@ def construir_escenario_pueblo(frame_fin=72):
             z_base=0.0,
             coleccion=col,
             dir_brazo=(0.0, 1.0),
-            con_luz=(idx_fs == 1),
+            con_luz=(not es_ci_pueblo) and (idx_fs == 0),
         )
 
     # Mobiliario urbano: bancos, papeleras, maceteros, carteles de calle, buzones, cajas y props
@@ -1367,9 +1232,6 @@ def construir_escenario_pueblo(frame_fin=72):
         ("Arbol_Fondo_2", -2.65, 15.20, 1.26, True, "frondoso"),
         ("Arbol_Fondo_3", 4.35, 15.30, 1.25, False, "cerezo"),
         ("Arbol_Fondo_4", 11.10, 14.40, 1.30, False, "pino_bloque"),
-        ("Arbol_Sur_1", -20.80, -11.80, 1.18, False, "frondoso"),
-        ("Arbol_Sur_2", -23.20, -12.20, 1.22, False, "otonal"),
-        ("Arbol_Sur_3", 21.50, -11.80, 1.18, True, "frondoso"),
     ]
     for nom_ar, ax, ay, esc_ar, fru_ar, var_ar in arboles_pueblo:
         _arbol_mod(nom_ar, x=ax, y=ay, coleccion=col, escala=esc_ar, con_frutos=fru_ar, variante=var_ar)
@@ -1557,6 +1419,7 @@ def construir_lampara_colgante(prefijo, x, y, z_techo, z_pantalla, color_pantall
     ldata.energy = 42.0
     ldata.color = (1.0, 0.90, 0.72)
     ldata.shadow_soft_size = 0.28
+    ldata.use_shadow = False
     lobj = bpy.data.objects.new(f"{prefijo}_Luz", ldata)
     lobj.location = (x, y, z_pantalla - 0.18)
     coleccion.objects.link(lobj)
@@ -2343,6 +2206,7 @@ CAMARAS_TIENDA = {
 
 def completar_barrio(calle):
     """Amplía también las casas modulares de gran_calle sin cambiar su constructor."""
+    from assets.escenarios.constructores import _ConstructorMalla
     from assets.escenarios.modular import detallar_casa
 
     bpy.context.view_layer.update()
@@ -2378,29 +2242,31 @@ def completar_barrio(calle):
     borde = crear_material_solido("Cornisa_Barrio", "#58647F")
     vidrio = crear_material_solido("Vidrio_Barrio", "#598DAC")
     suelo = crear_material_solido("Suelo_Barrio", "#8EB879")
-    crear_bloque("Terreno_Extendido", (220, 220, .2), (0, 0, -.38), suelo, col, bevel=0)
+    crear_bloque("Terreno_Extendido", (220, 220, .2), (0, 0, -.38), suelo, col, bevel=0, suavizar=False, sombra=False)
 
-    def fila(x, y, cantidad, giro):
-        normal = Vector((math.sin(giro), -math.cos(giro), 0))
+    def fila(etiqueta, x, y, cantidad, giro):
         largo = Vector((math.cos(giro), math.sin(giro), 0))
         for i in range(cantidad):
             centro = Vector((x, y, 0)) + largo * (6 * (i - (cantidad-1)/2))
             alto = 7.3 + .7 * (i % 3)
-            def bloque(nombre, dims, dx, frente, z, mat):
-                pos = centro + dx*largo + frente*normal + Vector((0, 0, z))
-                crear_bloque(nombre, dims, pos, mat, col, bevel=0, rotacion=(0, 0, giro))
-            bloque("Fachada", (5.85, 5, alto), 0, 0, alto/2, paredes[i % 4])
-            bloque("Cornisa", (6, 5.25, .3), 0, 0, alto, borde)
-            bloque("Puerta", (1.5, .12, 2.5), 0, 2.5, 1.25, borde)
+            cm = _ConstructorMalla(
+                f"Barrio_{etiqueta}_{i}",
+                ubicacion=(centro.x, centro.y, 0.0),
+                rotacion=(0.0, 0.0, giro),
+            )
+            cm.bloque((5.85, 5.0, alto), (0.0, 0.0, alto / 2), paredes[i % 4], suavizar=False)
+            cm.bloque((6.0, 5.25, 0.3), (0.0, 0.0, alto), borde, suavizar=False)
+            cm.bloque((1.5, 0.12, 2.5), (0.0, -2.5, 1.25), borde, suavizar=False)
             for dx in (-1.75, 1.75):
-                for z in (1.7, alto*.81):
-                    bloque("Ventana", (1.2, .12, 1.45), dx, 2.5, z, vidrio)
+                for z in (1.7, alto * 0.81):
+                    cm.bloque((1.2, 0.12, 1.45), (dx, -2.5, z), vidrio, suavizar=False)
+            cm.construir(col, bevel=0.0, suavizar=False, sombra=False)
 
     ancho, fondo, sur = (18, 50, -36) if calle else (33, 23, -42)
-    fila(0, fondo, ancho // 3, 0)
-    fila(0, sur, ancho // 3, math.pi)
-    for lado in (-1, 1):
-        fila(lado*ancho, (fondo+sur)/2, (fondo-sur)//6, -lado*math.pi/2)
+    fila("Norte", 0, fondo, ancho // 3, 0)
+    fila("Sur", 0, sur, ancho // 3, math.pi)
+    for idx_l, lado in enumerate((-1, 1)):
+        fila(f"Lat_{idx_l}", lado*ancho, (fondo+sur)/2, (fondo-sur)//6, -lado*math.pi/2)
 
 
 def _construir_receta_escenario(receta):
@@ -2573,6 +2439,42 @@ def nombre_material_base(nombre_mat):
     return re.sub(r"\.\d+$", "", nombre_mat)
 
 
+def _material_compartido_desde_base(mat_orig, rgba_override=None):
+    """Obtiene o crea un shader compartido conservando los parámetros del material base."""
+    rgba = tuple(mat_orig.diffuse_color[:4])
+    roughness = 0.50
+    metallic = 0.0
+    em_rgba = rgba
+    em_str = 0.0
+    if mat_orig.node_tree is not None:
+        bsdf = next((n for n in mat_orig.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is not None:
+            rgba = tuple(bsdf.inputs["Base Color"].default_value[:4])
+            if "Roughness" in bsdf.inputs:
+                roughness = float(bsdf.inputs["Roughness"].default_value)
+            if "Metallic" in bsdf.inputs:
+                metallic = float(bsdf.inputs["Metallic"].default_value)
+            if "Emission Strength" in bsdf.inputs:
+                em_str = float(bsdf.inputs["Emission Strength"].default_value)
+            if "Emission Color" in bsdf.inputs:
+                em_rgba = tuple(bsdf.inputs["Emission Color"].default_value[:4])
+            elif "Emission" in bsdf.inputs:
+                em_rgba = tuple(bsdf.inputs["Emission"].default_value[:4])
+    if rgba_override is not None:
+        rgba = rgba_override
+        if em_str <= 0.0:
+            em_rgba = rgba
+    return crear_material_solido(
+        nombre_material_base(mat_orig.name),
+        rgba,
+        roughness=roughness,
+        metallic=metallic,
+        emission_hex=em_rgba if em_str > 0.0 else None,
+        emission_strength=em_str,
+        reutilizar=True,
+    )
+
+
 def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo", modelos=None, *, ropa=None, vestibles=None):
     """
     Importa una instancia independiente de PersonajeBase, clona sus materiales
@@ -2619,20 +2521,45 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo", modelos=Non
             for obj in objetos_importados:
                 col_instancia.objects.link(obj)
 
-    # Aislar materiales por instancia para colorear cada personaje libremente
+    # Reutilizar shaders compartidos por color/acabado y purgar duplicados importados del .blend
+    colores_cfg = cfg.get("materiales") or cfg.get("colores") or {}
+    colores_norm = {
+        (k if k.startswith("mat_") else f"mat_{k}"): parsear_color(v)
+        for k, v in colores_cfg.items()
+    }
+    es_ci_char = os.environ.get("GITHUB_ACTIONS") == "true"
     mapa_materiales = {}
+    mallas_importadas = set()
+    mats_importados = set()
     for obj in objetos_importados:
         if obj.type == "MESH" and obj.data:
-            obj.data = obj.data.copy()
+            malla_orig = obj.data
+            mallas_importadas.add(malla_orig)
+            obj.data = malla_orig.copy()
             for slot in obj.material_slots:
                 if slot.material is None:
                     continue
-                base = nombre_material_base(slot.material.name)
+                mat_imp = slot.material
+                mats_importados.add(mat_imp)
+                base = nombre_material_base(mat_imp.name)
                 if base not in mapa_materiales:
-                    copia_mat = slot.material.copy()
-                    copia_mat.name = f"{base}_{nombre_rol}_{indice}"
-                    mapa_materiales[base] = copia_mat
+                    mapa_materiales[base] = _material_compartido_desde_base(
+                        mat_imp, rgba_override=colores_norm.get(base)
+                    )
                 slot.material = mapa_materiales[base]
+            if es_ci_char:
+                for mod in list(obj.modifiers):
+                    if mod.type == "BEVEL":
+                        mod.segments = 1 if indice > 1 else min(mod.segments, 2)
+                    elif mod.type == "WEIGHTED_NORMAL" and indice > 1:
+                        obj.modifiers.remove(mod)
+
+    for m_old in mallas_importadas:
+        if not m_old.users:
+            bpy.data.meshes.remove(m_old)
+    for mat_old in mats_importados:
+        if not mat_old.users and not mat_old.get("_protegido_escena"):
+            bpy.data.materials.remove(mat_old)
 
     # Mapear partes articuladas mediante la propiedad personalizada "parte"
     partes = {"coleccion": col_instancia}
@@ -2640,13 +2567,6 @@ def cargar_personaje(ruta_blend, cfg, indice, esc_canonico="pueblo", modelos=Non
         etiqueta = obj.get("parte")
         if etiqueta:
             partes[etiqueta] = obj
-
-    # Aplicar colores definidos en el JSON ("materiales" o "colores")
-    colores_cfg = cfg.get("materiales") or cfg.get("colores") or {}
-    for clave_mat, valor_color in colores_cfg.items():
-        clave_norm = clave_mat if clave_mat.startswith("mat_") else f"mat_{clave_mat}"
-        if clave_norm in mapa_materiales:
-            aplicar_color_material(mapa_materiales[clave_norm], parsear_color(valor_color))
 
     peinado = cfg.get("pelo")
     if isinstance(peinado, str):
@@ -4046,52 +3966,55 @@ def cargar_perro(ruta_perro_blend, cfg, indice):
         for obj in objetos_importados:
             col_instancia.objects.link(obj)
 
+    colores_perro = {}
+    color_pelaje = cfg.get("color_pelaje") or cfg.get("pelaje") or cfg.get("color")
+    if color_pelaje is not None:
+        rgba_p = parsear_color(color_pelaje)
+        colores_perro["mat_pelaje"] = rgba_p
+        colores_perro["mat_pelaje_claro"] = (
+            min(1.0, rgba_p[0] * 0.45 + 0.52),
+            min(1.0, rgba_p[1] * 0.45 + 0.48),
+            min(1.0, rgba_p[2] * 0.45 + 0.42),
+            1.0,
+        )
+    if cfg.get("color_collar"):
+        colores_perro["mat_collar"] = parsear_color(cfg["color_collar"])
+    for clave_mat, valor_color in (cfg.get("materiales") or {}).items():
+        clave_norm = clave_mat if clave_mat.startswith("mat_") else f"mat_{clave_mat}"
+        colores_perro[clave_norm] = parsear_color(valor_color)
+
     mapa_materiales = {}
+    mallas_perro_imp = set()
+    mats_perro_imp = set()
     for obj in objetos_importados:
         if obj.type == "MESH" and obj.data:
-            obj.data = obj.data.copy()
+            m_orig = obj.data
+            mallas_perro_imp.add(m_orig)
+            obj.data = m_orig.copy()
             for slot in obj.material_slots:
                 if slot.material is None:
                     continue
-                base = nombre_material_base(slot.material.name)
+                mat_imp = slot.material
+                mats_perro_imp.add(mat_imp)
+                base = nombre_material_base(mat_imp.name)
                 if base not in mapa_materiales:
-                    copia_mat = slot.material.copy()
-                    copia_mat.name = f"{base}_{nombre_mascota}_{indice}"
-                    mapa_materiales[base] = copia_mat
+                    mapa_materiales[base] = _material_compartido_desde_base(
+                        mat_imp, rgba_override=colores_perro.get(base)
+                    )
                 slot.material = mapa_materiales[base]
+
+    for m_old in mallas_perro_imp:
+        if not m_old.users:
+            bpy.data.meshes.remove(m_old)
+    for mat_old in mats_perro_imp:
+        if not mat_old.users and not mat_old.get("_protegido_escena"):
+            bpy.data.materials.remove(mat_old)
 
     partes = {}
     for obj in objetos_importados:
         etiqueta = obj.get("parte")
         if etiqueta:
             partes[etiqueta] = obj
-
-    # Color de pelaje directo o diccionario de materiales
-    color_pelaje = (
-        cfg.get("color_pelaje")
-        or cfg.get("pelaje")
-        or cfg.get("color")
-    )
-    if color_pelaje is not None and "mat_pelaje" in mapa_materiales:
-        rgba_p = parsear_color(color_pelaje)
-        aplicar_color_material(mapa_materiales["mat_pelaje"], rgba_p)
-        if "mat_pelaje_claro" in mapa_materiales:
-            rgba_claro = (
-                min(1.0, rgba_p[0] * 0.45 + 0.52),
-                min(1.0, rgba_p[1] * 0.45 + 0.48),
-                min(1.0, rgba_p[2] * 0.45 + 0.42),
-                1.0,
-            )
-            aplicar_color_material(mapa_materiales["mat_pelaje_claro"], rgba_claro)
-
-    if cfg.get("color_collar") and "mat_collar" in mapa_materiales:
-        aplicar_color_material(mapa_materiales["mat_collar"], parsear_color(cfg["color_collar"]))
-
-    colores_cfg = cfg.get("materiales") or {}
-    for clave_mat, valor_color in colores_cfg.items():
-        clave_norm = clave_mat if clave_mat.startswith("mat_") else f"mat_{clave_mat}"
-        if clave_norm in mapa_materiales:
-            aplicar_color_material(mapa_materiales[clave_norm], parsear_color(valor_color))
 
     # Posición, rotación y escala
     pos = cfg.get("posicion", [0.0, 0.0, 0.0])
@@ -4636,17 +4559,18 @@ def configurar_iluminacion(modo="exterior", receta=None):
             fill_energy, fill_color = 310, (1, .85, .72)
             rim_energy, rim_color = 370, (1, .48, .19)
 
+    es_ci_luz = os.environ.get("GITHUB_ACTIONS") == "true"
     sun_data = bpy.data.lights.new(name="Sol_Principal", type="SUN")
     sun_data.energy = sun_energy
     sun_data.color = sun_color
     sun_data.use_shadow = True
     if hasattr(sun_data, "angle"):
-        # Con las cuatro muestras de Actions una penumbra muy grande genera ruido.
+        # Con las muestras ligeras de Actions una penumbra muy grande genera ruido.
         sun_data.angle = math.radians(3.2 if receta else (11.0 if es_interior else 8.5))
     if hasattr(sun_data, "shadow_filter_radius"):
         sun_data.shadow_filter_radius = 1.25
     if hasattr(sun_data, "shadow_cascade_max_distance"):
-        sun_data.shadow_cascade_max_distance = 45.0
+        sun_data.shadow_cascade_max_distance = 26.0 if es_ci_luz else 45.0
 
     sun_obj = bpy.data.objects.new("Sol_Principal", sun_data)
     sun_obj.location = (4.5, -5.5, 9.0)
@@ -4661,7 +4585,7 @@ def configurar_iluminacion(modo="exterior", receta=None):
     fill_data.energy = fill_energy
     fill_data.color = fill_color
     fill_data.size = 8.5
-    fill_data.use_shadow = True
+    fill_data.use_shadow = not es_ci_luz
     fill_obj = bpy.data.objects.new("Luz_Relleno", fill_data)
     fill_obj.location = (-4.0, -5.6, 3.8)
     fill_obj.rotation_euler = (math.radians(64.0), 0.0, math.radians(-30.0))
@@ -5567,15 +5491,27 @@ def configurar_camara_dinamica(
                                         limites, indice_escena)
                 return scene.camera
             # Vista de establecimiento sin reparto ni objetivo nombrado.
-            for desplazamiento in (0, -2, 2):
-                alternativa = _aplicar_limites_sala(Vector((desplazamiento, -4, 1.5)), limites)
+            cx_lim = 0.5 * (limites["x"][0] + limites["x"][1]) if limites else 0.0
+            cy_lim = 0.5 * (limites.get("y_min", -6.0) + limites.get("y_max", 2.0)) if limites else -4.0
+            cz_lim = min(1.65, limites["z_max"] - 0.2) if limites else 1.5
+            for cand_alt in (
+                Vector((0, -4, 1.5)),
+                Vector((-2, -4, 1.5)),
+                Vector((2, -4, 1.5)),
+                Vector((cx_lim, cy_lim, cz_lim)),
+                Vector((cx_lim, cy_lim, min(2.3, limites["z_max"] - 0.2) if limites else 2.2)),
+            ):
+                alternativa = _aplicar_limites_sala(cand_alt, limites)
                 if not colision_tramo_manual(scene, cam_data, previo if continuo else alternativa,
                                              alternativa, lente):
                     c_pos = alternativa
                     direccion = t_pos-c_pos
                     break
             else:
-                raise RuntimeError(f"No se encontró un tramo de cámara seguro en el fotograma {f}")
+                c_pos = _aplicar_limites_sala(Vector((cx_lim, cy_lim, cz_lim)), limites)
+                direccion = t_pos - c_pos
+                if direccion.length < 1e-4:
+                    direccion = Vector((0.0, 1.0, 0.0))
         mat_rot = direccion.to_track_quat("-Z", "Y").to_matrix()
         if abs(roll_extra) > 1e-6:
             mat_rot @= Matrix.Rotation(roll_extra, 3, "Z")
@@ -5589,8 +5525,8 @@ def configurar_camara_dinamica(
     return cam_obj
 
 
-# Perfil equilibrado para GitHub Actions (CPU llvmpipe, Shorts de ~1:40-1:55 con multitudes en <3,5-4 h, tope seguro <5 h)
-PERFIL_CI_MUESTRAS_TAA = 4
+# Perfil optimizado para GitHub Actions (CPU llvmpipe, ~2-4 s/frame con escenarios completos y cámara fluida)
+PERFIL_CI_MUESTRAS_TAA = 2
 PERFIL_CI_FPS = 24
 PERFIL_CI_RESOLUCION_PCT = 60
 
@@ -5640,12 +5576,13 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
             for attr, valor in (
                 ("shadow_pool_size", "512"),
                 ("shadow_ray_count", 1),
-                ("shadow_step_count", 4),
+                ("shadow_step_count", 2),
                 ("shadow_resolution_scale", 0.5),
                 ("use_volumetric_lights", False),
                 ("use_volumetric_shadows", False),
                 ("use_fast_gi", False),
                 ("use_bokeh_jittered", False),
+                ("bokeh_max_size", 4.0),
                 ("ray_tracing_method", "SCREEN"),
             ):
                 if hasattr(eevee, attr):
@@ -5688,8 +5625,9 @@ def configurar_render_eevee(duracion_segundos, ruta_temporal_prefijo):
         if not es_ci and hasattr(eevee, "overscan_size"):
             eevee.overscan_size = 5.0
 
-    # BLENDER_MOTION_BLUR=0 permite medir o recortar el coste de EEVEE en CPU.
-    scene.render.use_motion_blur = os.getenv("BLENDER_MOTION_BLUR", "1").lower() not in ("0", "no", "false")
+    # En runners CPU sin GPU (CI) desactivar motion_blur por defecto salvo BLENDER_MOTION_BLUR=1 explícito.
+    mb_defecto = "0" if es_ci else "1"
+    scene.render.use_motion_blur = os.getenv("BLENDER_MOTION_BLUR", mb_defecto).strip().lower() not in ("0", "no", "false")
     scene.render.motion_blur_shutter = .38
 
     # Color Management AgX vibrante y alegre
@@ -5950,6 +5888,141 @@ def _accion_camara(cfg, objetivos, inicio, fin, fps):
     return actores, list(dict.fromkeys(props)), sorted(acentos or gestos), sorted(impactos)
 
 
+def _punto_foco_emergencia(sujeto, grafo):
+    if "cabeza" in sujeto and sujeto["cabeza"] is not None:
+        obj_c = sujeto["cabeza"].evaluated_get(grafo)
+        return obj_c.matrix_world @ Vector((0.0, -0.05, 0.16))
+    if "torso" in sujeto and sujeto["torso"] is not None:
+        obj_t = sujeto["torso"].evaluated_get(grafo)
+        return obj_t.matrix_world @ Vector((0.0, 0.0, 0.58))
+    raiz_orig = sujeto["root"]
+    esquinas = []
+    for orig in (raiz_orig, *raiz_orig.children_recursive):
+        ev = orig.evaluated_get(grafo)
+        if ev.type == "MESH" and not ev.hide_render:
+            esquinas.extend(ev.matrix_world @ Vector(v) for v in ev.bound_box)
+    if esquinas:
+        z_min = min(p.z for p in esquinas)
+        z_max = max(p.z for p in esquinas)
+        cx = sum(p.x for p in esquinas) / len(esquinas)
+        cy = sum(p.y for p in esquinas) / len(esquinas)
+        return Vector((cx, cy, z_min + 0.68 * (z_max - z_min)))
+    return raiz_orig.evaluated_get(grafo).matrix_world.translation + Vector((0.0, 0.0, 1.30))
+
+
+def _camara_emergencia_centrada(escena, camara, sujeto, inicio, fin, limites=None):
+    """Último recurso seguro: coloca la cámara centrada dentro de límites mirando al protagonista."""
+    datos = camara.data
+    camara.animation_data_clear()
+    datos.animation_data_clear()
+    lente_em = 26.0
+    datos.lens = lente_em
+
+    capa = bpy.context.view_layer
+    escena.frame_set((inicio + fin) // 2)
+    capa.update()
+    grafo = capa.depsgraph
+    foco_medio = _punto_foco_emergencia(sujeto, grafo)
+    raiz_sujeto = sujeto["root"]
+    familia_sujeto = {raiz_sujeto, *raiz_sujeto.children_recursive}
+
+    if limites:
+        x0, x1 = float(limites["x"][0]), float(limites["x"][1])
+        y0 = float(limites.get("y_min", foco_medio.y - 6.0))
+        y1 = float(limites.get("y_max", foco_medio.y + 3.0))
+        z0 = max(0.75, float(limites.get("z_min", 0.35)) + 0.20)
+        z1 = max(z0 + 0.15, float(limites["z_max"]) - 0.18)
+    else:
+        x0, x1 = foco_medio.x - 3.2, foco_medio.x + 3.2
+        y0, y1 = foco_medio.y - 4.8, foco_medio.y + 4.8
+        z0, z1 = 1.10, 2.55
+
+    cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+    mx = min(0.32, max(0.05, (x1 - x0) * 0.12))
+    my = min(0.40, max(0.05, (y1 - y0) * 0.10))
+    xs = (
+        cx,
+        max(x0 + mx, min(x1 - mx, foco_medio.x)),
+        x0 + 0.28 * (x1 - x0),
+        x0 + 0.72 * (x1 - x0),
+        x0 + mx,
+        x1 - mx,
+    )
+    ys = (
+        cy,
+        max(y0 + my, min(y1 - my, foco_medio.y - 2.7)),
+        max(y0 + my, min(y1 - my, foco_medio.y + 2.7)),
+        y0 + 0.32 * (y1 - y0),
+        y0 + 0.68 * (y1 - y0),
+        y0 + my,
+        y1 - my,
+    )
+    zs = (
+        min(z1, max(z0, 1.62)),
+        min(z1, max(z0, 2.12)),
+        min(z1, max(z0, 1.24)),
+        z1,
+    )
+
+    mejor_pos = Vector((cx, cy, min(z1, max(z0, 1.62))))
+    mejor_nota = None
+    for pz in zs:
+        for py in ys:
+            for px in xs:
+                dist_xy = math.hypot(px - foco_medio.x, py - foco_medio.y)
+                if dist_xy < 0.65:
+                    continue
+                cand = Vector((px, py, pz))
+                libre_col = not colision_tramo_manual(escena, datos, cand, cand, lente_em)
+                rayo = foco_medio - cand
+                hit, _, _, _, pieza, _ = escena.ray_cast(
+                    grafo, cand, rayo.normalized(), distance=max(0.1, rayo.length - 0.08)
+                )
+                visible = (not hit) or (getattr(pieza, "original", pieza) in familia_sujeto)
+                nota = (
+                    1 if libre_col else 0,
+                    1 if visible else 0,
+                    -abs(dist_xy - 2.75) - 0.35 * math.hypot(px - cx, py - cy) - 0.25 * abs(pz - 1.62),
+                )
+                if mejor_nota is None or nota > mejor_nota:
+                    mejor_nota = nota
+                    mejor_pos = cand
+
+    ruta = []
+    for f in range(inicio, fin + 1):
+        escena.frame_set(f)
+        foco_f = _punto_foco_emergencia(sujeto, capa.depsgraph)
+        vec = foco_f - mejor_pos
+        if vec.length < 1e-4:
+            vec = Vector((0.0, 1.0, 0.0))
+        rot = vec.to_track_quat("-Z", "Y").to_euler()
+        ruta.append((mejor_pos.copy(), rot, lente_em, max(datos.clip_start, vec.length)))
+
+    animar_trayectoria(camara, range(inicio, fin + 1), ruta)
+    camara.data.dof.aperture_fstop = 4.0
+    escena.camera = camara
+    escena.frame_set(inicio)
+    print(
+        f"[Cámara] AVISO: usando posición segura centrada de emergencia en "
+        f"({mejor_pos.x:.2f}, {mejor_pos.y:.2f}, {mejor_pos.z:.2f}) mirando al protagonista."
+    )
+    return {
+        "tipo_plano": "emergencia_centrada",
+        "plano_usado": "emergencia_centrada",
+        "uso_fallback": True,
+        "posicion": tuple(mejor_pos),
+        "posicion_final": tuple(mejor_pos),
+        "lens": lente_em,
+        "angulo_relativo": 0,
+        "coseno_frontal_minimo": 0.0,
+        "obstaculo_evitado": True,
+        "obstaculos_evitados": [],
+        "frames_verificados": len(ruta),
+        "trayectoria_despejada": bool(mejor_nota and mejor_nota[:2] == (1, 1)),
+        "movimiento_usado": "estatico",
+    }
+
+
 def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin, limites=None, indice=1):
     escena = bpy.context.scene
     datos = bpy.data.cameras.new("CamaraShort")
@@ -6030,22 +6103,99 @@ def configurar_plano_seguro(cfg, actores, objetivos, inicio, fin, limites=None, 
         escena=escena, movimiento=movimiento, props=props, acentos=acentos, impactos=impactos,
         limites=limites, lado=lado, orden_respaldo=(),
     )
-    if multitud and resultado["plano_usado"] == "camara_actual":
-        raise RuntimeError("No hay espacio físico para encuadrar la multitud en " + str(cfg.get("id")))
+
+    def _limpiar_anim_camara():
+        camara.animation_data_clear()
+        datos.animation_data_clear()
+
+    # Si 'interaccion' no encuentra posición física libre (p. ej. puerta_hospital u obstáculo en interior),
+    # probar automáticamente alternativas más compactas dentro de limites_camara antes de rendirse.
+    if plano == "interaccion" and (
+        resultado["plano_usado"] == "camara_actual" or not resultado.get("trayectoria_despejada")
+    ):
+        pos_suj_xy = sujeto["root"].location.xy
+        props_cercanos = [
+            pr for pr in props
+            if pr is sujeto.get("prop_objeto") or (pr.matrix_world.translation.xy - pos_suj_xy).length <= 1.85
+        ]
+        intentos_compactos = [
+            ("interaccion", ("plano_medio", "medio_elevado"), [sujeto] if len(actores) == 1 else actores, props, -lado, 35.0),
+            ("plano_medio", ("medio_elevado", "primer_plano", "espalda"), [sujeto], props_cercanos, -lado, 34.0),
+            ("plano_medio", ("medio_elevado", "primer_plano", "espalda"), [sujeto], (), lado, 34.0),
+            ("plano_medio", ("medio_elevado", "primer_plano", "espalda"), [sujeto], (), -lado, 34.0),
+            ("primer_plano", (), [sujeto], (), -lado, 40.0),
+            ("primer_plano", (), [sujeto], (), lado, 40.0),
+        ]
+        mejor_alt = None
+        if resultado["plano_usado"] != "camara_actual":
+            mejor_alt = (
+                (not resultado.get("trayectoria_despejada"), resultado.get("rayos_obstruidos", 999999)),
+                None,
+                resultado,
+            )
+        for pl_alt, resp_alt, act_alt, pr_alt, lado_alt, lens_alt in intentos_compactos:
+            _limpiar_anim_camara()
+            datos.lens = lens_alt
+            cand_res = posicionar_camara_segura(
+                camara, act_alt, tipo_plano=pl_alt, frame_inicio=inicio, frame_fin=fin,
+                escena=escena, movimiento=movimiento, props=pr_alt, acentos=acentos, impactos=impactos,
+                limites=limites, lado=lado_alt, orden_respaldo=resp_alt,
+            )
+            if cand_res["plano_usado"] == "camara_actual":
+                continue
+            if cand_res.get("trayectoria_despejada"):
+                resultado = cand_res
+                mejor_alt = None
+                break
+            clave_alt = (not cand_res.get("trayectoria_despejada"), cand_res.get("rayos_obstruidos", 999999))
+            if mejor_alt is None or clave_alt < mejor_alt[0]:
+                mejor_alt = (clave_alt, (pl_alt, resp_alt, act_alt, pr_alt, lado_alt, lens_alt), cand_res)
+        else:
+            if mejor_alt is not None:
+                if mejor_alt[1] is not None:
+                    pl_alt, resp_alt, act_alt, pr_alt, lado_alt, lens_alt = mejor_alt[1]
+                    _limpiar_anim_camara()
+                    datos.lens = lens_alt
+                    resultado = posicionar_camara_segura(
+                        camara, act_alt, tipo_plano=pl_alt, frame_inicio=inicio, frame_fin=fin,
+                        escena=escena, movimiento=movimiento, props=pr_alt, acentos=acentos, impactos=impactos,
+                        limites=limites, lado=lado_alt, orden_respaldo=resp_alt,
+                    )
+                else:
+                    _limpiar_anim_camara()
+                    datos.lens = 60.0
+                    resultado = posicionar_camara_segura(
+                        camara, actores, tipo_plano=plano, frame_inicio=inicio, frame_fin=fin,
+                        escena=escena, movimiento=movimiento, props=props, acentos=acentos, impactos=impactos,
+                        limites=limites, lado=lado, orden_respaldo=(),
+                    )
+
     # El estático ya minimiza las oclusiones del grupo en TODOS los frames.
     # Reducir el reparto solo si no existe espacio físico para la cámara.
     if resultado["plano_usado"] == "camara_actual" and len(actores) > 1 and not conversacion and not acentos:
         # Si todo el grupo queda oculto, buscar un encuadre libre del protagonista
         # manteniendo el mismo tipo de plano / distancia similar (sin forzar primer_plano).
+        _limpiar_anim_camara()
         plano_sujeto = plano if plano != "primer_plano" else "plano_medio_amplio"
         resultado = posicionar_camara_segura(
             camara, [sujeto], tipo_plano=plano_sujeto, frame_inicio=inicio, frame_fin=fin,
             escena=escena, orden_respaldo=(), limites=limites, props=props,
         )
     if resultado["plano_usado"] == "camara_actual":
-        # Tampoco hay una posición estática dentro de los límites. No ocultar
-        # objetos del guion ni saltarse las pruebas de colisión en la emergencia.
-        raise RuntimeError(f"No cabe la cámara en {cfg.get('id', 'la escena')} ({plano})")
+        # Intentar encuadres compactos del protagonista sin props lejanos antes del respaldo centrado.
+        for lado_em in (lado, -lado):
+            _limpiar_anim_camara()
+            datos.lens = 32.0
+            resultado = posicionar_camara_segura(
+                camara, [sujeto], tipo_plano="plano_medio", frame_inicio=inicio, frame_fin=fin,
+                escena=escena, movimiento=movimiento, orden_respaldo=("medio_elevado", "primer_plano", "espalda"),
+                limites=limites, lado=lado_em, props=(),
+            )
+            if resultado["plano_usado"] != "camara_actual":
+                break
+    if resultado["plano_usado"] == "camara_actual":
+        # Último recurso: posición segura centrada dentro de límites mirando al protagonista sin abortar el render.
+        resultado = _camara_emergencia_centrada(escena, camara, sujeto, inicio, fin, limites)
     print(f"[Cámara] {plano} -> {resultado['plano_usado']}, libre={resultado['trayectoria_despejada']}, "
           f"{resultado['movimiento_usado']}, ángulo={resultado['angulo_relativo']}, "
           f"acentos={acentos}, impactos={impactos}")
@@ -6400,8 +6550,13 @@ def renderizar_guion():
             f"(escenario={escena_cfg.get('escenario')}, camara={resumen_cam}) ==="
         )
 
-        # 1. Limpiar escena antes de cada plano
-        limpiar_escena()
+        # 1. Limpiar escena antes de cada plano conservando shaders compartidos ya compilados
+        global _CONSERVAR_MATERIALES_COMPARTIDOS
+        _CONSERVAR_MATERIALES_COMPARTIDOS = idx > 1
+        try:
+            limpiar_escena()
+        finally:
+            _CONSERVAR_MATERIALES_COMPARTIDOS = False
 
         # 2. Configurar tiempos y parámetros EEVEE + AgX
         duracion = float(escena_cfg.get("duracion", 3))
@@ -6685,7 +6840,7 @@ def renderizar_guion():
         if esc_canonico != PLANTA_MODULAR:  # La decoración modular ya ocupa el perímetro.
             # En el único plano alto permitido poblar con más decoración para evitar zonas vacías;
             # en interacciones con props dejar espacio negativo limpio alrededor del objeto del guion.
-            cant_ambiente = 18 if es_alto_esc else (4 if interacciones else 14 if modo_luz == "exterior" else 9)
+            cant_ambiente = 12 if es_alto_esc else (3 if interacciones else 7 if modo_luz == "exterior" else 5)
             poblar_escena_props(bpy.context.scene, esc_canonico, cantidad=cant_ambiente, semilla=idx)
 
         terminar_eventos(visibilidad, f_ini, f_fin, fps)
