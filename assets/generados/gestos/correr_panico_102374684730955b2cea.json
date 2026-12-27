@@ -1,0 +1,1 @@
+{"duracion_ciclo":1.2,"bucle":true,"pistas":[{"parte":"cuerpo","grados":[0,45,-15],"desfase":0.0},{"parte":"brazo_der","grados":[80,20,90],"desfase":0.1},{"parte":"brazo_izq","grados":[-80,-20,-90],"desfase":0.1},{"parte":"cabeza","grados":[0,30,0],"desfase":0.2},{"parte":"nucleo","grados":[0,0,20],"desfase":0.05},{"parte":"raiz","grados":[0,10,-5],"desfase":0.0}]}

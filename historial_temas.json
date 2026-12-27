@@ -99,5 +99,13 @@
     "guion_sha256": "e8ec16c856ea475df06e6485418d42a8e1d5560c52bda96ac05e62e40503917a",
     "video_sha256": "6e05cfce17a894971bb0929e537e0b8002bb135bfa637d48fd151ba85ff57666",
     "intento": "52019406134-1"
+  },
+  {
+    "fecha": "2026-12-27T18:24:09Z",
+    "titulo": "En este pueblo todos pueden volar, menos yo",
+    "premisa": "En un pueblo donde todos vuelan al tocar el aire, el protagonista es el único que no puede, y esa anomalía abre un portal hambriento cuya cura desata la catástrofe.",
+    "guion_sha256": "ec728410aef812e1fcb03811ca54d1f66f03ee5f71bf222643727dce3ab834b8",
+    "video_sha256": "9e79d9881cc61bc5a7c23988be8e54fe6752f90df6c993505aad8c7354656695",
+    "intento": "52151754136-1"
   }
 ]
