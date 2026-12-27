@@ -91,5 +91,13 @@
     "guion_sha256": "f0f081f1be3c97b80739f69551734df10608aee1004fd8c47182211ca1b46d01",
     "video_sha256": "78a17d07367c398b2d61ebc663b26dfbb518e33a5acd0b7594d3717eb7b3e895",
     "intento": "51961509081-1"
+  },
+  {
+    "fecha": "2026-12-26T22:41:48Z",
+    "titulo": "En este pueblo el tiempo se detiene menos yo",
+    "premisa": "En el pueblo todos los relojes se paralizan al sonar la campana, menos Luna, cuya curiosidad desencadena una cadena que salva a todos.",
+    "guion_sha256": "e8ec16c856ea475df06e6485418d42a8e1d5560c52bda96ac05e62e40503917a",
+    "video_sha256": "6e05cfce17a894971bb0929e537e0b8002bb135bfa637d48fd151ba85ff57666",
+    "intento": "52019406134-1"
   }
 ]

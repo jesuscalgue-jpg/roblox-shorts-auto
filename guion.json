@@ -1,13 +1,13 @@
 [
   {
     "id": "escena_1",
-    "texto": "En este pueblo todo el pueblo flota al exhalar, menos Luis...",
+    "texto": "En este pueblo suena la campana y el pueblo se queda inmóvil...",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.083333,
+    "duracion": 3.875,
     "personajes": [
       {
-        "pelo": "afro",
+        "pelo": "largo_recto",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -18,7 +18,7 @@
         "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "luna",
         "posicion": [
           0.2,
           0.65,
@@ -31,14 +31,13 @@
         "animacion": "susto_salto"
       }
     ],
-    "vecinos": 11,
     "props_nuevos": [
       {
-        "nombre_slug": "pueblo_flotante",
+        "nombre_slug": "campana",
         "clase": "prop",
         "animacion": "",
         "descripcion_animacion": "",
-        "descripcion": "Objeto 3D pueblo flotante con estructura definida y detalles reconocibles. En este pueblo todo el pueblo flota al exhalar, menos Luis",
+        "descripcion": "Objeto 3D campana con estructura definida y detalles reconocibles. En este pueblo suena la campana y el pueblo se queda inmóvil",
         "tamano_aprox_metros": 1.05,
         "color_principal": "#5577CC",
         "ubicacion": "suelo"
@@ -46,8 +45,8 @@
     ],
     "props_escena": [
       {
-        "tipo": "pueblo_flotante",
-        "id": "pueblo_flotante",
+        "tipo": "campana",
+        "id": "campana",
         "waypoint": "derecha",
         "posicion": [
           4.2,
@@ -60,43 +59,49 @@
     "eventos_visuales": [
       {
         "tipo": "aparecer",
-        "objetivo": "pueblo_flotante"
+        "objetivo": "campana",
+        "palabra": "ding"
       }
     ],
     "tipo_plano": "plano_medio_amplio",
     "plano": "plano_medio_amplio",
-    "objetivo_camara": "pueblo_flotante",
-    "enfoque": "pueblo_flotante",
+    "objetivo_camara": "campana",
+    "enfoque": "campana",
     "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_1.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.006,
-        "texto": "En este pueblo todo"
+        "fin": 1.028,
+        "texto": "En este pueblo suena"
       },
       {
-        "inicio": 1.021,
-        "fin": 1.798,
-        "texto": "el pueblo flota al"
+        "inicio": 1.043,
+        "fin": 1.865,
+        "texto": "la campana y el"
       },
       {
-        "inicio": 1.813,
-        "fin": 3.237,
-        "texto": "exhalar, menos Luis..."
+        "inicio": 1.88,
+        "fin": 2.557,
+        "texto": "pueblo se queda"
+      },
+      {
+        "inicio": 2.572,
+        "fin": 3.048,
+        "texto": "inmóvil..."
       }
     ]
   },
   {
     "id": "escena_2",
-    "texto": "Luis corre al taller y encuentra una piedra que no levita",
+    "texto": "Los vecinos miran congelados, Luna se estira y corre",
     "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "duracion": 3.791667,
+    "escenario": "pueblo",
+    "duracion": 3.833333,
     "personajes": [
       {
-        "pelo": "afro",
+        "pelo": "largo_recto",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -107,69 +112,81 @@
         "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "luna",
         "posicion": [
-          -3.4,
-          -1.85,
+          -3.6,
+          1.4,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "confundido",
-        "animacion": "pensar_barbilla",
-        "prop_mano": "piedra_misteriosa"
+        "animacion": "correr_panico"
       }
     ],
     "props_nuevos": [
       {
-        "nombre_slug": "piedra_misteriosa",
+        "nombre_slug": "piedras",
         "clase": "prop",
         "animacion": "",
         "descripcion_animacion": "",
-        "descripcion": "piedra lisa con runas",
-        "tamano_aprox_metros": 0.3,
-        "color_principal": "#EE3399",
+        "descripcion": "Objeto 3D piedras con estructura definida y detalles reconocibles. Los vecinos miran congelados, Luna se estira y corre",
+        "tamano_aprox_metros": 1.05,
+        "color_principal": "#38BDF8",
         "ubicacion": "suelo"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "piedras",
+        "id": "piedras",
+        "waypoint": "derecha",
+        "posicion": [
+          4.2,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0
       }
     ],
     "eventos_visuales": [
       {
-        "tipo": "brillar",
-        "objetivo": "piedra_misteriosa"
+        "tipo": "temblar",
+        "objetivo": "piedras"
       }
     ],
     "tipo_plano": "plano_medio_amplio",
     "plano": "plano_medio_amplio",
-    "objetivo_camara": "piedra_misteriosa",
-    "enfoque": "piedra_misteriosa",
-    "_movimiento_dinamico": "zoom_rapido",
+    "objetivo_camara": "piedras",
+    "enfoque": "piedras",
+    "_movimiento_dinamico": "camera_shake",
     "audio": "voz_escena_2.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.106,
-        "texto": "Luis corre al taller"
+        "fin": 0.917,
+        "texto": "Los vecinos miran"
       },
       {
-        "inicio": 1.121,
-        "fin": 2.156,
-        "texto": "y encuentra una piedra"
+        "inicio": 0.932,
+        "fin": 2.122,
+        "texto": "congelados, Luna se"
       },
       {
-        "inicio": 2.171,
-        "fin": 2.936,
-        "texto": "que no levita"
+        "inicio": 2.137,
+        "fin": 2.992,
+        "texto": "estira y corre"
       }
     ]
   },
   {
     "id": "escena_3",
-    "texto": "María entra y dice: ¡Mira, Luis!",
+    "texto": "En la tienda, el anciano intenta abrir la caja, pero el tiempo no avanza",
     "tipo_voz": "narrador",
     "escenario": "tienda",
-    "duracion": 3.166667,
+    "duracion": 5.0,
     "personajes": [
       {
         "pelo": "rizado",
@@ -180,10 +197,10 @@
           "mat_pelo": "#111827",
           "mat_accesorio": "#FACC15"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "maría",
+        "nombre": "anciano",
         "posicion": [
           4.2,
           -1.85,
@@ -192,70 +209,73 @@
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "senalar_arriba",
-        "prop_mano": "piedra_misteriosa"
-      },
+        "expresion": "sospecha",
+        "animacion": "pensar_barbilla"
+      }
+    ],
+    "props_escena": [
       {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
+        "tipo": "caja_misteriosa",
+        "id": "caja_misteriosa",
+        "waypoint": "izquierda",
         "posicion": [
-          -0.45,
+          -3.4,
           -1.85,
           0.0
         ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "sospecha",
-        "animacion": "hablar_alterado"
+        "rotacion_z": 0.0
       }
     ],
     "eventos_visuales": [
       {
-        "tipo": "flotar",
-        "objetivo": "piedra_misteriosa"
+        "tipo": "brillar",
+        "objetivo": "caja_misteriosa"
       }
     ],
     "tipo_plano": "plano_medio_amplio",
     "plano": "plano_medio_amplio",
-    "objetivo_camara": "piedra_misteriosa",
-    "enfoque": "piedra_misteriosa",
+    "objetivo_camara": "caja_misteriosa",
+    "enfoque": "caja_misteriosa",
     "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_3.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.032,
-        "texto": "María entra y dice:"
+        "fin": 0.742,
+        "texto": "En la tienda,"
       },
       {
-        "inicio": 1.278,
-        "fin": 2.3,
-        "texto": "¡Mira, Luis!"
+        "inicio": 0.965,
+        "fin": 2.178,
+        "texto": "el anciano intenta abrir"
+      },
+      {
+        "inicio": 2.193,
+        "fin": 2.639,
+        "texto": "la caja,"
+      },
+      {
+        "inicio": 2.907,
+        "fin": 3.685,
+        "texto": "pero el tiempo no"
+      },
+      {
+        "inicio": 3.7,
+        "fin": 4.175,
+        "texto": "avanza"
       }
     ]
   },
   {
     "id": "escena_4",
-    "texto": "La piedra se encoge y muestra un mapa miniatura",
+    "texto": "Luna toca un amuleto que yace bajo la barra",
     "tipo_voz": "narrador",
     "escenario": "tienda",
-    "duracion": 3.375,
+    "duracion": 3.208333,
     "personajes": [
       {
-        "pelo": "afro",
+        "pelo": "largo_recto",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -266,7 +286,7 @@
         "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "luna",
         "posicion": [
           -0.45,
           -1.85,
@@ -275,63 +295,58 @@
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "confundido",
-        "animacion": "pensar_barbilla",
-        "prop_mano": "mapa_mini"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "mapa_mini",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "mapa de papel diminuto",
-        "tamano_aprox_metros": 0.05,
-        "color_principal": "#FFFFFF",
-        "ubicacion": "suelo"
+        "expresion": "emocionado",
+        "animacion": "senalar_arriba",
+        "prop_mano": "amuleto"
       }
     ],
     "eventos_visuales": [
       {
-        "tipo": "aparecer",
-        "objetivo": "mapa_mini"
+        "tipo": "brillar",
+        "objetivo": "amuleto"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "amuleto",
+        "clase": "mitico",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "amuleto. Luna toca un amuleto que yace bajo la barra",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
       }
     ],
     "tipo_plano": "plano_medio_amplio",
     "plano": "plano_medio_amplio",
-    "objetivo_camara": "mapa_mini",
-    "enfoque": "mapa_mini",
+    "objetivo_camara": "amuleto",
+    "enfoque": "amuleto",
     "_movimiento_dinamico": "whip_pan",
     "audio": "voz_escena_4.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.062,
-        "texto": "La piedra se encoge"
+        "fin": 1.229,
+        "texto": "Luna toca un amuleto"
       },
       {
-        "inicio": 1.077,
-        "fin": 1.91,
-        "texto": "y muestra un mapa"
-      },
-      {
-        "inicio": 1.925,
-        "fin": 2.557,
-        "texto": "miniatura"
+        "inicio": 1.244,
+        "fin": 2.356,
+        "texto": "que yace bajo la barra"
       }
     ]
   },
   {
     "id": "escena_5",
-    "texto": "Luis sigue el mapa al parque y ve una grieta gigantesca",
+    "texto": "El amuleto vibra y un portal ígneo surge en el suelo",
     "tipo_voz": "narrador",
-    "escenario": "parque",
-    "duracion": 3.875,
+    "escenario": "tienda",
+    "duracion": 3.708333,
     "personajes": [
       {
-        "pelo": "afro",
+        "pelo": "largo_recto",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -342,743 +357,75 @@
         "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "luna",
         "posicion": [
-          0.0,
-          0.45,
+          -0.45,
+          -1.85,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "aterrorizado",
-        "animacion": "correr_panico"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "grieta_gigante",
-        "clase": "mitico",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Portal dimensional grieta gigante con anillo energético emisivo, marco y runas brillantes. Luis sigue el mapa al parque y ve una grieta gigantesca",
-        "tamano_aprox_metros": 3.2,
-        "color_principal": "#5577CC",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "grieta_gigante",
-        "id": "grieta_gigante",
-        "waypoint": "fondo",
-        "posicion": [
-          2.85,
-          8.1,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "grieta_gigante"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "grieta_gigante",
-    "enfoque": "grieta_gigante",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_5.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.062,
-        "texto": "Luis sigue el mapa"
-      },
-      {
-        "inicio": 1.077,
-        "fin": 1.754,
-        "texto": "al parque y ve"
-      },
-      {
-        "inicio": 1.769,
-        "fin": 3.048,
-        "texto": "una grieta gigantesca"
-      }
-    ]
-  },
-  {
-    "id": "escena_6",
-    "texto": "De la grieta surge un portal infernal",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "duracion": 2.916667,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "shock",
         "animacion": "susto_salto"
       }
     ],
     "props_nuevos": [
       {
         "nombre_slug": "portal_inferno",
-        "clase": "mitico",
+        "clase": "criatura",
         "animacion": "",
         "descripcion_animacion": "",
-        "descripcion": "Portal dimensional portal inferno con anillo energético emisivo, marco y runas brillantes. De la grieta surge un portal infernal",
-        "tamano_aprox_metros": 3.2,
-        "color_principal": "#FF4500",
+        "descripcion": "vórtice de llamas giratorio",
+        "tamano_aprox_metros": 3.0,
+        "color_principal": "#EE3300",
         "ubicacion": "suelo"
       }
     ],
     "props_escena": [
       {
         "tipo": "portal_inferno",
-        "id": "portal_inferno",
-        "waypoint": "fondo",
-        "posicion": [
-          2.85,
-          8.1,
-          0.0
-        ],
-        "rotacion_z": 0.0
+        "waypoint": "derecha"
       }
     ],
     "eventos_visuales": [
       {
         "tipo": "aparecer",
-        "objetivo": "portal_inferno"
-      },
-      {
-        "tipo": "brillar",
         "objetivo": "portal_inferno",
-        "color": "#FF4500"
+        "palabra": "abrir"
       }
     ],
     "tipo_plano": "plano_medio_amplio",
     "plano": "plano_medio_amplio",
     "objetivo_camara": "portal_inferno",
     "enfoque": "portal_inferno",
-    "_movimiento_dinamico": "orbita_suave",
-    "audio": "voz_escena_6.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.028,
-        "texto": "De la grieta surge"
-      },
-      {
-        "inicio": 1.043,
-        "fin": 2.088,
-        "texto": "un portal infernal"
-      }
-    ]
-  },
-  {
-    "id": "escena_7",
-    "texto": "Un gigante de fuego emerge y flota sobre el pueblo",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "duracion": 3.333333,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          -2.4,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "confundido",
-        "animacion": "pensar_barbilla",
-        "prop_mano": "gigante_fuego"
-      },
-      {
-        "pelo": "rizado",
-        "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#2563EB",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#FACC15"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "maría",
-        "posicion": [
-          2.4,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "senalar_arriba",
-        "prop_mano": "gigante_fuego"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "gigante_fuego",
-        "clase": "criatura",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "cuerpo de llamas, ojos brillantes",
-        "tamano_aprox_metros": 12.0,
-        "color_principal": "#EE3300",
-        "ubicacion": "suelo"
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "flotar",
-        "objetivo": "gigante_fuego"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "gigante_fuego",
-    "enfoque": "gigante_fuego",
     "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_7.mp3",
+    "audio": "voz_escena_5.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.028,
-        "texto": "Un gigante de fuego"
+        "fin": 1.084,
+        "texto": "El amuleto vibra y"
       },
       {
-        "inicio": 1.043,
-        "fin": 2.01,
-        "texto": "emerge y flota sobre"
+        "inicio": 1.099,
+        "fin": 2.256,
+        "texto": "un portal ígneo surge"
       },
       {
-        "inicio": 2.025,
-        "fin": 2.512,
-        "texto": "el pueblo"
+        "inicio": 2.271,
+        "fin": 2.869,
+        "texto": "en el suelo"
       }
     ]
   },
   {
-    "id": "escena_8",
-    "texto": "El gigante lanza una esfera que encoge todo a miniatura",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "duracion": 3.875,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "shock",
-        "animacion": "susto_salto",
-        "prop_mano": "esfera_encogedora"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "esfera_encogedora",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "esfera luminosa",
-        "tamano_aprox_metros": 0.5,
-        "color_principal": "#00FFFF",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "pueblo_flotante",
-        "id": "pueblo_flotante",
-        "waypoint": "derecha",
-        "posicion": [
-          2.4,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "esfera_encogedora"
-      },
-      {
-        "tipo": "encoger",
-        "objetivo": "pueblo_flotante"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "esfera_encogedora",
-    "enfoque": "esfera_encogedora",
-    "_movimiento_dinamico": "dutch_angle",
-    "audio": "voz_escena_8.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.162,
-        "texto": "El gigante lanza una"
-      },
-      {
-        "inicio": 1.177,
-        "fin": 2.368,
-        "texto": "esfera que encoge todo"
-      },
-      {
-        "inicio": 2.383,
-        "fin": 3.036,
-        "texto": "a miniatura"
-      }
-    ]
-  },
-  {
-    "id": "escena_9",
-    "texto": "El pueblo entero se vuelve miniatura, excepto Luis",
+    "id": "escena_6",
+    "texto": "Del portal emerge un gigante de fuego que avanza lento",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 3.833333,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "confundido",
-        "animacion": "pensar_barbilla"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "pueblo_miniatura",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D pueblo miniatura con estructura definida y detalles reconocibles. El pueblo entero se vuelve miniatura, excepto Luis",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#5577CC",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "pueblo_miniatura",
-        "id": "pueblo_miniatura",
-        "waypoint": "derecha",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "pueblo_miniatura"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "pueblo_miniatura",
-    "enfoque": "pueblo_miniatura",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_9.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.961,
-        "texto": "El pueblo entero se"
-      },
-      {
-        "inicio": 0.976,
-        "fin": 1.78,
-        "texto": "vuelve miniatura,"
-      },
-      {
-        "inicio": 1.981,
-        "fin": 2.992,
-        "texto": "excepto Luis"
-      }
-    ]
-  },
-  {
-    "id": "escena_10",
-    "texto": "María grita: ¡Ahora sí podemos tocar el cielo!",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 3.5,
-    "personajes": [
-      {
-        "pelo": "rizado",
-        "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#2563EB",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#FACC15"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "maría",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "hablar_alterado"
-      }
-    ],
-    "tipo_plano": "contrapicado",
-    "plano": "contrapicado",
-    "objetivo_camara": "maría",
-    "enfoque": "maría",
-    "_movimiento_dinamico": "camera_shake",
-    "audio": "voz_escena_10.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.764,
-        "texto": "María grita:"
-      },
-      {
-        "inicio": 0.999,
-        "fin": 2.133,
-        "texto": "¡Ahora sí podemos tocar"
-      },
-      {
-        "inicio": 2.148,
-        "fin": 2.657,
-        "texto": "el cielo!"
-      }
-    ]
-  },
-  {
-    "id": "escena_11",
-    "texto": "Luis corre al hospital para buscar una cura",
-    "tipo_voz": "narrador",
-    "escenario": "hospital",
-    "duracion": 3.166667,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.0,
-          -1.25,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "aterrorizado",
-        "animacion": "correr_panico"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "doctor",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D doctor con estructura definida y detalles reconocibles. Luis corre al hospital para buscar una cura",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#5577CC",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "doctor",
-        "id": "doctor",
-        "waypoint": "derecha",
-        "posicion": [
-          2.65,
-          -1.25,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "doctor"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "doctor",
-    "enfoque": "doctor",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_11.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.218,
-        "texto": "Luis corre al hospital"
-      },
-      {
-        "inicio": 1.233,
-        "fin": 2.311,
-        "texto": "para buscar una cura"
-      }
-    ]
-  },
-  {
-    "id": "escena_12",
-    "texto": "El doctor le entrega un vial que cambia de tamaño al girar",
-    "tipo_voz": "narrador",
-    "escenario": "hospital",
-    "duracion": 3.75,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          -2.85,
-          -1.25,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "sospecha",
-        "animacion": "senalar_arriba",
-        "prop_mano": "vial_cambio"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "vial_cambio",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "frasco de cristal con líquido iridiscente",
-        "tamano_aprox_metros": 0.2,
-        "color_principal": "#AADDFF",
-        "ubicacion": "suelo"
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "brillar",
-        "objetivo": "vial_cambio"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "vial_cambio",
-    "enfoque": "vial_cambio",
-    "_movimiento_dinamico": "zoom_rapido",
-    "audio": "voz_escena_12.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.073,
-        "texto": "El doctor le entrega"
-      },
-      {
-        "inicio": 1.088,
-        "fin": 1.876,
-        "texto": "un vial que cambia"
-      },
-      {
-        "inicio": 1.891,
-        "fin": 2.914,
-        "texto": "de tamaño al girar"
-      }
-    ]
-  },
-  {
-    "id": "escena_13",
-    "texto": "Luis gira el vial y el pueblo vuelve a su tamaño normal",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 3.708333,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "pensar_barbilla"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "pueblo_flotante",
-        "id": "pueblo_flotante",
-        "waypoint": "derecha",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "agrandar",
-        "objetivo": "pueblo_flotante"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "pueblo_flotante",
-    "enfoque": "pueblo_flotante",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_13.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.028,
-        "texto": "Luis gira el vial"
-      },
-      {
-        "inicio": 1.043,
-        "fin": 1.787,
-        "texto": "y el pueblo vuelve"
-      },
-      {
-        "inicio": 1.802,
-        "fin": 2.858,
-        "texto": "a su tamaño normal"
-      }
-    ]
-  },
-  {
-    "id": "escena_14",
-    "texto": "El gigante desaparece al perder su escala",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "duracion": 3.083333,
+    "duracion": 3.666667,
     "personajes": [
       {
         "pelo": true,
@@ -1091,60 +438,58 @@
         },
         "nombre": "gigante_fuego",
         "posicion": [
-          0.0,
-          0.45,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "aterrorizado",
-        "animacion": "desaparecer"
+        "expresion": "furioso",
+        "animacion": "correr_panico"
       }
     ],
     "eventos_visuales": [
       {
-        "tipo": "desaparecer",
-        "objetivo": "gigante_fuego"
-      }
-    ],
-    "animaciones_nuevas": [
-      {
-        "es_desplazamiento": false,
-        "velocidad_aprox": 0,
-        "slug": "desaparecer",
-        "descripcion": "desaparecer. El gigante desaparece al perder su escala"
+        "tipo": "aparecer",
+        "objetivo": "gigante_fuego",
+        "palabra": "llegó"
       }
     ],
     "tipo_plano": "plano_americano",
     "plano": "plano_americano",
     "objetivo_camara": "gigante_fuego",
     "enfoque": "gigante_fuego",
-    "_movimiento_dinamico": "zoom_rapido",
-    "audio": "voz_escena_14.mp3",
+    "_movimiento_dinamico": "orbita_suave",
+    "audio": "voz_escena_6.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.341,
-        "texto": "El gigante desaparece al"
+        "fin": 1.095,
+        "texto": "Del portal emerge un"
       },
       {
-        "inicio": 1.356,
-        "fin": 2.255,
-        "texto": "perder su escala"
+        "inicio": 1.11,
+        "fin": 2.066,
+        "texto": "gigante de fuego que"
+      },
+      {
+        "inicio": 2.081,
+        "fin": 2.836,
+        "texto": "avanza lento"
       }
     ]
   },
   {
-    "id": "escena_15",
-    "texto": "Luis descubre que su falta de flotación era la pista: la piedra controla la escala",
+    "id": "escena_7",
+    "texto": "Luna apunta su mano al gigante y su sombra se reduce",
     "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "duracion": 5.125,
+    "escenario": "pueblo",
+    "duracion": 3.625,
     "personajes": [
       {
-        "pelo": "afro",
+        "pelo": "largo_recto",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -1155,123 +500,168 @@
         "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          -0.45,
-          -1.85,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "hablar_alterado",
-        "prop_mano": "piedra_misteriosa"
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "cambiar_color",
-        "objetivo": "piedra_misteriosa",
-        "color": "#00FF00"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "piedra_misteriosa",
-    "enfoque": "piedra_misteriosa",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_15.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.084,
-        "texto": "Luis descubre que su"
-      },
-      {
-        "inicio": 1.099,
-        "fin": 2.111,
-        "texto": "falta de flotación era"
-      },
-      {
-        "inicio": 2.126,
-        "fin": 2.572,
-        "texto": "la pista:"
-      },
-      {
-        "inicio": 2.851,
-        "fin": 3.807,
-        "texto": "la piedra controla la"
-      },
-      {
-        "inicio": 3.822,
-        "fin": 4.275,
-        "texto": "escala"
-      }
-    ]
-  },
-  {
-    "id": "escena_16",
-    "texto": "María pregunta: ¿Y ahora qué?",
-    "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "duracion": 2.708333,
-    "personajes": [
-      {
-        "pelo": "rizado",
-        "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#2563EB",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#FACC15"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "maría",
+        "nombre": "luna",
         "posicion": [
           4.2,
-          -1.85,
+          1.4,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "confundido",
-        "animacion": "pensar_barbilla"
+        "animacion": "espiar_sigilo",
+        "prop_mano": "mano"
       }
     ],
-    "tipo_plano": "plano_medio",
-    "plano": "plano_medio",
-    "objetivo_camara": "maría",
-    "enfoque": "maría",
-    "_movimiento_dinamico": "orbita_suave",
-    "audio": "voz_escena_16.mp3",
+    "props_escena": [
+      {
+        "tipo": "gigante_fuego",
+        "id": "gigante_fuego",
+        "waypoint": "izquierda",
+        "posicion": [
+          -3.6,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "encoger",
+        "objetivo": "gigante_fuego"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "mano",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "mano. Luna apunta su mano al gigante y su sombra se reduce",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "gigante_fuego",
+    "enfoque": "gigante_fuego",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_7.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.921,
-        "texto": "María pregunta:"
+        "fin": 1.095,
+        "texto": "Luna apunta su mano"
       },
       {
-        "inicio": 1.155,
-        "fin": 1.876,
-        "texto": "¿Y ahora qué?"
+        "inicio": 1.11,
+        "fin": 1.798,
+        "texto": "al gigante y su"
+      },
+      {
+        "inicio": 1.813,
+        "fin": 2.769,
+        "texto": "sombra se reduce"
       }
     ]
   },
   {
-    "id": "escena_17",
-    "texto": "Luis responde: Ahora el pueblo decide su propio peso",
+    "id": "escena_8",
+    "texto": "El gigante se vuelve diminuto, se transforma en una reliquia viva",
     "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "duracion": 3.916667,
+    "escenario": "pueblo",
+    "duracion": 4.458333,
     "personajes": [
       {
-        "pelo": "afro",
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#F1C27D",
+          "mat_camiseta": "#10B981",
+          "mat_pantalon": "#334155",
+          "mat_pelo": "#7C2D12"
+        },
+        "nombre": "gigante_fuego",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "shock",
+        "animacion": "susto_salto"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "reliquia_viva",
+        "clase": "mitico",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "cubo pulsante con runas",
+        "tamano_aprox_metros": 1.0,
+        "color_principal": "#EE3399",
+        "ubicacion": "suelo"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "reliquia_viva",
+        "waypoint": "derecha"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "desaparecer",
+        "objetivo": "gigante_fuego"
+      },
+      {
+        "tipo": "aparecer",
+        "objetivo": "reliquia_viva",
+        "palabra": "renacer"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "reliquia_viva",
+    "enfoque": "reliquia_viva",
+    "_movimiento_dinamico": "zoom_rapido",
+    "audio": "voz_escena_8.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.062,
+        "texto": "El gigante se vuelve"
+      },
+      {
+        "inicio": 1.077,
+        "fin": 2.513,
+        "texto": "diminuto, se transforma"
+      },
+      {
+        "inicio": 2.528,
+        "fin": 3.639,
+        "texto": "en una reliquia viva"
+      }
+    ]
+  },
+  {
+    "id": "escena_9",
+    "texto": "Luna lleva la reliquia al dormitorio de la niña",
+    "tipo_voz": "narrador",
+    "escenario": "dormitorio",
+    "duracion": 3.25,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -1282,50 +672,95 @@
         "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
+        "nombre": "luna",
         "posicion": [
-          -3.4,
-          -1.85,
+          -2.85,
+          -1.25,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "emocionado",
-        "animacion": "hablar_alterado"
+        "animacion": "correr_panico"
+      },
+      {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "niña",
+        "posicion": [
+          2.85,
+          -1.25,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "sorprendida",
+        "animacion": "pensar_barbilla"
       }
     ],
-    "tipo_plano": "contrapicado",
-    "plano": "contrapicado",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "_movimiento_dinamico": "zoom_rapido",
-    "audio": "voz_escena_17.mp3",
+    "props_escena": [
+      {
+        "tipo": "reliquia_viva",
+        "id": "reliquia_viva",
+        "waypoint": "fondo",
+        "posicion": [
+          0.95,
+          3.2,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "flotar",
+        "objetivo": "reliquia_viva"
+      }
+    ],
+    "expresiones_nuevas": [
+      {
+        "uso": "Luna lleva la reliquia al dormitorio de la niña",
+        "slug": "sorprendida",
+        "descripcion": "sorprendida. Luna lleva la reliquia al dormitorio de la niña"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "reliquia_viva",
+    "enfoque": "reliquia_viva",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_9.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.943,
-        "texto": "Luis responde:"
+        "fin": 1.207,
+        "texto": "Luna lleva la reliquia"
       },
       {
-        "inicio": 1.155,
-        "fin": 2.178,
-        "texto": "Ahora el pueblo decide"
-      },
-      {
-        "inicio": 2.193,
-        "fin": 3.081,
-        "texto": "su propio peso"
+        "inicio": 1.222,
+        "fin": 2.411,
+        "texto": "al dormitorio de la niña"
       }
     ]
   },
   {
-    "id": "escena_18",
-    "texto": "Los vecinos levantan sus manos y todos flotan juntos",
+    "id": "escena_10",
+    "texto": "Al tocarla, la niña recobra el tiempo y su reloj vuelve a latir",
     "tipo_voz": "narrador",
-    "escenario": "gran_calle",
-    "duracion": 3.833333,
+    "escenario": "dormitorio",
+    "duracion": 4.416667,
     "personajes": [
       {
         "pelo": "rizado",
@@ -1336,21 +771,78 @@
           "mat_pelo": "#B45309",
           "mat_accesorio": "#16A34A"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "anciano",
+        "nombre": "niña",
         "posicion": [
-          0.0,
-          1.6,
+          0.35,
+          -0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "emocionado",
-        "animacion": "senalar_arriba"
+        "animacion": "hablar_alterado",
+        "prop_mano": "reloj"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "brillar",
+        "objetivo": "reloj"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "reloj",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "reloj. Al tocarla, la niña recobra el tiempo y su reloj vuelve a latir",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "reloj",
+    "enfoque": "reloj",
+    "_movimiento_dinamico": "dolly_out",
+    "audio": "voz_escena_10.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.742,
+        "texto": "Al tocarla,"
       },
+      {
+        "inicio": 1.043,
+        "fin": 1.888,
+        "texto": "la niña recobra el"
+      },
+      {
+        "inicio": 1.903,
+        "fin": 2.781,
+        "texto": "tiempo y su reloj"
+      },
+      {
+        "inicio": 2.796,
+        "fin": 3.561,
+        "texto": "vuelve a latir"
+      }
+    ]
+  },
+  {
+    "id": "escena_11",
+    "texto": "Los vecinos despiertan, la campana suena y el tiempo fluye",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 4.291667,
+    "personajes": [
       {
         "pelo": "rizado",
         "materiales": {
@@ -1360,248 +852,10 @@
           "mat_pelo": "#111827",
           "mat_accesorio": "#FACC15"
         },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "maría",
-        "posicion": [
-          4.25,
-          0.8,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "senalar_arriba"
-      },
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
         "tipo": "adulto",
         "color_pelo": "castano_oscuro",
         "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          -4.25,
-          0.8,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "senalar_arriba"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "pueblo_flotante",
-        "id": "pueblo_flotante",
-        "waypoint": "fondo",
-        "posicion": [
-          0.0,
-          14.5,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "flotar",
-        "objetivo": "pueblo_flotante"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "pueblo_flotante",
-    "enfoque": "pueblo_flotante",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_18.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.285,
-        "texto": "Los vecinos levantan sus"
-      },
-      {
-        "inicio": 1.3,
-        "fin": 2.435,
-        "texto": "manos y todos flotan"
-      },
-      {
-        "inicio": 2.45,
-        "fin": 3.003,
-        "texto": "juntos"
-      }
-    ]
-  },
-  {
-    "id": "escena_19",
-    "texto": "Un portal aparece en la escuela y muestra una versión mini del futuro",
-    "tipo_voz": "narrador",
-    "escenario": "colegio",
-    "duracion": 4.333333,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.0,
-          0.85,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "shock",
-        "animacion": "susto_salto",
-        "prop_mano": "portal_futuro"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "portal_futuro",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "ventana cristalina al futuro miniatura",
-        "tamano_aprox_metros": 1.0,
-        "color_principal": "#777777",
-        "ubicacion": "suelo"
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "portal_futuro"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "portal_futuro",
-    "enfoque": "portal_futuro",
-    "_movimiento_dinamico": "whip_pan",
-    "audio": "voz_escena_19.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.095,
-        "texto": "Un portal aparece en"
-      },
-      {
-        "inicio": 1.11,
-        "fin": 2.01,
-        "texto": "la escuela y muestra"
-      },
-      {
-        "inicio": 2.025,
-        "fin": 3.004,
-        "texto": "una versión mini del"
-      },
-      {
-        "inicio": 3.019,
-        "fin": 3.505,
-        "texto": "futuro"
-      }
-    ]
-  },
-  {
-    "id": "escena_20",
-    "texto": "Luis mira y ve que el pueblo sigue flotando, pero feliz",
-    "tipo_voz": "narrador",
-    "escenario": "colegio",
-    "duracion": 4.041667,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
-        "posicion": [
-          0.0,
-          0.85,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "pensar_barbilla"
-      }
-    ],
-    "tipo_plano": "primer_plano",
-    "plano": "primer_plano",
-    "objetivo_camara": "luis",
-    "enfoque": "luis",
-    "_movimiento_dinamico": "orbita_suave",
-    "audio": "voz_escena_20.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.917,
-        "texto": "Luis mira y ve"
-      },
-      {
-        "inicio": 0.932,
-        "fin": 1.731,
-        "texto": "que el pueblo sigue"
-      },
-      {
-        "inicio": 1.746,
-        "fin": 3.193,
-        "texto": "flotando, pero feliz"
-      }
-    ]
-  },
-  {
-    "id": "escena_21",
-    "texto": "Cierre: La pista no era una maldición, era la llave del equilibrio",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.791667,
-    "personajes": [
-      {
-        "pelo": "afro",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luis",
+        "nombre": "anciano",
         "posicion": [
           0.2,
           0.65,
@@ -1612,12 +866,594 @@
         "emocion": "neutral",
         "expresion": "emocionado",
         "animacion": "hablar_alterado"
+      },
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          1.75,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "satisfecha",
+        "animacion": "pensar_barbilla"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "temblar",
+        "objetivo": "entorno"
+      }
+    ],
+    "expresiones_nuevas": [
+      {
+        "uso": "Los vecinos despiertan, la campana suena y el tiempo fluye",
+        "slug": "satisfecha",
+        "descripcion": "satisfecha. Los vecinos despiertan, la campana suena y el tiempo fluye"
+      }
+    ],
+    "tipo_plano": "plano_americano",
+    "plano": "plano_americano",
+    "objetivo_camara": "anciano",
+    "enfoque": "anciano",
+    "_movimiento_dinamico": "camera_shake",
+    "audio": "voz_escena_11.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.233,
+        "texto": "Los vecinos despiertan,"
+      },
+      {
+        "inicio": 1.523,
+        "fin": 2.535,
+        "texto": "la campana suena y"
+      },
+      {
+        "inicio": 2.55,
+        "fin": 3.427,
+        "texto": "el tiempo fluye"
+      }
+    ]
+  },
+  {
+    "id": "escena_12",
+    "texto": "En el colegio, los niños corren al recreo sin pausa",
+    "tipo_voz": "narrador",
+    "escenario": "colegio",
+    "duracion": 3.916667,
+    "personajes": [
+      {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "niña",
+        "posicion": [
+          -2.1,
+          0.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "feliz",
+        "animacion": "correr_panico"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "pizarron",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "Objeto 3D pizarron con estructura definida y detalles reconocibles. En el colegio, los niños corren al recreo sin pausa",
+        "tamano_aprox_metros": 1.05,
+        "color_principal": "#5577CC",
+        "ubicacion": "suelo"
       }
     ],
     "props_escena": [
       {
-        "tipo": "piedra_misteriosa",
-        "id": "piedra_misteriosa",
+        "tipo": "pizarron",
+        "id": "pizarron",
+        "waypoint": "derecha",
+        "posicion": [
+          2.25,
+          0.85,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "brillar",
+        "objetivo": "pizarron"
+      }
+    ],
+    "expresiones_nuevas": [
+      {
+        "uso": "En el colegio, los niños corren al recreo sin pausa",
+        "slug": "feliz",
+        "descripcion": "feliz. En el colegio, los niños corren al recreo sin pausa"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "pizarron",
+    "enfoque": "pizarron",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_12.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.831,
+        "texto": "En el colegio,"
+      },
+      {
+        "inicio": 1.133,
+        "fin": 2.033,
+        "texto": "los niños corren al"
+      },
+      {
+        "inicio": 2.048,
+        "fin": 3.07,
+        "texto": "recreo sin pausa"
+      }
+    ]
+  },
+  {
+    "id": "escena_13",
+    "texto": "Luna observa un portal secundario abrir en el patio",
+    "tipo_voz": "narrador",
+    "escenario": "colegio",
+    "duracion": 3.5,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          2.25,
+          0.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "sospecha",
+        "animacion": "senalar_arriba"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "portal_azul",
+        "clase": "criatura",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "vórtice azul de energía",
+        "tamano_aprox_metros": 2.0,
+        "color_principal": "#3399FF",
+        "ubicacion": "suelo"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "portal_azul",
+        "waypoint": "derecha"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "aparecer",
+        "objetivo": "portal_azul",
+        "palabra": "destino"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "portal_azul",
+    "enfoque": "portal_azul",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_13.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.24,
+        "texto": "Luna observa un portal"
+      },
+      {
+        "inicio": 1.255,
+        "fin": 2.668,
+        "texto": "secundario abrir en el patio"
+      }
+    ]
+  },
+  {
+    "id": "escena_14",
+    "texto": "El portal traga la reliquia, desapareciendo en luz violeta",
+    "tipo_voz": "narrador",
+    "escenario": "colegio",
+    "duracion": 4.166667,
+    "personajes": [
+      {
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#D2996C",
+          "mat_camiseta": "#F97316",
+          "mat_pantalon": "#1E3A8A",
+          "mat_pelo": "#292524"
+        },
+        "nombre": "reliquia_viva",
+        "posicion": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "shock",
+        "animacion": "desaparecer"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "portal_azul",
+        "id": "portal_azul",
+        "waypoint": "fondo",
+        "posicion": [
+          0.65,
+          4.1,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "brillar",
+        "objetivo": "portal_azul"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "portal_azul",
+    "enfoque": "portal_azul",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_14.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.062,
+        "texto": "El portal traga la"
+      },
+      {
+        "inicio": 1.077,
+        "fin": 2.513,
+        "texto": "reliquia, desapareciendo"
+      },
+      {
+        "inicio": 2.528,
+        "fin": 3.304,
+        "texto": "en luz violeta"
+      }
+    ]
+  },
+  {
+    "id": "escena_15",
+    "texto": "Luna se lanza al portal, su cuerpo se vuelve energía",
+    "tipo_voz": "narrador",
+    "escenario": "colegio",
+    "duracion": 3.833333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "aterrorizado",
+        "animacion": "flotar"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "cambiar_color",
+        "objetivo": "luna",
+        "color": "#800080"
+      }
+    ],
+    "animaciones_nuevas": [
+      {
+        "es_desplazamiento": false,
+        "velocidad_aprox": 0,
+        "slug": "flotar",
+        "descripcion": "flotar. Luna se lanza al portal, su cuerpo se vuelve energía"
+      }
+    ],
+    "tipo_plano": "plano_americano",
+    "plano": "plano_americano",
+    "objetivo_camara": "luna",
+    "enfoque": "luna",
+    "_movimiento_dinamico": "dolly_out",
+    "audio": "voz_escena_15.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.917,
+        "texto": "Luna se lanza al"
+      },
+      {
+        "inicio": 0.932,
+        "fin": 2.156,
+        "texto": "portal, su cuerpo se"
+      },
+      {
+        "inicio": 2.171,
+        "fin": 2.992,
+        "texto": "vuelve energía"
+      }
+    ]
+  },
+  {
+    "id": "escena_16",
+    "texto": "Aparece en una playa al atardecer, con una criatura marina gigante",
+    "tipo_voz": "narrador",
+    "escenario": "playa",
+    "duracion": 4.583333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          0.15,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "shock",
+        "animacion": "susto_salto"
+      },
+      {
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#EAB308",
+          "mat_pantalon": "#1F2937",
+          "mat_pelo": "#5C3A21"
+        },
+        "nombre": "criatura_marina",
+        "posicion": [
+          1.85,
+          -0.9,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "furioso",
+        "animacion": "flotar"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "aparecer",
+        "objetivo": "criatura_marina",
+        "palabra": "llegó"
+      }
+    ],
+    "tipo_plano": "plano_americano",
+    "plano": "plano_americano",
+    "objetivo_camara": "criatura_marina",
+    "enfoque": "criatura_marina",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_16.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.129,
+        "texto": "Aparece en una playa"
+      },
+      {
+        "inicio": 1.144,
+        "fin": 1.825,
+        "texto": "al atardecer,"
+      },
+      {
+        "inicio": 2.037,
+        "fin": 3.171,
+        "texto": "con una criatura marina"
+      },
+      {
+        "inicio": 3.186,
+        "fin": 3.751,
+        "texto": "gigante"
+      }
+    ]
+  },
+  {
+    "id": "escena_17",
+    "texto": "La criatura extiende una concha que detiene la marea y restaura el equilibrio",
+    "tipo_voz": "narrador",
+    "escenario": "playa",
+    "duracion": 4.666667,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          0.15,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "emocionado",
+        "animacion": "hablar_alterado",
+        "prop_mano": "concha"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "brillar",
+        "objetivo": "concha"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "concha",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "concha. La criatura extiende una concha que detiene la marea y restaura el equilibrio",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "concha",
+    "enfoque": "concha",
+    "_movimiento_dinamico": "zoom_rapido",
+    "audio": "voz_escena_17.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.274,
+        "texto": "La criatura extiende una"
+      },
+      {
+        "inicio": 1.289,
+        "fin": 2.211,
+        "texto": "concha que detiene la"
+      },
+      {
+        "inicio": 2.226,
+        "fin": 3.193,
+        "texto": "marea y restaura el"
+      },
+      {
+        "inicio": 3.208,
+        "fin": 3.829,
+        "texto": "equilibrio"
+      }
+    ]
+  },
+  {
+    "id": "escena_18",
+    "texto": "Regresa al pueblo justo cuando la campana termina su toque",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.916667,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "emocionado",
+        "animacion": "correr_panico"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "campana",
+        "id": "campana",
         "waypoint": "derecha",
         "posicion": [
           4.2,
@@ -1629,42 +1465,421 @@
     ],
     "eventos_visuales": [
       {
-        "tipo": "brillar",
-        "objetivo": "piedra_misteriosa"
+        "tipo": "temblar",
+        "objetivo": "campana"
       }
     ],
     "tipo_plano": "plano_medio_amplio",
     "plano": "plano_medio_amplio",
-    "objetivo_camara": "piedra_misteriosa",
-    "enfoque": "piedra_misteriosa",
+    "objetivo_camara": "campana",
+    "enfoque": "campana",
+    "_movimiento_dinamico": "camera_shake",
+    "audio": "voz_escena_18.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.274,
+        "texto": "Regresa al pueblo justo"
+      },
+      {
+        "inicio": 1.289,
+        "fin": 2.089,
+        "texto": "cuando la campana"
+      },
+      {
+        "inicio": 2.104,
+        "fin": 3.081,
+        "texto": "termina su toque"
+      }
+    ]
+  },
+  {
+    "id": "escena_19",
+    "texto": "Todos celebran, el pueblo ya no está atado a la regla del tiempo",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 4.166667,
+    "personajes": [
+      {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "anciano",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "feliz",
+        "animacion": "hablar_alterado"
+      },
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          1.75,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "satisfecha",
+        "animacion": "pensar_barbilla"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "brillar",
+        "objetivo": "entorno"
+      }
+    ],
+    "tipo_plano": "plano_americano",
+    "plano": "plano_americano",
+    "objetivo_camara": "anciano",
+    "enfoque": "anciano",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_19.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.809,
+        "texto": "Todos celebran,"
+      },
+      {
+        "inicio": 1.11,
+        "fin": 1.765,
+        "texto": "el pueblo ya no"
+      },
+      {
+        "inicio": 1.78,
+        "fin": 2.423,
+        "texto": "está atado a la"
+      },
+      {
+        "inicio": 2.438,
+        "fin": 3.338,
+        "texto": "regla del tiempo"
+      }
+    ]
+  },
+  {
+    "id": "escena_20",
+    "texto": "En el hospital, una enfermera agradece a Luna por devolverles la vida",
+    "tipo_voz": "narrador",
+    "escenario": "hospital",
+    "duracion": 4.625,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          0.0,
+          -1.25,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "emocionado",
+        "animacion": "sonreir"
+      },
+      {
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11"
+        },
+        "nombre": "enfermera",
+        "posicion": [
+          2.65,
+          -1.25,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "feliz",
+        "animacion": "hablar_alterado"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "corazon",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "Objeto 3D corazon con estructura definida y detalles reconocibles. En el hospital, una enfermera agradece a Luna por devolverles la vida",
+        "tamano_aprox_metros": 1.05,
+        "color_principal": "#38BDF8",
+        "ubicacion": "suelo"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "corazon",
+        "id": "corazon",
+        "waypoint": "izquierda",
+        "posicion": [
+          -2.85,
+          -1.25,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "brillar",
+        "objetivo": "corazon"
+      }
+    ],
+    "animaciones_nuevas": [
+      {
+        "es_desplazamiento": false,
+        "velocidad_aprox": 0,
+        "slug": "sonreir",
+        "descripcion": "sonreir. En el hospital, una enfermera agradece a Luna por devolverles la vida"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "corazon",
+    "enfoque": "corazon",
+    "_movimiento_dinamico": "dolly_out",
+    "audio": "voz_escena_20.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.842,
+        "texto": "En el hospital,"
+      },
+      {
+        "inicio": 1.166,
+        "fin": 2.222,
+        "texto": "una enfermera agradece a"
+      },
+      {
+        "inicio": 2.237,
+        "fin": 3.795,
+        "texto": "Luna por devolverles la vida"
+      }
+    ]
+  },
+  {
+    "id": "escena_21",
+    "texto": "Al final, Luna mira el cielo y ve que la última estrella se apaga y renace",
+    "tipo_voz": "narrador",
+    "escenario": "gran_calle",
+    "duracion": 4.958333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          0.0,
+          1.6,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "sospecha",
+        "animacion": "pensar_barbilla",
+        "prop_mano": "estrella"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "cambiar_color",
+        "objetivo": "estrella",
+        "color": "#FFFFFF"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "estrella",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "estrella. Al final, Luna mira el cielo y ve que la última estrella se apaga y renace",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "estrella",
+    "enfoque": "estrella",
     "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_21.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.575,
-        "texto": "Cierre:"
+        "fin": 0.619,
+        "texto": "Al final,"
       },
       {
-        "inicio": 0.865,
-        "fin": 1.676,
-        "texto": "La pista no era"
+        "inicio": 0.954,
+        "fin": 1.843,
+        "texto": "Luna mira el cielo"
       },
       {
-        "inicio": 1.691,
-        "fin": 2.394,
-        "texto": "una maldición,"
+        "inicio": 1.858,
+        "fin": 2.323,
+        "texto": "y ve que la"
       },
       {
-        "inicio": 2.617,
-        "fin": 3.316,
-        "texto": "era la llave del"
+        "inicio": 2.338,
+        "fin": 3.528,
+        "texto": "última estrella se apaga"
       },
       {
-        "inicio": 3.331,
-        "fin": 3.94,
-        "texto": "equilibrio"
+        "inicio": 3.543,
+        "fin": 4.13,
+        "texto": "y renace"
+      }
+    ]
+  },
+  {
+    "id": "escena_22",
+    "texto": "La nueva estrella lleva su nombre, y el pueblo la llama ‘Luna’",
+    "tipo_voz": "narrador",
+    "escenario": "gran_calle",
+    "duracion": 4.208333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "luna",
+        "posicion": [
+          0.0,
+          1.6,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "emocionado",
+        "animacion": "sonreir"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "estrella_nueva",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "Objeto 3D estrella nueva con estructura definida y detalles reconocibles. La nueva estrella lleva su nombre, y el pueblo la llama ‘Luna’",
+        "tamano_aprox_metros": 1.05,
+        "color_principal": "#FF4500",
+        "ubicacion": "suelo"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "estrella_nueva",
+        "id": "estrella_nueva",
+        "waypoint": "derecha",
+        "posicion": [
+          4.25,
+          0.8,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "brillar",
+        "objetivo": "estrella_nueva"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "estrella_nueva",
+    "enfoque": "estrella_nueva",
+    "_movimiento_dinamico": "zoom_rapido",
+    "audio": "voz_escena_22.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.106,
+        "texto": "La nueva estrella lleva"
+      },
+      {
+        "inicio": 1.121,
+        "fin": 1.59,
+        "texto": "su nombre,"
+      },
+      {
+        "inicio": 1.825,
+        "fin": 2.401,
+        "texto": "y el pueblo la"
+      },
+      {
+        "inicio": 2.416,
+        "fin": 3.371,
+        "texto": "llama ‘Luna’"
       }
     ]
   }
