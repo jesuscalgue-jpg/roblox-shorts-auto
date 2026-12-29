@@ -1,0 +1,1 @@
+{"clase":"prop","tamano_aprox_metros":1.05,"flotar":0.2,"piezas":[{"id":"base_pan","padre":"raiz","forma":"caja","centro":[0,0,0.5],"medidas":[0.8,0.6,0.4],"color":"#8B5CF6"},{"id":"corteza_sombra","padre":"base_pan","forma":"gema","centro":[0,0,0.9],"medidas":[0.7,0.5,0.3],"color":"#4C1D95","emision":0.5}]}

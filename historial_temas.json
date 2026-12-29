@@ -115,5 +115,13 @@
     "guion_sha256": "254a8d29138f3744eedf011fc279bffbe37d976807c901cdc561b9be240b4225",
     "video_sha256": "3fab9b1eebad48fabc4eb509827dfb0e10acae010d920d98211dd2b499021cc0",
     "intento": "52406110433-1"
+  },
+  {
+    "fecha": "2026-12-29T20:41:09Z",
+    "titulo": "En este pueblo cada mañana el pan se vuelve sombra...",
+    "premisa": "En el pueblo, al hornear pan, este se vuelve sombra y atrae una criatura colosal. Cada escena muestra la regla, su escalada, la inversión y el giro final donde el protagonista usa la sombra para salvar al pueblo.",
+    "guion_sha256": "b091d7652021799c4b948916673c427613bf6f11464261dd17d070ab70df776f",
+    "video_sha256": "3ac13b33d14e7679ce538be01edbd918bb9a5bda8fbd55fab0f80d5eb22c2358",
+    "intento": "52609017895-1"
   }
 ]
