@@ -107,5 +107,13 @@
     "guion_sha256": "ec728410aef812e1fcb03811ca54d1f66f03ee5f71bf222643727dce3ab834b8",
     "video_sha256": "9e79d9881cc61bc5a7c23988be8e54fe6752f90df6c993505aad8c7354656695",
     "intento": "52151754136-1"
+  },
+  {
+    "fecha": "2026-12-28T23:14:48Z",
+    "titulo": "En este pueblo la energía fluye menos, salvo mi mano",
+    "premisa": "En este pueblo todos convierten la energía del viento en luz, menos Luz, cuya falta de energía desencadena una máquina imposible que promete una cura, pero termina en catástrofe.",
+    "guion_sha256": "254a8d29138f3744eedf011fc279bffbe37d976807c901cdc561b9be240b4225",
+    "video_sha256": "3fab9b1eebad48fabc4eb509827dfb0e10acae010d920d98211dd2b499021cc0",
+    "intento": "52406110433-1"
   }
 ]
