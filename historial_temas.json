@@ -123,5 +123,13 @@
     "guion_sha256": "b091d7652021799c4b948916673c427613bf6f11464261dd17d070ab70df776f",
     "video_sha256": "3ac13b33d14e7679ce538be01edbd918bb9a5bda8fbd55fab0f80d5eb22c2358",
     "intento": "52609017895-1"
+  },
+  {
+    "fecha": "2026-12-30T20:11:15Z",
+    "titulo": "En este pueblo nadie puede mirar hacia atrás 🚫",
+    "premisa": "En este pueblo está prohibido mirar hacia atrás, pero el protagonista descubre que el alcalde se oculta tras una máscara para esconder que él mismo es la criatura que vigila.",
+    "guion_sha256": "009856a6284ad0aa1731c6f872c638959c92e1e3556f9ab5ecc381048c841ca3",
+    "video_sha256": "4674adc19c2ad134f490d9e5c3b92acf7947892f52cbae8f061e9772d9f2b0b0",
+    "intento": "52829788711-1"
   }
 ]

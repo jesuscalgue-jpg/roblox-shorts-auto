@@ -1,13 +1,13 @@
 [
   {
     "id": "escena_1",
-    "texto": "En este pueblo cada mañana horneo pan y se vuelve sombra al sacarlo del horno...",
+    "texto": "En este pueblo la regla es clara, nunca mires hacia atrás al caminar...",
     "tipo_voz": "narrador",
-    "escenario": "cocina",
-    "duracion": 4.583333,
+    "escenario": "pueblo",
+    "duracion": 4.416667,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -15,105 +15,154 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
         "posicion": [
-          0.0,
-          0.0,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "confundido",
-        "animacion": "pensar_barbilla"
+        "expresion": "neutral",
+        "animacion": "caminar"
       }
     ],
-    "fondo_cerrado": true,
-    "props_nuevos": [
-      {
-        "nombre_slug": "pan_sombra",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D pan sombra con estructura definida y detalles reconocibles. En este pueblo cada mañana horneo pan y se vuelve sombra al sacarlo del horno",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#8B5CF6",
-        "ubicacion": "suelo"
-      }
-    ],
+    "tipo_plano": "plano_americano",
     "props_escena": [
       {
-        "tipo": "pan_sombra",
-        "id": "pan_sombra",
-        "waypoint": "derecha",
+        "tipo": "farola",
         "posicion": [
-          2.6,
-          0.6,
+          -3.6,
+          1.4,
           0.0
         ],
         "rotacion_z": 0.0
       }
     ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "pan_sombra",
-        "palabra": "sombra"
-      }
-    ],
-    "escenarios_nuevos": [
-      {
-        "tipo": "exterior",
-        "momento_dia": "dia",
-        "slug": "cocina",
-        "descripcion": "cocina. Cada mañana horneo pan y se vuelve sombra al sacarlo del horno"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "pan_sombra",
-    "enfoque": "pan_sombra",
-    "_movimiento_dinamico": "dolly_in",
-    "marcas_visuales": {
-      "sombra": 2.3826
-    },
+    "plano": "plano_americano",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "orbita_suave",
     "audio": "voz_escena_1.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.995,
-        "texto": "En este pueblo cada"
+        "fin": 0.872,
+        "texto": "En este pueblo la"
       },
       {
-        "inicio": 1.01,
-        "fin": 1.955,
-        "texto": "mañana horneo pan y"
+        "inicio": 0.887,
+        "fin": 1.568,
+        "texto": "regla es clara,"
       },
       {
-        "inicio": 1.97,
-        "fin": 2.792,
-        "texto": "se vuelve sombra al"
+        "inicio": 1.858,
+        "fin": 2.926,
+        "texto": "nunca mires hacia atrás"
       },
       {
-        "inicio": 2.807,
-        "fin": 3.74,
-        "texto": "sacarlo del horno..."
+        "inicio": 2.941,
+        "fin": 3.583,
+        "texto": "al caminar..."
       }
     ]
   },
   {
     "id": "escena_2",
-    "texto": "La sombra del pan se desliza hacia la plaza y forma un portal de niebla",
+    "texto": "Todos los vecinos siguen la norma para evitar despertar a la bestia nocturna.",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.5,
+    "duracion": 4.583333,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
+        },
+        "tipo": "adulto",
+        "color_pelo": "negro",
+        "accesorios": [
+          {
+            "nombre": "bufanda"
+          }
+        ],
+        "nombre": "vecinoa",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "asustado",
+        "animacion": "caminar"
+      }
+    ],
+    "tipo_plano": "plano_americano",
+    "props_escena": [
+      {
+        "tipo": "buzon",
+        "posicion": [
+          4.2,
+          1.4,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "vecinos": 11,
+    "plano": "plano_americano",
+    "objetivo_camara": "vecinoa",
+    "enfoque": "vecinoa",
+    "_movimiento_dinamico": "zoom_rapido",
+    "audio": "voz_escena_2.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.207,
+        "texto": "Todos los vecinos siguen"
+      },
+      {
+        "inicio": 1.222,
+        "fin": 2.178,
+        "texto": "la norma para evitar"
+      },
+      {
+        "inicio": 2.193,
+        "fin": 3.149,
+        "texto": "despertar a la bestia"
+      },
+      {
+        "inicio": 3.164,
+        "fin": 3.728,
+        "texto": "nocturna."
+      }
+    ]
+  },
+  {
+    "id": "escena_3",
+    "texto": "Caminar derecho es seguro, pero algo me empuja a cuestionar esta absurda ley.",
+    "tipo_voz": "personaje",
+    "escenario": "pueblo",
+    "duracion": 4.791667,
+    "personajes": [
+      {
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -121,39 +170,31 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
         "posicion": [
-          4.2,
-          1.4,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "sospecha",
-        "animacion": "senalar_arriba"
+        "animacion": "pensar_barbilla"
       }
     ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "portal_niebla",
-        "clase": "mitico",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Portal dimensional portal niebla con anillo energético emisivo, marco y runas brillantes. La sombra del pan se desliza hacia la plaza y forma un portal de niebla",
-        "tamano_aprox_metros": 3.2,
-        "color_principal": "#8B5CF6",
-        "ubicacion": "suelo"
-      }
-    ],
+    "tipo_plano": "primer_plano",
+    "hablante": "leo",
     "props_escena": [
       {
-        "tipo": "portal_niebla",
-        "id": "portal_niebla",
-        "waypoint": "fondo",
+        "tipo": "valla_madera",
         "posicion": [
           0.85,
           2.75,
@@ -162,55 +203,44 @@
         "rotacion_z": 0.0
       }
     ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "portal_niebla",
-        "palabra": "portal"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "portal_niebla",
-    "enfoque": "portal_niebla",
-    "_movimiento_dinamico": "zoom_rapido",
-    "marcas_visuales": {
-      "portal": 2.7397
-    },
-    "audio": "voz_escena_2.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "plano": "primer_plano",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_3.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
     "subtitulos": [
       {
-        "inicio": 0.095,
-        "fin": 0.928,
-        "texto": "La sombra del pan"
+        "inicio": 0.1,
+        "fin": 1.023,
+        "texto": "Caminar derecho es"
       },
       {
-        "inicio": 0.943,
-        "fin": 1.832,
-        "texto": "se desliza hacia la"
+        "inicio": 1.038,
+        "fin": 2.116,
+        "texto": "seguro, pero algo me"
       },
       {
-        "inicio": 1.847,
-        "fin": 2.725,
-        "texto": "plaza y forma un"
+        "inicio": 2.131,
+        "fin": 3.188,
+        "texto": "empuja a cuestionar esta"
       },
       {
-        "inicio": 2.74,
-        "fin": 3.673,
-        "texto": "portal de niebla"
+        "inicio": 3.203,
+        "fin": 3.979,
+        "texto": "absurda ley."
       }
     ]
   },
   {
-    "id": "escena_3",
-    "texto": "Del portal emerge un gigante de harina que cubre la calle",
+    "id": "escena_4",
+    "texto": "Escuché un ruido extraño en la tienda abandonada, debo investigar ese sonido pronto.",
     "tipo_voz": "narrador",
-    "escenario": "gran_calle",
-    "duracion": 3.75,
+    "escenario": "tienda",
+    "duracion": 5.125,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -218,102 +248,535 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
         "posicion": [
-          -4.25,
-          0.8,
+          -0.45,
+          -1.85,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "aterrorizado",
-        "animacion": "susto_salto"
+        "expresion": "curioso",
+        "animacion": "caminar_a",
+        "prop_mano": "linterna"
       }
     ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "gigante_harina",
-        "clase": "criatura",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Criatura gigante harina articulada con cuerpo, cabeza, ojos brillantes y extremidades. Del portal emerge un gigante de harina que cubre la calle",
-        "tamano_aprox_metros": 4.2,
-        "color_principal": "#8B5CF6",
-        "ubicacion": "suelo"
-      }
-    ],
+    "tipo_plano": "plano_americano",
     "props_escena": [
       {
-        "tipo": "gigante_harina",
-        "id": "gigante_harina",
-        "waypoint": "derecha",
+        "tipo": "estanteria",
         "posicion": [
-          4.25,
-          0.8,
+          -1.85,
+          3.6,
           0.0
         ],
         "rotacion_z": 0.0
       }
     ],
-    "eventos_visuales": [
+    "props_nuevos": [
       {
-        "tipo": "aparecer",
-        "objetivo": "gigante_harina",
-        "palabra": "gigante"
+        "nombre_slug": "linterna",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "Linterna metalica",
+        "tamano_aprox_metros": 0.2,
+        "color_principal": "#CCCCCC",
+        "ubicacion": "mano"
       }
     ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "gigante_harina",
-    "enfoque": "gigante_harina",
-    "_movimiento_dinamico": "dolly_in",
-    "marcas_visuales": {
-      "gigante": 1.1102
-    },
-    "audio": "voz_escena_3.mp3",
+    "animaciones_nuevas": [
+      {
+        "es_desplazamiento": false,
+        "velocidad_aprox": 0,
+        "slug": "caminar_a",
+        "descripcion": "caminar a. Escuché un ruido extraño en la tienda abandonada, debo investigar ese sonido pronto."
+      }
+    ],
+    "plano": "plano_americano",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_4.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.095,
-        "texto": "Del portal emerge un"
+        "fin": 1.296,
+        "texto": "Escuché un ruido extraño"
       },
       {
-        "inicio": 1.11,
-        "fin": 2.077,
-        "texto": "gigante de harina que"
+        "inicio": 1.311,
+        "fin": 2.338,
+        "texto": "en la tienda abandonada,"
       },
       {
-        "inicio": 2.092,
-        "fin": 2.914,
-        "texto": "cubre la calle"
+        "inicio": 2.628,
+        "fin": 3.461,
+        "texto": "debo investigar ese"
+      },
+      {
+        "inicio": 3.476,
+        "fin": 4.309,
+        "texto": "sonido pronto."
       }
     ]
   },
   {
-    "id": "escena_4",
-    "texto": "Los vecinos corren despavoridos mientras el gigante avanza",
+    "id": "escena_5",
+    "texto": "La linterna ilumina estantes polvorientos, pero no encuentro ninguna criatura por aquí.",
     "tipo_voz": "narrador",
-    "escenario": "gran_calle",
-    "duracion": 3.833333,
+    "escenario": "tienda",
+    "duracion": 5.25,
     "personajes": [
       {
-        "pelo": "coleta",
+        "pelo": "flequillo",
         "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#2563EB",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#FACC15"
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "tomas",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          -0.45,
+          -1.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "sorprendido",
+        "animacion": "idle",
+        "prop_mano": "linterna"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "props_escena": [
+      {
+        "tipo": "mostrador",
+        "posicion": [
+          1.5,
+          1.45,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "animaciones_nuevas": [
+      {
+        "es_desplazamiento": false,
+        "velocidad_aprox": 0,
+        "slug": "idle",
+        "descripcion": "idle. La linterna ilumina estantes polvorientos, pero no encuentro ninguna criatura por aquí."
+      }
+    ],
+    "plano": "primer_plano",
+    "objetivo_camara": "linterna",
+    "enfoque": "linterna",
+    "_movimiento_dinamico": "orbita_suave",
+    "audio": "voz_escena_5.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.028,
+        "texto": "La linterna ilumina"
+      },
+      {
+        "inicio": 1.043,
+        "fin": 2.159,
+        "texto": "estantes polvorientos,"
+      },
+      {
+        "inicio": 2.383,
+        "fin": 3.093,
+        "texto": "pero no encuentro"
+      },
+      {
+        "inicio": 3.108,
+        "fin": 4.431,
+        "texto": "ninguna criatura por aquí."
+      }
+    ]
+  },
+  {
+    "id": "escena_6",
+    "texto": "Espera, vi una sombra moverse detrás del viejo mostrador hace un segundo.",
+    "tipo_voz": "personaje",
+    "escenario": "tienda",
+    "duracion": 4.583333,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          -0.45,
+          -1.85,
+          0.0
+        ],
+        "rotacion_z": 45.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "shock",
+        "animacion": "mirar_lados",
+        "prop_mano": "linterna"
+      }
+    ],
+    "tipo_plano": "detalle",
+    "hablante": "leo",
+    "props_escena": [
+      {
+        "tipo": "caja_madera",
+        "posicion": [
+          -0.45,
+          -1.85,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "plano": "detalle",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_6.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.097,
+        "fin": 1.344,
+        "texto": "Espera, vi una sombra"
+      },
+      {
+        "inicio": 1.359,
+        "fin": 2.37,
+        "texto": "moverse detrás del viejo"
+      },
+      {
+        "inicio": 2.385,
+        "fin": 3.129,
+        "texto": "mostrador hace un"
+      },
+      {
+        "inicio": 3.144,
+        "fin": 3.731,
+        "texto": "segundo."
+      }
+    ]
+  },
+  {
+    "id": "escena_7",
+    "texto": "Me acerco con cuidado, el aire se siente frío y muy pesado aquí.",
+    "tipo_voz": "narrador",
+    "escenario": "tienda",
+    "duracion": 4.5,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          -0.45,
+          -1.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "nervioso",
+        "animacion": "paso_cauteloso",
+        "prop_mano": "linterna"
+      }
+    ],
+    "tipo_plano": "contrapicado",
+    "props_escena": [
+      {
+        "tipo": "puerta",
+        "posicion": [
+          0.45,
+          -7.8,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "animaciones_nuevas": [
+      {
+        "es_desplazamiento": false,
+        "velocidad_aprox": 0,
+        "slug": "paso_cauteloso",
+        "descripcion": "paso cauteloso. Me acerco con cuidado, el aire se siente frío y muy pesado aquí."
+      }
+    ],
+    "plano": "contrapicado",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "orbita_suave",
+    "audio": "voz_escena_7.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.177,
+        "texto": "Me acerco con cuidado,"
+      },
+      {
+        "inicio": 1.423,
+        "fin": 2.289,
+        "texto": "el aire se siente"
+      },
+      {
+        "inicio": 2.304,
+        "fin": 3.65,
+        "texto": "frío y muy pesado aquí."
+      }
+    ]
+  },
+  {
+    "id": "escena_8",
+    "texto": "Al girar, veo una llave dorada sobre la mesa del profesor ausente.",
+    "tipo_voz": "narrador",
+    "escenario": "colegio",
+    "duracion": 4.541667,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "feliz",
+        "animacion": "gesticular",
+        "prop_mano": "llave"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "props_escena": [
+      {
+        "tipo": "mesa_profesor",
+        "posicion": [
+          -2.45,
+          1.85,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "llave",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "Llave antigua",
+        "tamano_aprox_metros": 0.1,
+        "color_principal": "#FFD700",
+        "ubicacion": "mano"
+      }
+    ],
+    "vecinos": false,
+    "animaciones_nuevas": [
+      {
+        "es_desplazamiento": false,
+        "velocidad_aprox": 0,
+        "slug": "gesticular",
+        "descripcion": "gesticular. Al girar, veo una llave dorada sobre la mesa del profesor ausente."
+      }
+    ],
+    "plano": "primer_plano",
+    "objetivo_camara": "mesa_profesor",
+    "enfoque": "mesa_profesor",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_8.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.608,
+        "texto": "Al girar,"
+      },
+      {
+        "inicio": 0.909,
+        "fin": 1.865,
+        "texto": "veo una llave dorada"
+      },
+      {
+        "inicio": 1.88,
+        "fin": 2.714,
+        "texto": "sobre la mesa del"
+      },
+      {
+        "inicio": 2.729,
+        "fin": 3.695,
+        "texto": "profesor ausente."
+      }
+    ]
+  },
+  {
+    "id": "escena_9",
+    "texto": "Esta llave debe abrir la puerta secreta de la mansión del alcalde local.",
+    "tipo_voz": "narrador",
+    "escenario": "colegio",
+    "duracion": 4.333333,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "emocionado",
+        "animacion": "celebrar_brazos_arriba",
+        "prop_mano": "llave"
+      }
+    ],
+    "tipo_plano": "detalle",
+    "props_escena": [
+      {
+        "tipo": "pizarra",
+        "posicion": [
+          -0.35,
+          4.35,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "plano": "detalle",
+    "objetivo_camara": "llave",
+    "enfoque": "llave",
+    "_movimiento_dinamico": "orbita_suave",
+    "audio": "voz_escena_9.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.118,
+        "texto": "Esta llave debe abrir"
+      },
+      {
+        "inicio": 1.133,
+        "fin": 2.055,
+        "texto": "la puerta secreta de"
+      },
+      {
+        "inicio": 2.07,
+        "fin": 3.071,
+        "texto": "la mansión del alcalde"
+      },
+      {
+        "inicio": 3.086,
+        "fin": 3.505,
+        "texto": "local."
+      }
+    ]
+  },
+  {
+    "id": "escena_10",
+    "texto": "El camino a la mansión es solitario, nadie se atreve a salir hoy.",
+    "tipo_voz": "narrador",
+    "escenario": "gran_calle",
+    "duracion": 4.125,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
         "posicion": [
           0.0,
           1.6,
@@ -322,516 +785,328 @@
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "furioso",
-        "animacion": "correr_panico"
+        "expresion": "neutral",
+        "animacion": "caminar",
+        "prop_mano": "llave"
       }
     ],
+    "tipo_plano": "plano_americano",
     "props_escena": [
       {
-        "tipo": "gigante_harina",
-        "id": "gigante_harina",
-        "waypoint": "derecha",
+        "tipo": "paso_cebra",
         "posicion": [
-          4.25,
-          0.8,
+          -1.2,
+          0.35,
           0.0
         ],
         "rotacion_z": 0.0
       }
     ],
-    "eventos_visuales": [
-      {
-        "tipo": "temblar",
-        "objetivo": "gigante_harina"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "gigante_harina",
-    "enfoque": "gigante_harina",
-    "_movimiento_dinamico": "camera_shake",
-    "audio": "voz_escena_4.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.961,
-        "texto": "Los vecinos corren"
-      },
-      {
-        "inicio": 0.976,
-        "fin": 2.089,
-        "texto": "despavoridos mientras el"
-      },
-      {
-        "inicio": 2.104,
-        "fin": 2.981,
-        "texto": "gigante avanza"
-      }
-    ]
-  },
-  {
-    "id": "escena_5",
-    "texto": "Luna recuerda la pista: la sombra solo desaparece al tocar luz viva",
-    "tipo_voz": "narrador",
-    "escenario": "casa_de_luna",
-    "duracion": 4.625,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "pensar_barbilla"
-      }
-    ],
-    "fondo_cerrado": true,
+    "vecinos": false,
     "props_nuevos": [
       {
-        "nombre_slug": "lampara_antigua",
+        "nombre_slug": "paso_cebra",
         "clase": "prop",
         "animacion": "",
         "descripcion_animacion": "",
-        "descripcion": "Objeto 3D lampara antigua con estructura definida y detalles reconocibles. Luna recuerda la pista: la sombra solo desaparece al tocar luz viva",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#FFD43B",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "lampara_antigua",
-        "id": "lampara_antigua",
-        "waypoint": "derecha",
-        "posicion": [
-          2.6,
-          0.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "brillar",
-        "objetivo": "lampara_antigua",
-        "palabra": "luz"
-      }
-    ],
-    "escenarios_nuevos": [
-      {
-        "tipo": "exterior",
-        "momento_dia": "dia",
-        "slug": "casa_de_luna",
-        "descripcion": "casa de luna. Luna recuerda la pista: la sombra solo desaparece al tocar luz viva"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "lampara_antigua",
-    "enfoque": "lampara_antigua",
-    "_movimiento_dinamico": "dolly_in",
-    "marcas_visuales": {
-      "luz": 3.2531
-    },
-    "audio": "voz_escena_5.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.267,
-        "texto": "Luna recuerda la pista:"
-      },
-      {
-        "inicio": 1.557,
-        "fin": 2.245,
-        "texto": "la sombra solo"
-      },
-      {
-        "inicio": 2.26,
-        "fin": 3.807,
-        "texto": "desaparece al tocar luz viva"
-      }
-    ]
-  },
-  {
-    "id": "escena_6",
-    "texto": "En la tienda, el pan sombra desaparece al encender la lámpara",
-    "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "duracion": 4.208333,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          4.2,
-          -1.85,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "confundido",
-        "animacion": "hablar_alterado"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "pan_sombra",
-        "id": "pan_sombra",
-        "waypoint": "izquierda",
-        "posicion": [
-          -3.4,
-          -1.85,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "desaparecer",
-        "objetivo": "pan_sombra"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "pan_sombra",
-    "enfoque": "pan_sombra",
-    "_movimiento_dinamico": "zoom_rapido",
-    "audio": "voz_escena_6.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.731,
-        "texto": "En la tienda,"
-      },
-      {
-        "inicio": 0.965,
-        "fin": 2.222,
-        "texto": "el pan sombra desaparece"
-      },
-      {
-        "inicio": 2.237,
-        "fin": 3.382,
-        "texto": "al encender la lámpara"
-      }
-    ]
-  },
-  {
-    "id": "escena_7",
-    "texto": "Al apagarse la luz, el gigante reaparece en el parque",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "duracion": 4.0,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          -2.4,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "sospecha",
-        "animacion": "susto_salto"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "gigante_harina",
-        "id": "gigante_harina",
-        "waypoint": "derecha",
-        "posicion": [
-          2.4,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "gigante_harina"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "gigante_harina",
-    "enfoque": "gigante_harina",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_7.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.155,
-        "texto": "Al apagarse la luz,"
-      },
-      {
-        "inicio": 1.412,
-        "fin": 2.591,
-        "texto": "el gigante reaparece en"
-      },
-      {
-        "inicio": 2.606,
-        "fin": 3.17,
-        "texto": "el parque"
-      }
-    ]
-  },
-  {
-    "id": "escena_8",
-    "texto": "Luna ve una reliquia viva en la fuente que vibra con energía",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "duracion": 3.833333,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "curioso",
-        "animacion": "espiar_sigilo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "reliquia_viva",
-        "id": "reliquia_viva",
-        "waypoint": "derecha",
-        "posicion": [
-          2.4,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "brillar",
-        "objetivo": "reliquia_viva"
-      }
-    ],
-    "expresiones_nuevas": [
-      {
-        "uso": "Luna ve una reliquia viva en la fuente que vibra con energía",
-        "slug": "curioso",
-        "descripcion": "curioso. Luna ve una reliquia viva en la fuente que vibra con energía"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "reliquia_viva",
-    "enfoque": "reliquia_viva",
-    "_movimiento_dinamico": "dutch_angle",
-    "audio": "voz_escena_8.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.084,
-        "texto": "Luna ve una reliquia"
-      },
-      {
-        "inicio": 1.099,
-        "fin": 1.821,
-        "texto": "viva en la fuente"
-      },
-      {
-        "inicio": 1.836,
-        "fin": 2.992,
-        "texto": "que vibra con energía"
-      }
-    ]
-  },
-  {
-    "id": "escena_9",
-    "texto": "Al tocar la reliquia, el gigante se encoge y se vuelve pan normal",
-    "tipo_voz": "narrador",
-    "escenario": "parque",
-    "duracion": 4.625,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          0.0,
-          0.45,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "interactuar_prop",
-        "prop_mano": "reliquia_viva"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "gigante_harina",
-        "id": "gigante_harina",
-        "waypoint": "derecha",
-        "posicion": [
-          2.4,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      },
-      {
-        "tipo": "pan_normal",
-        "id": "pan_normal",
-        "waypoint": "izquierda",
-        "posicion": [
-          -2.4,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "pan_normal",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D pan normal con estructura definida y detalles reconocibles. Al tocar la reliquia, el gigante se encoge y se vuelve pan normal",
-        "tamano_aprox_metros": 1.05,
+        "descripcion": "paso cebra. El camino a la mansión es solitario, nadie se atreve a salir hoy.",
+        "tamano_aprox_metros": 1.0,
         "color_principal": "#5577CC",
         "ubicacion": "suelo"
       }
     ],
-    "eventos_visuales": [
+    "plano": "plano_americano",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "dolly_out",
+    "audio": "voz_escena_10.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
       {
-        "tipo": "encoger",
-        "objetivo": "gigante_harina"
+        "inicio": 0.095,
+        "fin": 0.705,
+        "texto": "El camino a la"
       },
       {
-        "tipo": "aparecer",
-        "objetivo": "pan_normal"
+        "inicio": 0.72,
+        "fin": 1.679,
+        "texto": "mansión es solitario,"
+      },
+      {
+        "inicio": 1.97,
+        "fin": 2.691,
+        "texto": "nadie se atreve a"
+      },
+      {
+        "inicio": 2.706,
+        "fin": 3.282,
+        "texto": "salir hoy."
+      }
+    ]
+  },
+  {
+    "id": "escena_11",
+    "texto": "Corro hacia el portón, el silencio es casi insoportable en este pueblo maldito.",
+    "tipo_voz": "narrador",
+    "escenario": "gran_calle",
+    "duracion": 5.083333,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          0.0,
+          1.6,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "asustado",
+        "animacion": "correr_a",
+        "prop_mano": "llave"
+      }
+    ],
+    "tipo_plano": "contrapicado",
+    "props_escena": [
+      {
+        "tipo": "farola",
+        "posicion": [
+          -4.45,
+          3.2,
+          0.0
+        ],
+        "rotacion_z": 0.0
       }
     ],
     "animaciones_nuevas": [
       {
         "es_desplazamiento": false,
         "velocidad_aprox": 0,
-        "slug": "interactuar_prop",
-        "descripcion": "interactuar prop. Al tocar la reliquia, el gigante se encoge y se vuelve pan normal"
+        "slug": "correr_a",
+        "descripcion": "correr a. Corro hacia el portón, el silencio es casi insoportable en este pueblo maldito."
       }
     ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "gigante_harina",
-    "enfoque": "gigante_harina",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_9.mp3",
+    "plano": "contrapicado",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "orbita_suave",
+    "audio": "voz_escena_11.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.2,
-        "texto": "Al tocar la reliquia,"
+        "fin": 1.054,
+        "texto": "Corro hacia el portón,"
       },
       {
-        "inicio": 1.434,
-        "fin": 2.546,
-        "texto": "el gigante se encoge"
+        "inicio": 1.356,
+        "fin": 2.312,
+        "texto": "el silencio es casi"
       },
       {
-        "inicio": 2.561,
-        "fin": 3.283,
-        "texto": "y se vuelve pan"
+        "inicio": 2.327,
+        "fin": 3.372,
+        "texto": "insoportable en este"
       },
       {
-        "inicio": 3.298,
-        "fin": 3.784,
-        "texto": "normal"
+        "inicio": 3.387,
+        "fin": 4.219,
+        "texto": "pueblo maldito."
       }
     ]
   },
   {
-    "id": "escena_10",
-    "texto": "Los vecinos celebran, pero la sombra del pan vuelve a aparecer en la escuela",
+    "id": "escena_12",
+    "texto": "La mansión se alza imponente frente a mí, parece aguardar mi llegada con impaciencia.",
     "tipo_voz": "narrador",
-    "escenario": "colegio",
-    "duracion": 4.583333,
+    "escenario": "mansion",
+    "duracion": 5.166667,
     "personajes": [
       {
-        "pelo": "rizado",
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "neutral",
+        "animacion": "idle",
+        "prop_mano": "llave"
+      }
+    ],
+    "tipo_plano": "plano_accion_3_4",
+    "props_escena": [
+      {
+        "tipo": "sofa",
+        "posicion": [
+          -1.45,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "plano": "plano_accion_3_4",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "seguimiento",
+    "audio": "voz_escena_12.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.984,
+        "texto": "La mansión se alza"
+      },
+      {
+        "inicio": 0.999,
+        "fin": 1.992,
+        "texto": "imponente frente a mí,"
+      },
+      {
+        "inicio": 2.249,
+        "fin": 3.071,
+        "texto": "parece aguardar mi"
+      },
+      {
+        "inicio": 3.086,
+        "fin": 4.32,
+        "texto": "llegada con impaciencia."
+      }
+    ]
+  },
+  {
+    "id": "escena_13",
+    "texto": "Entro en el salón principal, todo está oscuro, solo brilla una vieja campana.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "duracion": 5.125,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "sorprendido",
+        "animacion": "gesticular",
+        "prop_mano": "llave"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "props_escena": [
+      {
+        "tipo": "campana",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "campana",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "Campana antigua",
+        "tamano_aprox_metros": 0.5,
+        "color_principal": "#B8860B",
+        "ubicacion": "suelo"
+      }
+    ],
+    "plano": "primer_plano",
+    "objetivo_camara": "campana",
+    "enfoque": "campana",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_13.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.872,
+        "texto": "Entro en el salón"
+      },
+      {
+        "inicio": 0.887,
+        "fin": 2.01,
+        "texto": "principal, todo está"
+      },
+      {
+        "inicio": 2.025,
+        "fin": 3.394,
+        "texto": "oscuro, solo brilla una"
+      },
+      {
+        "inicio": 3.409,
+        "fin": 4.286,
+        "texto": "vieja campana."
+      }
+    ]
+  },
+  {
+    "id": "escena_14",
+    "texto": "El alcalde aparece de la nada, lleva una máscara de oro que brilla intensamente.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "duracion": 5.083333,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
         "materiales": {
           "mat_piel": "#F1C27D",
           "mat_camiseta": "#10B981",
@@ -839,161 +1114,258 @@
           "mat_pelo": "#7C2D12",
           "mat_accesorio": "#DC2626"
         },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "maria",
+        "tipo": "adulto",
+        "color_pelo": "blanco_viejo",
+        "accesorios": [
+          {
+            "nombre": "corona"
+          }
+        ],
+        "nombre": "alcalde",
         "posicion": [
-          2.25,
-          0.85,
+          0.15,
+          0.75,
           0.0
         ],
-        "rotacion_z": 0.0,
+        "rotacion_z": 180.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "sorprendida",
-        "animacion": "pensar_barbilla"
+        "expresion": "neutral",
+        "animacion": "idle"
       }
     ],
+    "tipo_plano": "plano_medio_amplio",
     "props_escena": [
       {
-        "tipo": "pan_sombra",
-        "id": "pan_sombra",
-        "waypoint": "izquierda",
+        "tipo": "chimenea",
         "posicion": [
-          -2.1,
-          0.85,
+          -1.15,
+          6.6,
           0.0
         ],
         "rotacion_z": 0.0
+      },
+      {
+        "tipo": "alcalde",
+        "waypoint": "derecha"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "alcalde",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "Figura alcalde",
+        "tamano_aprox_metros": 1.8,
+        "color_principal": "#FFD700",
+        "ubicacion": "suelo"
       }
     ],
     "eventos_visuales": [
       {
         "tipo": "aparecer",
-        "objetivo": "pan_sombra"
+        "objetivo": "alcalde",
+        "palabra": "aparece",
+        "momento": "mitad"
       }
     ],
-    "tipo_plano": "plano_medio_amplio",
     "plano": "plano_medio_amplio",
-    "objetivo_camara": "pan_sombra",
-    "enfoque": "pan_sombra",
-    "_movimiento_dinamico": "dolly_out",
-    "audio": "voz_escena_10.mp3",
+    "objetivo_camara": "alcalde",
+    "enfoque": "alcalde",
+    "_movimiento_dinamico": "dolly_in",
+    "marcas_visuales": {
+      "aparece": 0.6638
+    },
+    "audio": "voz_escena_14.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.088,
-        "texto": "Los vecinos celebran,"
+        "fin": 1.14,
+        "texto": "El alcalde aparece de"
       },
       {
-        "inicio": 1.345,
-        "fin": 2.089,
-        "texto": "pero la sombra del"
+        "inicio": 1.155,
+        "fin": 1.512,
+        "texto": "la nada,"
       },
       {
-        "inicio": 2.104,
-        "fin": 3.104,
-        "texto": "pan vuelve a aparecer"
+        "inicio": 1.791,
+        "fin": 2.736,
+        "texto": "lleva una máscara de"
       },
       {
-        "inicio": 3.119,
-        "fin": 3.728,
-        "texto": "en la escuela"
+        "inicio": 2.751,
+        "fin": 3.372,
+        "texto": "oro que brilla"
+      },
+      {
+        "inicio": 3.387,
+        "fin": 4.242,
+        "texto": "intensamente."
       }
     ]
   },
   {
-    "id": "escena_11",
-    "texto": "El director declara que la sombra es una señal de invasión cósmica",
-    "tipo_voz": "narrador",
-    "escenario": "colegio",
-    "duracion": 4.166667,
+    "id": "escena_15",
+    "texto": "Por qué has venido aquí, nadie debería ver lo que escondo tras mi espalda.",
+    "tipo_voz": "personaje",
+    "escenario": "mansion",
+    "duracion": 4.5,
     "personajes": [
       {
-        "pelo": "coleta",
+        "pelo": "calvo_viejo",
         "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#2563EB",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#FACC15"
+          "mat_piel": "#F1C27D",
+          "mat_camiseta": "#10B981",
+          "mat_pantalon": "#334155",
+          "mat_pelo": "#7C2D12",
+          "mat_accesorio": "#DC2626"
         },
         "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "tomas",
+        "color_pelo": "blanco_viejo",
+        "accesorios": [
+          {
+            "nombre": "corona"
+          }
+        ],
+        "nombre": "alcalde",
         "posicion": [
-          -2.1,
-          0.85,
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "enfadado",
+        "animacion": "hablar_alterado"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "hablante": "alcalde",
+    "props_escena": [
+      {
+        "tipo": "chimenea",
+        "posicion": [
+          -1.15,
+          6.6,
+          0.0
+        ],
+        "rotacion_z": 0.0
+      }
+    ],
+    "plano": "primer_plano",
+    "objetivo_camara": "alcalde",
+    "enfoque": "alcalde",
+    "_movimiento_dinamico": "dolly_out",
+    "audio": "voz_escena_15.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.1,
+        "fin": 0.833,
+        "texto": "Por qué has venido"
+      },
+      {
+        "inicio": 0.848,
+        "fin": 2.139,
+        "texto": "aquí, nadie debería ver"
+      },
+      {
+        "inicio": 2.154,
+        "fin": 2.92,
+        "texto": "lo que escondo tras"
+      },
+      {
+        "inicio": 2.935,
+        "fin": 3.656,
+        "texto": "mi espalda."
+      }
+    ]
+  },
+  {
+    "id": "escena_16",
+    "texto": "Leo, no mires atrás, es la única advertencia que te daré esta noche.",
+    "tipo_voz": "personaje",
+    "escenario": "mansion",
+    "duracion": 4.791667,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
+        "materiales": {
+          "mat_piel": "#F1C27D",
+          "mat_camiseta": "#10B981",
+          "mat_pantalon": "#334155",
+          "mat_pelo": "#7C2D12",
+          "mat_accesorio": "#DC2626"
+        },
+        "tipo": "adulto",
+        "color_pelo": "blanco_viejo",
+        "accesorios": [
+          {
+            "nombre": "corona"
+          }
+        ],
+        "nombre": "alcalde",
+        "posicion": [
+          0.15,
+          0.75,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "furioso",
-        "animacion": "hablar_alterado"
+        "animacion": "senalar_frente"
       }
     ],
-    "props_escena": [
-      {
-        "tipo": "pan_sombra",
-        "id": "pan_sombra",
-        "waypoint": "derecha",
-        "posicion": [
-          2.25,
-          0.85,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "flotar",
-        "objetivo": "pan_sombra"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "pan_sombra",
-    "enfoque": "pan_sombra",
+    "tipo_plano": "detalle",
+    "hablante": "alcalde",
+    "plano": "detalle",
+    "objetivo_camara": "alcalde",
+    "enfoque": "alcalde",
     "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_11.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "audio": "voz_escena_16.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
     "subtitulos": [
       {
-        "inicio": 0.095,
-        "fin": 1.173,
-        "texto": "El director declara que"
+        "inicio": 0.1,
+        "fin": 0.535,
+        "texto": "Leo,"
       },
       {
-        "inicio": 1.188,
-        "fin": 1.899,
-        "texto": "la sombra es una"
+        "inicio": 0.837,
+        "fin": 1.551,
+        "texto": "no mires atrás,"
       },
       {
-        "inicio": 1.914,
-        "fin": 2.747,
-        "texto": "señal de invasión"
+        "inicio": 1.83,
+        "fin": 2.842,
+        "texto": "es la única advertencia"
       },
       {
-        "inicio": 2.762,
-        "fin": 3.327,
-        "texto": "cósmica"
+        "inicio": 2.857,
+        "fin": 3.444,
+        "texto": "que te daré esta"
+      },
+      {
+        "inicio": 3.459,
+        "fin": 3.946,
+        "texto": "noche."
       }
     ]
   },
   {
-    "id": "escena_12",
-    "texto": "Luna descubre una nota bajo el escritorio: Solo la música detiene la sombra",
-    "tipo_voz": "narrador",
-    "escenario": "colegio",
-    "duracion": 4.916667,
+    "id": "escena_17",
+    "texto": "Pero mi curiosidad es más fuerte que cualquier miedo a este pueblo oscuro.",
+    "tipo_voz": "personaje",
+    "escenario": "mansion",
+    "duracion": 4.125,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -1001,93 +1373,74 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
         "posicion": [
-          0.0,
-          0.85,
+          0.15,
+          0.75,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "confundido",
-        "animacion": "pensar_barbilla"
+        "expresion": "duda_picarona",
+        "animacion": "pensar"
       }
     ],
-    "props_nuevos": [
+    "tipo_plano": "primer_plano",
+    "hablante": "leo",
+    "animaciones_nuevas": [
       {
-        "nombre_slug": "nota",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D nota con estructura definida y detalles reconocibles. Luna descubre una nota bajo el escritorio: Solo la música detiene la sombra",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#FFD43B",
-        "ubicacion": "suelo"
+        "es_desplazamiento": false,
+        "velocidad_aprox": 0,
+        "slug": "pensar",
+        "descripcion": "pensar. Pero mi curiosidad es más fuerte que cualquier miedo a este pueblo oscuro."
       }
     ],
-    "props_escena": [
-      {
-        "tipo": "nota",
-        "id": "nota",
-        "waypoint": "derecha",
-        "posicion": [
-          2.25,
-          0.85,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "cambiar_color",
-        "objetivo": "nota",
-        "color": "#00FF00"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "nota",
-    "enfoque": "nota",
-    "_movimiento_dinamico": "zoom_rapido",
-    "audio": "voz_escena_12.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "plano": "primer_plano",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_17.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
     "subtitulos": [
       {
-        "inicio": 0.095,
-        "fin": 1.263,
-        "texto": "Luna descubre una nota"
+        "inicio": 0.097,
+        "fin": 1.031,
+        "texto": "Pero mi curiosidad es"
       },
       {
-        "inicio": 1.278,
-        "fin": 2.137,
-        "texto": "bajo el escritorio:"
+        "inicio": 1.046,
+        "fin": 1.969,
+        "texto": "más fuerte que cualquier"
       },
       {
-        "inicio": 2.394,
-        "fin": 3.517,
-        "texto": "Solo la música detiene"
+        "inicio": 1.984,
+        "fin": 2.705,
+        "texto": "miedo a este pueblo"
       },
       {
-        "inicio": 3.532,
-        "fin": 4.086,
-        "texto": "la sombra"
+        "inicio": 2.72,
+        "fin": 3.262,
+        "texto": "oscuro."
       }
     ]
   },
   {
-    "id": "escena_13",
-    "texto": "En el hospital, una enfermera toca un tambor y la sombra se vuelve gris",
+    "id": "escena_18",
+    "texto": "Giro rápidamente, y lo que veo me deja totalmente sin palabras, es aterrador.",
     "tipo_voz": "narrador",
-    "escenario": "hospital",
-    "duracion": 4.666667,
+    "escenario": "mansion",
+    "duracion": 6.291667,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -1095,174 +1448,159 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
         "posicion": [
-          2.65,
-          -1.25,
+          0.15,
+          0.75,
           0.0
         ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "senalar_arriba"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "pan_sombra",
-        "id": "pan_sombra",
-        "waypoint": "izquierda",
-        "posicion": [
-          -2.85,
-          -1.25,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "cambiar_color",
-        "objetivo": "pan_sombra",
-        "color": "#808080"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "pan_sombra",
-    "enfoque": "pan_sombra",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_13.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.82,
-        "texto": "En el hospital,"
-      },
-      {
-        "inicio": 1.133,
-        "fin": 2.077,
-        "texto": "una enfermera toca un"
-      },
-      {
-        "inicio": 2.092,
-        "fin": 2.948,
-        "texto": "tambor y la sombra"
-      },
-      {
-        "inicio": 2.963,
-        "fin": 3.829,
-        "texto": "se vuelve gris"
-      }
-    ]
-  },
-  {
-    "id": "escena_14",
-    "texto": "La sombra gris se transforma en un portal de fuego que amenaza la ciudad",
-    "tipo_voz": "narrador",
-    "escenario": "gran_calle",
-    "duracion": 4.416667,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          0.0,
-          1.6,
-          0.0
-        ],
-        "rotacion_z": 0.0,
+        "rotacion_z": 180.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "aterrorizado",
-        "animacion": "susto_salto"
+        "animacion": "mirar_atras_asustado"
+      }
+    ],
+    "tipo_plano": "contrapicado",
+    "sfx": "crowd_gasp",
+    "modo_sfx": "pausa",
+    "momento_sfx": "tras_frase",
+    "plano": "contrapicado",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "orbita_suave",
+    "inicio_sfx": 5.232,
+    "pausa_sfx": 0.966530612244898,
+    "audio": "voz_escena_18.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.054,
+        "texto": "Giro rápidamente,"
+      },
+      {
+        "inicio": 1.3,
+        "fin": 1.81,
+        "texto": "y lo que veo"
+      },
+      {
+        "inicio": 1.825,
+        "fin": 3.004,
+        "texto": "me deja totalmente sin"
+      },
+      {
+        "inicio": 3.019,
+        "fin": 4.498,
+        "texto": "palabras, es aterrador."
+      }
+    ]
+  },
+  {
+    "id": "escena_19",
+    "texto": "El alcalde no tiene rostro, su nuca es una cara monstruosa que vigila todo.",
+    "tipo_voz": "narrador",
+    "escenario": "mansion",
+    "duracion": 4.916667,
+    "personajes": [
+      {
+        "pelo": "calvo_viejo",
+        "materiales": {
+          "mat_piel": "#F1C27D",
+          "mat_camiseta": "#10B981",
+          "mat_pantalon": "#334155",
+          "mat_pelo": "#7C2D12",
+          "mat_accesorio": "#DC2626"
+        },
+        "tipo": "adulto",
+        "color_pelo": "blanco_viejo",
+        "accesorios": [
+          {
+            "nombre": "corona"
+          }
+        ],
+        "nombre": "alcalde",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 180.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "furioso",
+        "animacion": "idle"
+      }
+    ],
+    "tipo_plano": "primer_plano",
+    "props_escena": [
+      {
+        "tipo": "rostro_monstruo",
+        "posicion": [
+          -1.15,
+          6.6,
+          0.0
+        ],
+        "rotacion_z": 0.0
       }
     ],
     "props_nuevos": [
       {
-        "nombre_slug": "portal_fuego",
-        "clase": "mitico",
+        "nombre_slug": "rostro_monstruo",
+        "clase": "criatura",
         "animacion": "",
         "descripcion_animacion": "",
-        "descripcion": "Portal dimensional portal fuego con anillo energético emisivo, marco y runas brillantes. La sombra gris se transforma en un portal de fuego que amenaza la ciudad",
-        "tamano_aprox_metros": 3.2,
-        "color_principal": "#FF4500",
+        "descripcion": "Cara monstruosa en nuca",
+        "tamano_aprox_metros": 0.4,
+        "color_principal": "#441111",
         "ubicacion": "suelo"
       }
     ],
-    "props_escena": [
-      {
-        "tipo": "portal_fuego",
-        "id": "portal_fuego",
-        "waypoint": "fondo",
-        "posicion": [
-          0.0,
-          14.5,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "portal_fuego"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "portal_fuego",
-    "enfoque": "portal_fuego",
+    "plano": "primer_plano",
+    "objetivo_camara": "rostro_monstruo",
+    "enfoque": "rostro_monstruo",
     "_movimiento_dinamico": "whip_pan",
-    "audio": "voz_escena_14.mp3",
+    "audio": "voz_escena_19.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.894,
-        "texto": "La sombra gris se"
+        "fin": 1.073,
+        "texto": "El alcalde no tiene"
       },
       {
-        "inicio": 0.909,
-        "fin": 1.999,
-        "texto": "transforma en un portal"
+        "inicio": 1.088,
+        "fin": 2.222,
+        "texto": "rostro, su nuca es"
       },
       {
-        "inicio": 2.014,
-        "fin": 2.948,
-        "texto": "de fuego que amenaza"
+        "inicio": 2.237,
+        "fin": 3.283,
+        "texto": "una cara monstruosa que"
       },
       {
-        "inicio": 2.963,
-        "fin": 3.55,
-        "texto": "la ciudad"
+        "inicio": 3.298,
+        "fin": 4.086,
+        "texto": "vigila todo."
       }
     ]
   },
   {
-    "id": "escena_15",
-    "texto": "Luna usa la música del tambor para cerrar el portal, pero se vuelve a abrir al revés",
+    "id": "escena_20",
+    "texto": "Él mismo es la criatura que aterroriza a todos en este pueblo olvidado.",
     "tipo_voz": "narrador",
-    "escenario": "campo_futbol",
-    "duracion": 5.25,
+    "escenario": "mansion",
+    "duracion": 4.375,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -1270,104 +1608,17 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          -2.2,
-          0.2,
-          0.0
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
         ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "confundido",
-        "animacion": "correr_panico"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "portal_fuego",
-        "id": "portal_fuego",
-        "waypoint": "fondo",
+        "nombre": "leo",
         "posicion": [
-          0.0,
-          6.2,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "teletransportar",
-        "objetivo": "portal_fuego",
-        "destino": [
-          0.0,
-          6.2,
-          0.0
-        ]
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "portal_fuego",
-    "enfoque": "portal_fuego",
-    "_movimiento_dinamico": "zoom_rapido",
-    "audio": "voz_escena_15.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.106,
-        "texto": "Luna usa la música"
-      },
-      {
-        "inicio": 1.121,
-        "fin": 2.144,
-        "texto": "del tambor para cerrar"
-      },
-      {
-        "inicio": 2.159,
-        "fin": 2.684,
-        "texto": "el portal,"
-      },
-      {
-        "inicio": 2.929,
-        "fin": 3.539,
-        "texto": "pero se vuelve a"
-      },
-      {
-        "inicio": 3.554,
-        "fin": 4.398,
-        "texto": "abrir al revés"
-      }
-    ]
-  },
-  {
-    "id": "escena_16",
-    "texto": "Un dragón de humo aparece del cielo, buscando la fuente del ruido",
-    "tipo_voz": "narrador",
-    "escenario": "cielo",
-    "duracion": 4.291667,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          0.0,
-          0.0,
+          0.15,
+          0.75,
           0.0
         ],
         "rotacion_z": 0.0,
@@ -1377,446 +1628,45 @@
         "animacion": "susto_salto"
       }
     ],
-    "fondo_cerrado": true,
-    "props_nuevos": [
-      {
-        "nombre_slug": "dragon_humo",
-        "clase": "criatura",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Criatura dragon humo articulada con cuerpo, cabeza, ojos brillantes y extremidades. Un dragón de humo aparece del cielo, buscando la fuente del ruido",
-        "tamano_aprox_metros": 3.4,
-        "color_principal": "#5577CC",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "dragon_humo",
-        "id": "dragon_humo",
-        "waypoint": "derecha",
-        "posicion": [
-          2.6,
-          0.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "dragon_humo"
-      }
-    ],
-    "escenarios_nuevos": [
-      {
-        "tipo": "exterior",
-        "momento_dia": "dia",
-        "slug": "cielo",
-        "descripcion": "cielo. Un dragón de humo aparece del cielo, buscando la fuente del ruido"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "dragon_humo",
-    "enfoque": "dragon_humo",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_16.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.872,
-        "texto": "Un dragón de humo"
-      },
-      {
-        "inicio": 0.887,
-        "fin": 1.791,
-        "texto": "aparece del cielo,"
-      },
-      {
-        "inicio": 2.059,
-        "fin": 3.472,
-        "texto": "buscando la fuente del ruido"
-      }
-    ]
-  },
-  {
-    "id": "escena_17",
-    "texto": "El dragón absorbe la música y se vuelve de cristal, reflejando el sol",
-    "tipo_voz": "narrador",
-    "escenario": "cielo",
-    "duracion": 4.458333,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          2.6,
-          0.6,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "pensar_barbilla"
-      }
-    ],
-    "fondo_cerrado": true,
-    "props_escena": [
-      {
-        "tipo": "dragon_humo",
-        "id": "dragon_humo",
-        "waypoint": "izquierda",
-        "posicion": [
-          -2.6,
-          0.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "cambiar_color",
-        "objetivo": "dragon_humo",
-        "color": "#FFFFFF"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "dragon_humo",
-    "enfoque": "dragon_humo",
-    "_movimiento_dinamico": "zoom_rapido",
-    "audio": "voz_escena_17.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.039,
-        "texto": "El dragón absorbe la"
-      },
-      {
-        "inicio": 1.054,
-        "fin": 1.932,
-        "texto": "música y se vuelve"
-      },
-      {
-        "inicio": 1.947,
-        "fin": 2.483,
-        "texto": "de cristal,"
-      },
-      {
-        "inicio": 2.695,
-        "fin": 3.617,
-        "texto": "reflejando el sol"
-      }
-    ]
-  },
-  {
-    "id": "escena_18",
-    "texto": "Luna recuerda la pista final: la sombra se rompe con una risa sincera",
-    "tipo_voz": "narrador",
-    "escenario": "casa_de_luna",
-    "duracion": 4.791667,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "sorprendida",
-        "animacion": "hablar_alterado"
-      }
-    ],
-    "fondo_cerrado": true,
-    "props_nuevos": [
-      {
-        "nombre_slug": "risa_sincera",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D risa sincera con estructura definida y detalles reconocibles. Luna recuerda la pista final: la sombra se rompe con una risa sincera",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#38BDF8",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "risa_sincera",
-        "id": "risa_sincera",
-        "waypoint": "derecha",
-        "posicion": [
-          2.6,
-          0.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "brillar",
-        "objetivo": "risa_sincera"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "risa_sincera",
-    "enfoque": "risa_sincera",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_18.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.207,
-        "texto": "Luna recuerda la pista"
-      },
-      {
-        "inicio": 1.222,
-        "fin": 1.546,
-        "texto": "final:"
-      },
-      {
-        "inicio": 1.847,
-        "fin": 2.691,
-        "texto": "la sombra se rompe"
-      },
-      {
-        "inicio": 2.706,
-        "fin": 3.929,
-        "texto": "con una risa sincera"
-      }
-    ]
-  },
-  {
-    "id": "escena_19",
-    "texto": "Al reír, la sombra del pan explota en mil luces que caen como estrellas",
-    "tipo_voz": "narrador",
-    "escenario": "casa_de_luna",
-    "duracion": 4.791667,
-    "personajes": [
-      {
-        "pelo": "largo_recto",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
-        "posicion": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "emocionado",
-        "animacion": "senalar_arriba"
-      }
-    ],
-    "fondo_cerrado": true,
-    "props_nuevos": [
-      {
-        "nombre_slug": "estrellas_caidas",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D estrellas caidas con estructura definida y detalles reconocibles. Al reír, la sombra del pan explota en mil luces que caen como estrellas",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#FFD43B",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "estrellas_caidas",
-        "id": "estrellas_caidas",
-        "waypoint": "derecha",
-        "posicion": [
-          2.6,
-          0.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "estrellas_caidas"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "estrellas_caidas",
-    "enfoque": "estrellas_caidas",
-    "_movimiento_dinamico": "whip_pan",
-    "audio": "voz_escena_19.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.586,
-        "texto": "Al reír,"
-      },
-      {
-        "inicio": 0.909,
-        "fin": 1.642,
-        "texto": "la sombra del pan"
-      },
-      {
-        "inicio": 1.657,
-        "fin": 2.714,
-        "texto": "explota en mil luces"
-      },
-      {
-        "inicio": 2.729,
-        "fin": 3.974,
-        "texto": "que caen como estrellas"
-      }
-    ]
-  },
-  {
-    "id": "escena_20",
-    "texto": "Los vecinos recogen las luces y las convierten en faroles para la noche",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.458333,
-    "personajes": [
-      {
-        "pelo": "coleta",
-        "materiales": {
-          "mat_piel": "#E0AC69",
-          "mat_camiseta": "#2563EB",
-          "mat_pantalon": "#1E293B",
-          "mat_pelo": "#111827",
-          "mat_accesorio": "#FACC15"
-        },
-        "tipo": "adulto",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "tomas",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "contento",
-        "animacion": "pensar_barbilla"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "faroles",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D faroles con estructura definida y detalles reconocibles. Los vecinos recogen las luces y las convierten en faroles para la noche",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#8B5CF6",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "faroles",
-        "id": "faroles",
-        "waypoint": "derecha",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "flotar",
-        "objetivo": "faroles"
-      }
-    ],
-    "expresiones_nuevas": [
-      {
-        "uso": "Los vecinos recogen las luces y las convierten en faroles para la noche",
-        "slug": "contento",
-        "descripcion": "contento. Los vecinos recogen las luces y las convierten en faroles para la noche"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "faroles",
-    "enfoque": "faroles",
-    "_movimiento_dinamico": "dolly_in",
+    "tipo_plano": "plano_americano",
+    "plano": "plano_americano",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "orbita_suave",
     "audio": "voz_escena_20.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.263,
-        "texto": "Los vecinos recogen las"
+        "fin": 0.749,
+        "texto": "Él mismo es la"
       },
       {
-        "inicio": 1.278,
-        "fin": 2.356,
-        "texto": "luces y las convierten"
+        "inicio": 0.764,
+        "fin": 1.899,
+        "texto": "criatura que aterroriza"
       },
       {
-        "inicio": 2.371,
-        "fin": 3.594,
-        "texto": "en faroles para la noche"
+        "inicio": 1.914,
+        "fin": 2.669,
+        "texto": "a todos en este"
+      },
+      {
+        "inicio": 2.684,
+        "fin": 3.527,
+        "texto": "pueblo olvidado."
       }
     ]
   },
   {
     "id": "escena_21",
-    "texto": "El pueblo ahora brilla eternamente, la regla imposible quedó rotas",
-    "tipo_voz": "narrador",
-    "escenario": "pueblo",
-    "duracion": 4.583333,
+    "texto": "Debo salir de aquí antes de que esa cosa me atrape para siempre.",
+    "tipo_voz": "personaje",
+    "escenario": "mansion",
+    "duracion": 3.875,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -1824,10 +1674,81 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
+        "posicion": [
+          0.15,
+          0.75,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "asustado",
+        "animacion": "correr_en_panico"
+      }
+    ],
+    "tipo_plano": "plano_medio",
+    "hablante": "leo",
+    "plano": "plano_medio",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_21.mp3",
+    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.097,
+        "fin": 0.942,
+        "texto": "Debo salir de aquí"
+      },
+      {
+        "inicio": 0.957,
+        "fin": 1.622,
+        "texto": "antes de que esa"
+      },
+      {
+        "inicio": 1.637,
+        "fin": 2.482,
+        "texto": "cosa me atrape para"
+      },
+      {
+        "inicio": 2.497,
+        "fin": 3.05,
+        "texto": "siempre."
+      }
+    ]
+  },
+  {
+    "id": "escena_22",
+    "texto": "Corro hacia el bosque, pero mis pies ya no responden, estoy convertido en estatua.",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 5.166667,
+    "personajes": [
+      {
+        "pelo": "flequillo",
+        "materiales": {
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
+        },
+        "tipo": "nino",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
         "posicion": [
           0.2,
           0.65,
@@ -1836,75 +1757,66 @@
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "feliz",
-        "animacion": "sonreir"
+        "expresion": "neutral",
+        "animacion": "congelarse"
       }
     ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "pueblo_iluminado",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D pueblo iluminado con estructura definida y detalles reconocibles. El pueblo ahora brilla eternamente, la regla imposible quedó rotas",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#5577CC",
-        "ubicacion": "suelo"
-      }
-    ],
+    "tipo_plano": "primer_plano",
     "props_escena": [
       {
-        "tipo": "pueblo_iluminado",
-        "id": "pueblo_iluminado",
-        "waypoint": "derecha",
+        "tipo": "farola",
         "posicion": [
-          4.2,
-          1.4,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0
       }
     ],
-    "eventos_visuales": [
-      {
-        "tipo": "brillar",
-        "objetivo": "pueblo_iluminado"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "pueblo_iluminado",
-    "enfoque": "pueblo_iluminado",
-    "_movimiento_dinamico": "zoom_rapido",
-    "audio": "voz_escena_21.mp3",
+    "vecinos": false,
+    "plano": "primer_plano",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "orbita_suave",
+    "audio": "voz_escena_22.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.106,
-        "texto": "El pueblo ahora brilla"
+        "fin": 0.999,
+        "texto": "Corro hacia el bosque,"
       },
       {
-        "inicio": 1.121,
-        "fin": 2.423,
-        "texto": "eternamente, la regla"
+        "inicio": 1.255,
+        "fin": 2.022,
+        "texto": "pero mis pies ya"
       },
       {
-        "inicio": 2.438,
-        "fin": 3.751,
-        "texto": "imposible quedó rotas"
+        "inicio": 2.037,
+        "fin": 2.706,
+        "texto": "no responden,"
+      },
+      {
+        "inicio": 2.941,
+        "fin": 3.785,
+        "texto": "estoy convertido en"
+      },
+      {
+        "inicio": 3.8,
+        "fin": 4.331,
+        "texto": "estatua."
       }
     ]
   },
   {
-    "id": "escena_22",
-    "texto": "Último plano: una sombra pequeña se escapa bajo una puerta, insinuando nuevo misterio",
+    "id": "escena_23",
+    "texto": "Ahora soy parte del jardín del alcalde, otro juguete más en su colección.",
     "tipo_voz": "narrador",
-    "escenario": "puerta",
-    "duracion": 5.708333,
+    "escenario": "pueblo",
+    "duracion": 4.791667,
     "personajes": [
       {
-        "pelo": "largo_recto",
+        "pelo": "flequillo",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -1912,102 +1824,54 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "adulto",
+        "tipo": "nino",
         "color_pelo": "castano_oscuro",
-        "accesorios": [],
-        "nombre": "luna",
+        "accesorios": [
+          {
+            "nombre": "mochila_espalda"
+          }
+        ],
+        "nombre": "leo",
         "posicion": [
-          -2.6,
-          0.6,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "confundido",
-        "animacion": "sospecha"
+        "expresion": "neutral",
+        "animacion": "idle"
       }
     ],
-    "fondo_cerrado": true,
-    "props_nuevos": [
-      {
-        "nombre_slug": "sombra_misterio",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Objeto 3D sombra misterio con estructura definida y detalles reconocibles. Último plano: una sombra pequeña se escapa bajo una puerta, insinuando nuevo misterio",
-        "tamano_aprox_metros": 1.05,
-        "color_principal": "#8B5CF6",
-        "ubicacion": "suelo"
-      }
-    ],
-    "props_escena": [
-      {
-        "tipo": "sombra_misterio",
-        "id": "sombra_misterio",
-        "waypoint": "derecha",
-        "posicion": [
-          2.6,
-          0.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "eventos_visuales": [
-      {
-        "tipo": "aparecer",
-        "objetivo": "sombra_misterio"
-      }
-    ],
-    "escenarios_nuevos": [
-      {
-        "tipo": "exterior",
-        "momento_dia": "dia",
-        "slug": "puerta",
-        "descripcion": "puerta. Último plano: una sombra pequeña se escapa bajo una puerta, insinuando nuevo misterio"
-      }
-    ],
-    "animaciones_nuevas": [
-      {
-        "es_desplazamiento": false,
-        "velocidad_aprox": 0,
-        "slug": "sospecha",
-        "descripcion": "sospecha. Último plano: una sombra pequeña se escapa bajo una puerta, insinuando nuevo misterio"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "plano": "plano_medio_amplio",
-    "objetivo_camara": "sombra_misterio",
-    "enfoque": "sombra_misterio",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_22.mp3",
+    "tipo_plano": "contrapicado",
+    "vecinos": 8,
+    "plano": "contrapicado",
+    "objetivo_camara": "leo",
+    "enfoque": "leo",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_23.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.787,
-        "texto": "Último plano:"
+        "fin": 1.073,
+        "texto": "Ahora soy parte del"
       },
       {
-        "inicio": 1.054,
-        "fin": 2.089,
-        "texto": "una sombra pequeña se"
+        "inicio": 1.088,
+        "fin": 2.014,
+        "texto": "jardín del alcalde,"
       },
       {
-        "inicio": 2.104,
-        "fin": 3.298,
-        "texto": "escapa bajo una puerta,"
+        "inicio": 2.26,
+        "fin": 3.216,
+        "texto": "otro juguete más en"
       },
       {
-        "inicio": 3.521,
-        "fin": 4.287,
-        "texto": "insinuando nuevo"
-      },
-      {
-        "inicio": 4.302,
-        "fin": 4.867,
-        "texto": "misterio"
+        "inicio": 3.231,
+        "fin": 3.963,
+        "texto": "su colección."
       }
     ]
   }
