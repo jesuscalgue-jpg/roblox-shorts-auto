@@ -131,5 +131,13 @@
     "guion_sha256": "009856a6284ad0aa1731c6f872c638959c92e1e3556f9ab5ecc381048c841ca3",
     "video_sha256": "4674adc19c2ad134f490d9e5c3b92acf7947892f52cbae8f061e9772d9f2b0b0",
     "intento": "52829788711-1"
+  },
+  {
+    "fecha": "2026-12-31T20:28:47Z",
+    "titulo": "En este pueblo todos se vuelven fuego, solo yo soy agua",
+    "premisa": "En un pueblo, la gente se transforma en fuego al tocar la piedra del centro, excepto el protagonista, quien permanece como agua. Al descubrir la fuente del poder, debe usar su naturaleza para salvar a la comunidad, enfrentándose a criaturas gigantes y una amenaza que exige ayuda colectiva.",
+    "guion_sha256": "83b81e0087cc25933b80282e731c5b51a47822b47032a8fb13e9991b3101fc71",
+    "video_sha256": "72c9c7ee1b51d4b7696a046cf336425b84b3071e1c40616d7d8a57d0f5638b71",
+    "intento": "53033066500-1"
   }
 ]

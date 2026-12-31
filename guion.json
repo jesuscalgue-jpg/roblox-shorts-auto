@@ -1,13 +1,13 @@
 [
   {
     "id": "escena_1",
-    "texto": "En este pueblo la regla es clara, nunca mires hacia atrás al caminar...",
+    "texto": "En este pueblo al tocar la piedra central, los aldeanos se transforman en llamas...",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.416667,
+    "duracion": 5.083333,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "afro",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -15,14 +15,10 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
+        "accesorios": [],
+        "nombre": "ciudadano_fuego",
         "posicion": [
           0.2,
           0.65,
@@ -31,60 +27,69 @@
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "neutral",
-        "animacion": "caminar"
+        "expresion": "shock",
+        "animacion": "susto_salto",
+        "prop_mano": "piedra_del_centro"
       }
     ],
-    "tipo_plano": "plano_americano",
-    "props_escena": [
+    "eventos_visuales": [
       {
-        "tipo": "farola",
-        "posicion": [
-          -3.6,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0
+        "tipo": "aparecer",
+        "objetivo": "piedra_del_centro",
+        "palabra": "llegó"
       }
     ],
-    "plano": "plano_americano",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "orbita_suave",
+    "props_nuevos": [
+      {
+        "nombre_slug": "piedra_del_centro",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "piedra del centro. Al tocar la piedra central, los aldeanos se transforman en llamas",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "piedra_del_centro",
+    "enfoque": "piedra_del_centro",
+    "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_1.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.872,
-        "texto": "En este pueblo la"
+        "fin": 0.861,
+        "texto": "En este pueblo al"
       },
       {
-        "inicio": 0.887,
-        "fin": 1.568,
-        "texto": "regla es clara,"
+        "inicio": 0.876,
+        "fin": 2.014,
+        "texto": "tocar la piedra central,"
       },
       {
-        "inicio": 1.858,
-        "fin": 2.926,
-        "texto": "nunca mires hacia atrás"
+        "inicio": 2.316,
+        "fin": 2.97,
+        "texto": "los aldeanos se"
       },
       {
-        "inicio": 2.941,
-        "fin": 3.583,
-        "texto": "al caminar..."
+        "inicio": 2.985,
+        "fin": 4.219,
+        "texto": "transforman en llamas..."
       }
     ]
   },
   {
     "id": "escena_2",
-    "texto": "Todos los vecinos siguen la norma para evitar despertar a la bestia nocturna.",
+    "texto": "Yo, el agua, observo la transformación y me quedo tranquilo",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.583333,
+    "duracion": 4.416667,
     "personajes": [
       {
-        "pelo": "rizado",
+        "pelo": "largo_recto",
         "materiales": {
           "mat_piel": "#E0AC69",
           "mat_camiseta": "#2563EB",
@@ -93,76 +98,379 @@
           "mat_accesorio": "#FACC15"
         },
         "tipo": "adulto",
-        "color_pelo": "negro",
-        "accesorios": [
-          {
-            "nombre": "bufanda"
-          }
-        ],
-        "nombre": "vecinoa",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "protagonista",
         "posicion": [
           0.2,
           0.65,
           0.0
         ],
-        "rotacion_z": 180.0,
+        "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "asustado",
-        "animacion": "caminar"
+        "expresion": "confundido",
+        "animacion": "pensar_barbilla",
+        "prop_mano": "piedra_del_centro"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "cambiar_color",
+        "objetivo": "protagonista",
+        "color": "#0000FF",
+        "palabra": "aguaz"
       }
     ],
     "tipo_plano": "plano_americano",
-    "props_escena": [
-      {
-        "tipo": "buzon",
-        "posicion": [
-          4.2,
-          1.4,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "vecinos": 11,
     "plano": "plano_americano",
-    "objetivo_camara": "vecinoa",
-    "enfoque": "vecinoa",
+    "objetivo_camara": "protagonista",
+    "enfoque": "protagonista",
     "_movimiento_dinamico": "zoom_rapido",
     "audio": "voz_escena_2.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.207,
-        "texto": "Todos los vecinos siguen"
+        "fin": 1.066,
+        "texto": "Yo, el agua,"
       },
       {
-        "inicio": 1.222,
-        "fin": 2.178,
-        "texto": "la norma para evitar"
+        "inicio": 1.322,
+        "fin": 1.854,
+        "texto": "observo la"
       },
       {
-        "inicio": 2.193,
-        "fin": 3.149,
-        "texto": "despertar a la bestia"
+        "inicio": 1.869,
+        "fin": 2.736,
+        "texto": "transformación y me"
       },
       {
-        "inicio": 3.164,
-        "fin": 3.728,
-        "texto": "nocturna."
+        "inicio": 2.751,
+        "fin": 3.572,
+        "texto": "quedo tranquilo"
       }
     ]
   },
   {
     "id": "escena_3",
-    "texto": "Caminar derecho es seguro, pero algo me empuja a cuestionar esta absurda ley.",
-    "tipo_voz": "personaje",
+    "texto": "Los aldeanos se convierten en criaturas de fuego gigantes",
+    "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.791667,
+    "duracion": 3.833333,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#F1C27D",
+          "mat_camiseta": "#10B981",
+          "mat_pantalon": "#334155",
+          "mat_pelo": "#7C2D12",
+          "mat_accesorio": "#DC2626"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "criatura_gigante",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "aterrorizado",
+        "animacion": "correr_panico",
+        "prop_mano": "criatura_gigante"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "agrandar",
+        "objetivo": "criatura_gigante",
+        "palabra": "gigante"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "criatura_gigante",
+        "clase": "criatura",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "criatura gigante. Los aldeanos se convierten en criaturas de fuego gigantes",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "criatura_gigante",
+    "enfoque": "criatura_gigante",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_3.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.805,
+        "texto": "Los aldeanos se"
+      },
+      {
+        "inicio": 0.82,
+        "fin": 1.91,
+        "texto": "convierten en criaturas"
+      },
+      {
+        "inicio": 1.925,
+        "fin": 3.003,
+        "texto": "de fuego gigantes"
+      }
+    ]
+  },
+  {
+    "id": "escena_4",
+    "texto": "Intento hablar, pero el fuego me ignora",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.041667,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "protagonista",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "furioso",
+        "animacion": "hablar_alterado",
+        "prop_mano": "criatura_gigante"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "protagonista",
+        "prop": "piedra_del_centro",
+        "palabra": "negociar"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "piedra_del_centro",
+        "waypoint": "centro"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "piedra_del_centro",
+    "enfoque": "piedra_del_centro",
+    "_movimiento_dinamico": "whip_pan",
+    "audio": "voz_escena_4.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.831,
+        "texto": "Intento hablar,"
+      },
+      {
+        "inicio": 1.043,
+        "fin": 1.676,
+        "texto": "pero el fuego me"
+      },
+      {
+        "inicio": 1.691,
+        "fin": 2.177,
+        "texto": "ignora"
+      }
+    ]
+  },
+  {
+    "id": "escena_5",
+    "texto": "En la tienda, busco un objeto que pueda frenar el fuego",
+    "tipo_voz": "narrador",
+    "escenario": "tienda",
+    "duracion": 3.916667,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "protagonista",
+        "posicion": [
+          -3.4,
+          -1.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "confundido",
+        "animacion": "espiar_sigilo",
+        "prop_mano": "candelabro"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "aparecer",
+        "objetivo": "candelabro",
+        "palabra": "brilla"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "candelabro",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "candelabro. En la tienda, busco un objeto que pueda frenar el fuego",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "candelabro",
+    "enfoque": "candelabro",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_5.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.72,
+        "texto": "En la tienda,"
+      },
+      {
+        "inicio": 1.032,
+        "fin": 1.943,
+        "texto": "busco un objeto que"
+      },
+      {
+        "inicio": 1.958,
+        "fin": 3.07,
+        "texto": "pueda frenar el fuego"
+      }
+    ]
+  },
+  {
+    "id": "escena_6",
+    "texto": "El candelabro contiene agua cristalina, mi escudo",
+    "tipo_voz": "narrador",
+    "escenario": "tienda",
+    "duracion": 3.75,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "protagonista",
+        "posicion": [
+          -0.45,
+          -1.85,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "emocionado",
+        "animacion": "hablar_alterado",
+        "prop_mano": "candelabro"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "protagonista",
+        "prop": "agua_cristalina",
+        "palabra": "capturar"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "agua_cristalina",
+        "waypoint": "centro"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "agua_cristalina",
+        "clase": "mitico",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "agua cristalina. Al final, descubro que mi agua es la única que puede contener el fuego",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "suelo"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "agua_cristalina",
+    "enfoque": "agua_cristalina",
+    "_movimiento_dinamico": "orbita_suave",
+    "audio": "voz_escena_6.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.229,
+        "texto": "El candelabro contiene"
+      },
+      {
+        "inicio": 1.244,
+        "fin": 2.037,
+        "texto": "agua cristalina,"
+      },
+      {
+        "inicio": 2.293,
+        "fin": 2.902,
+        "texto": "mi escudo"
+      }
+    ]
+  },
+  {
+    "id": "escena_7",
+    "texto": "Canto de los aldeanos se vuelve un rugido infernal",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.25,
+    "personajes": [
+      {
+        "pelo": "afro",
         "materiales": {
           "mat_piel": "#F4C99E",
           "mat_camiseta": "#E63946",
@@ -170,14 +478,433 @@
           "mat_pelo": "#4A2C11",
           "mat_accesorio": "#2563EB"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
+        "accesorios": [],
+        "nombre": "ciudadano_fuego",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
         ],
-        "nombre": "leo",
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "furioso",
+        "animacion": "susto_salto",
+        "prop_mano": "ruido_fuego"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "brillar",
+        "objetivo": "ruido_fuego",
+        "palabra": "luz"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "ruido_fuego",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "ruido fuego. Canto de los aldeanos se vuelve un rugido infernal",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "ruido_fuego",
+    "enfoque": "ruido_fuego",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_7.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.028,
+        "texto": "Canto de los aldeanos"
+      },
+      {
+        "inicio": 1.043,
+        "fin": 1.843,
+        "texto": "se vuelve un rugido"
+      },
+      {
+        "inicio": 1.858,
+        "fin": 2.4,
+        "texto": "infernal"
+      }
+    ]
+  },
+  {
+    "id": "escena_8",
+    "texto": "Corro al campo de fútbol, donde se alza un portal",
+    "tipo_voz": "narrador",
+    "escenario": "campo_futbol",
+    "duracion": 3.666667,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "protagonista",
+        "posicion": [
+          0.0,
+          1.2,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "aterrorizado",
+        "animacion": "correr_panico",
+        "prop_mano": "portal_inferno"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "aparecer",
+        "objetivo": "portal_inferno",
+        "palabra": "abrió"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "portal_inferno",
+    "enfoque": "portal_inferno",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_8.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.85,
+        "texto": "Corro al campo de"
+      },
+      {
+        "inicio": 0.865,
+        "fin": 2.211,
+        "texto": "fútbol, donde se alza"
+      },
+      {
+        "inicio": 2.226,
+        "fin": 2.824,
+        "texto": "un portal"
+      }
+    ]
+  },
+  {
+    "id": "escena_9",
+    "texto": "El portal lanza una nube de fuego que engulle al pueblo",
+    "tipo_voz": "narrador",
+    "escenario": "portal_inferno",
+    "duracion": 3.666667,
+    "personajes": [
+      {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#F1C27D",
+          "mat_camiseta": "#10B981",
+          "mat_pantalon": "#334155",
+          "mat_pelo": "#7C2D12",
+          "mat_accesorio": "#DC2626"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "criatura_gigante",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "aterrorizado",
+        "animacion": "susto_salto",
+        "prop_mano": "nube_fuego"
+      }
+    ],
+    "fondo_cerrado": true,
+    "eventos_visuales": [
+      {
+        "tipo": "aparecer",
+        "objetivo": "nube_fuego",
+        "palabra": "envolvió"
+      }
+    ],
+    "escenarios_nuevos": [
+      {
+        "tipo": "exterior",
+        "momento_dia": "dia",
+        "slug": "portal_inferno",
+        "descripcion": "portal inferno. El portal lanza una nube de fuego que engulle al pueblo"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "nube_fuego",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "nube fuego. El portal lanza una nube de fuego que engulle al pueblo",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "nube_fuego",
+    "enfoque": "nube_fuego",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_9.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.151,
+        "texto": "El portal lanza una"
+      },
+      {
+        "inicio": 1.166,
+        "fin": 1.955,
+        "texto": "nube de fuego que"
+      },
+      {
+        "inicio": 1.97,
+        "fin": 2.824,
+        "texto": "engulle al pueblo"
+      }
+    ]
+  },
+  {
+    "id": "escena_10",
+    "texto": "Dentro del portal, encuentro a un mago de agua",
+    "tipo_voz": "narrador",
+    "escenario": "mago_agua",
+    "duracion": 3.5,
+    "personajes": [
+      {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "mago_agua",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "sospecha",
+        "animacion": "hablar_alterado",
+        "prop_mano": "mago_agua"
+      }
+    ],
+    "fondo_cerrado": true,
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "mago_agua",
+        "prop": "varita_magia",
+        "palabra": "encantar"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "varita_magia",
+        "waypoint": "centro"
+      }
+    ],
+    "escenarios_nuevos": [
+      {
+        "tipo": "exterior",
+        "momento_dia": "dia",
+        "slug": "mago_agua",
+        "descripcion": "mago agua. Dentro del portal, encuentro a un mago de agua"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "mago_agua",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "mago agua. Dentro del portal, encuentro a un mago de agua",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      },
+      {
+        "nombre_slug": "varita_magia",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "varita magia. Dentro del portal, encuentro a un mago de agua",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "suelo"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "mago_agua",
+    "enfoque": "mago_agua",
+    "_movimiento_dinamico": "dolly_out",
+    "audio": "voz_escena_10.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.032,
+        "texto": "Dentro del portal,"
+      },
+      {
+        "inicio": 1.289,
+        "fin": 2.133,
+        "texto": "encuentro a un mago"
+      },
+      {
+        "inicio": 2.148,
+        "fin": 2.635,
+        "texto": "de agua"
+      }
+    ]
+  },
+  {
+    "id": "escena_11",
+    "texto": "El mago me entrega un espejo que refleja el origen",
+    "tipo_voz": "narrador",
+    "escenario": "mago_agua",
+    "duracion": 3.5,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "protagonista",
+        "posicion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "confundido",
+        "animacion": "pensar_barbilla",
+        "prop_mano": "espejo"
+      }
+    ],
+    "fondo_cerrado": true,
+    "props_nuevos": [
+      {
+        "nombre_slug": "reflejo",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "Objeto 3D reflejo con estructura definida y detalles reconocibles. El mago me entrega un espejo que refleja el origen",
+        "tamano_aprox_metros": 0.32,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      },
+      {
+        "nombre_slug": "espejo",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "espejo. El mago me entrega un espejo que refleja el origen",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "protagonista",
+        "prop": "reflejo",
+        "palabra": "mirar"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "reflejo",
+        "waypoint": "centro"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "espejo",
+    "enfoque": "espejo",
+    "_movimiento_dinamico": "dolly_in",
+    "audio": "voz_escena_11.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 1.006,
+        "texto": "El mago me entrega"
+      },
+      {
+        "inicio": 1.021,
+        "fin": 2.044,
+        "texto": "un espejo que refleja"
+      },
+      {
+        "inicio": 2.059,
+        "fin": 2.635,
+        "texto": "el origen"
+      }
+    ]
+  },
+  {
+    "id": "escena_12",
+    "texto": "El espejo muestra la piedra del centro transformada en una gema de agua",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 4.416667,
+    "personajes": [
+      {
+        "pelo": true,
+        "accesorio": null,
+        "materiales": {
+          "mat_piel": "#D2996C",
+          "mat_camiseta": "#F97316",
+          "mat_pantalon": "#1E3A8A",
+          "mat_pelo": "#292524"
+        },
+        "nombre": "piedra_del_centro",
         "posicion": [
           0.2,
           0.65,
@@ -187,1331 +914,453 @@
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "sospecha",
-        "animacion": "pensar_barbilla"
+        "animacion": "correr_panico",
+        "prop_mano": "gema_agua"
       }
     ],
-    "tipo_plano": "primer_plano",
-    "hablante": "leo",
-    "props_escena": [
+    "eventos_visuales": [
       {
-        "tipo": "valla_madera",
-        "posicion": [
-          0.85,
-          2.75,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "plano": "primer_plano",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "dolly_in",
-    "audio": "voz_escena_3.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.1,
-        "fin": 1.023,
-        "texto": "Caminar derecho es"
-      },
-      {
-        "inicio": 1.038,
-        "fin": 2.116,
-        "texto": "seguro, pero algo me"
-      },
-      {
-        "inicio": 2.131,
-        "fin": 3.188,
-        "texto": "empuja a cuestionar esta"
-      },
-      {
-        "inicio": 3.203,
-        "fin": 3.979,
-        "texto": "absurda ley."
-      }
-    ]
-  },
-  {
-    "id": "escena_4",
-    "texto": "Escuché un ruido extraño en la tienda abandonada, debo investigar ese sonido pronto.",
-    "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "duracion": 5.125,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          -0.45,
-          -1.85,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "curioso",
-        "animacion": "caminar_a",
-        "prop_mano": "linterna"
-      }
-    ],
-    "tipo_plano": "plano_americano",
-    "props_escena": [
-      {
-        "tipo": "estanteria",
-        "posicion": [
-          -1.85,
-          3.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
+        "tipo": "cambiar_color",
+        "objetivo": "piedra_del_centro",
+        "color": "#00FFFF",
+        "palabra": "transformó"
       }
     ],
     "props_nuevos": [
       {
-        "nombre_slug": "linterna",
-        "clase": "prop",
+        "nombre_slug": "gema_agua",
+        "clase": "mitico",
         "animacion": "",
         "descripcion_animacion": "",
-        "descripcion": "Linterna metalica",
-        "tamano_aprox_metros": 0.2,
-        "color_principal": "#CCCCCC",
+        "descripcion": "gema agua. El espejo muestra la piedra del centro transformada en una gema de agua",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
         "ubicacion": "mano"
       }
     ],
-    "animaciones_nuevas": [
-      {
-        "es_desplazamiento": false,
-        "velocidad_aprox": 0,
-        "slug": "caminar_a",
-        "descripcion": "caminar a. Escuché un ruido extraño en la tienda abandonada, debo investigar ese sonido pronto."
-      }
-    ],
-    "plano": "plano_americano",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "dutch_angle",
-    "audio": "voz_escena_4.mp3",
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "gema_agua",
+    "enfoque": "gema_agua",
+    "_movimiento_dinamico": "zoom_rapido",
+    "audio": "voz_escena_12.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.296,
-        "texto": "Escuché un ruido extraño"
+        "fin": 1.073,
+        "texto": "El espejo muestra la"
       },
       {
-        "inicio": 1.311,
-        "fin": 2.338,
-        "texto": "en la tienda abandonada,"
+        "inicio": 1.088,
+        "fin": 1.876,
+        "texto": "piedra del centro"
       },
       {
-        "inicio": 2.628,
-        "fin": 3.461,
-        "texto": "debo investigar ese"
+        "inicio": 1.891,
+        "fin": 3.071,
+        "texto": "transformada en una gema"
       },
       {
-        "inicio": 3.476,
-        "fin": 4.309,
-        "texto": "sonido pronto."
+        "inicio": 3.086,
+        "fin": 3.561,
+        "texto": "de agua"
       }
     ]
   },
   {
-    "id": "escena_5",
-    "texto": "La linterna ilumina estantes polvorientos, pero no encuentro ninguna criatura por aquí.",
+    "id": "escena_13",
+    "texto": "Comprendo que el fuego nace de la piedra, mi agua es su antídoto",
     "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "duracion": 5.25,
+    "escenario": "pueblo",
+    "duracion": 4.125,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "largo_recto",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
+        "accesorios": [],
+        "nombre": "protagonista",
         "posicion": [
-          -0.45,
-          -1.85,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "sorprendido",
-        "animacion": "idle",
-        "prop_mano": "linterna"
-      }
-    ],
-    "tipo_plano": "primer_plano",
-    "props_escena": [
-      {
-        "tipo": "mostrador",
-        "posicion": [
-          1.5,
-          1.45,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "animaciones_nuevas": [
-      {
-        "es_desplazamiento": false,
-        "velocidad_aprox": 0,
-        "slug": "idle",
-        "descripcion": "idle. La linterna ilumina estantes polvorientos, pero no encuentro ninguna criatura por aquí."
-      }
-    ],
-    "plano": "primer_plano",
-    "objetivo_camara": "linterna",
-    "enfoque": "linterna",
-    "_movimiento_dinamico": "orbita_suave",
-    "audio": "voz_escena_5.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.028,
-        "texto": "La linterna ilumina"
-      },
-      {
-        "inicio": 1.043,
-        "fin": 2.159,
-        "texto": "estantes polvorientos,"
-      },
-      {
-        "inicio": 2.383,
-        "fin": 3.093,
-        "texto": "pero no encuentro"
-      },
-      {
-        "inicio": 3.108,
-        "fin": 4.431,
-        "texto": "ninguna criatura por aquí."
-      }
-    ]
-  },
-  {
-    "id": "escena_6",
-    "texto": "Espera, vi una sombra moverse detrás del viejo mostrador hace un segundo.",
-    "tipo_voz": "personaje",
-    "escenario": "tienda",
-    "duracion": 4.583333,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          -0.45,
-          -1.85,
-          0.0
-        ],
-        "rotacion_z": 45.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "shock",
-        "animacion": "mirar_lados",
-        "prop_mano": "linterna"
-      }
-    ],
-    "tipo_plano": "detalle",
-    "hablante": "leo",
-    "props_escena": [
-      {
-        "tipo": "caja_madera",
-        "posicion": [
-          -0.45,
-          -1.85,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "plano": "detalle",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "dutch_angle",
-    "audio": "voz_escena_6.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.097,
-        "fin": 1.344,
-        "texto": "Espera, vi una sombra"
-      },
-      {
-        "inicio": 1.359,
-        "fin": 2.37,
-        "texto": "moverse detrás del viejo"
-      },
-      {
-        "inicio": 2.385,
-        "fin": 3.129,
-        "texto": "mostrador hace un"
-      },
-      {
-        "inicio": 3.144,
-        "fin": 3.731,
-        "texto": "segundo."
-      }
-    ]
-  },
-  {
-    "id": "escena_7",
-    "texto": "Me acerco con cuidado, el aire se siente frío y muy pesado aquí.",
-    "tipo_voz": "narrador",
-    "escenario": "tienda",
-    "duracion": 4.5,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          -0.45,
-          -1.85,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "nervioso",
-        "animacion": "paso_cauteloso",
-        "prop_mano": "linterna"
-      }
-    ],
-    "tipo_plano": "contrapicado",
-    "props_escena": [
-      {
-        "tipo": "puerta",
-        "posicion": [
-          0.45,
-          -7.8,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "animaciones_nuevas": [
-      {
-        "es_desplazamiento": false,
-        "velocidad_aprox": 0,
-        "slug": "paso_cauteloso",
-        "descripcion": "paso cauteloso. Me acerco con cuidado, el aire se siente frío y muy pesado aquí."
-      }
-    ],
-    "plano": "contrapicado",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "orbita_suave",
-    "audio": "voz_escena_7.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.177,
-        "texto": "Me acerco con cuidado,"
-      },
-      {
-        "inicio": 1.423,
-        "fin": 2.289,
-        "texto": "el aire se siente"
-      },
-      {
-        "inicio": 2.304,
-        "fin": 3.65,
-        "texto": "frío y muy pesado aquí."
-      }
-    ]
-  },
-  {
-    "id": "escena_8",
-    "texto": "Al girar, veo una llave dorada sobre la mesa del profesor ausente.",
-    "tipo_voz": "narrador",
-    "escenario": "colegio",
-    "duracion": 4.541667,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          0.0,
-          0.85,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "feliz",
-        "animacion": "gesticular",
-        "prop_mano": "llave"
-      }
-    ],
-    "tipo_plano": "primer_plano",
-    "props_escena": [
-      {
-        "tipo": "mesa_profesor",
-        "posicion": [
-          -2.45,
-          1.85,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "llave",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Llave antigua",
-        "tamano_aprox_metros": 0.1,
-        "color_principal": "#FFD700",
-        "ubicacion": "mano"
-      }
-    ],
-    "vecinos": false,
-    "animaciones_nuevas": [
-      {
-        "es_desplazamiento": false,
-        "velocidad_aprox": 0,
-        "slug": "gesticular",
-        "descripcion": "gesticular. Al girar, veo una llave dorada sobre la mesa del profesor ausente."
-      }
-    ],
-    "plano": "primer_plano",
-    "objetivo_camara": "mesa_profesor",
-    "enfoque": "mesa_profesor",
-    "_movimiento_dinamico": "dutch_angle",
-    "audio": "voz_escena_8.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.608,
-        "texto": "Al girar,"
-      },
-      {
-        "inicio": 0.909,
-        "fin": 1.865,
-        "texto": "veo una llave dorada"
-      },
-      {
-        "inicio": 1.88,
-        "fin": 2.714,
-        "texto": "sobre la mesa del"
-      },
-      {
-        "inicio": 2.729,
-        "fin": 3.695,
-        "texto": "profesor ausente."
-      }
-    ]
-  },
-  {
-    "id": "escena_9",
-    "texto": "Esta llave debe abrir la puerta secreta de la mansión del alcalde local.",
-    "tipo_voz": "narrador",
-    "escenario": "colegio",
-    "duracion": 4.333333,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          0.0,
-          0.85,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "emocionado",
-        "animacion": "celebrar_brazos_arriba",
-        "prop_mano": "llave"
+        "animacion": "pensar_barbilla",
+        "prop_mano": "piedra_del_centro"
       }
     ],
-    "tipo_plano": "detalle",
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "protagonista",
+        "prop": "gema_agua",
+        "palabra": "infiltrar"
+      }
+    ],
     "props_escena": [
       {
-        "tipo": "pizarra",
-        "posicion": [
-          -0.35,
-          4.35,
-          0.0
-        ],
-        "rotacion_z": 0.0
+        "tipo": "gema_agua",
+        "waypoint": "centro"
       }
     ],
-    "plano": "detalle",
-    "objetivo_camara": "llave",
-    "enfoque": "llave",
-    "_movimiento_dinamico": "orbita_suave",
-    "audio": "voz_escena_9.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.118,
-        "texto": "Esta llave debe abrir"
-      },
-      {
-        "inicio": 1.133,
-        "fin": 2.055,
-        "texto": "la puerta secreta de"
-      },
-      {
-        "inicio": 2.07,
-        "fin": 3.071,
-        "texto": "la mansión del alcalde"
-      },
-      {
-        "inicio": 3.086,
-        "fin": 3.505,
-        "texto": "local."
-      }
-    ]
-  },
-  {
-    "id": "escena_10",
-    "texto": "El camino a la mansión es solitario, nadie se atreve a salir hoy.",
-    "tipo_voz": "narrador",
-    "escenario": "gran_calle",
-    "duracion": 4.125,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          0.0,
-          1.6,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "neutral",
-        "animacion": "caminar",
-        "prop_mano": "llave"
-      }
-    ],
-    "tipo_plano": "plano_americano",
-    "props_escena": [
-      {
-        "tipo": "paso_cebra",
-        "posicion": [
-          -1.2,
-          0.35,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "vecinos": false,
-    "props_nuevos": [
-      {
-        "nombre_slug": "paso_cebra",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "paso cebra. El camino a la mansión es solitario, nadie se atreve a salir hoy.",
-        "tamano_aprox_metros": 1.0,
-        "color_principal": "#5577CC",
-        "ubicacion": "suelo"
-      }
-    ],
-    "plano": "plano_americano",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "dolly_out",
-    "audio": "voz_escena_10.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.705,
-        "texto": "El camino a la"
-      },
-      {
-        "inicio": 0.72,
-        "fin": 1.679,
-        "texto": "mansión es solitario,"
-      },
-      {
-        "inicio": 1.97,
-        "fin": 2.691,
-        "texto": "nadie se atreve a"
-      },
-      {
-        "inicio": 2.706,
-        "fin": 3.282,
-        "texto": "salir hoy."
-      }
-    ]
-  },
-  {
-    "id": "escena_11",
-    "texto": "Corro hacia el portón, el silencio es casi insoportable en este pueblo maldito.",
-    "tipo_voz": "narrador",
-    "escenario": "gran_calle",
-    "duracion": 5.083333,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          0.0,
-          1.6,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "asustado",
-        "animacion": "correr_a",
-        "prop_mano": "llave"
-      }
-    ],
-    "tipo_plano": "contrapicado",
-    "props_escena": [
-      {
-        "tipo": "farola",
-        "posicion": [
-          -4.45,
-          3.2,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "animaciones_nuevas": [
-      {
-        "es_desplazamiento": false,
-        "velocidad_aprox": 0,
-        "slug": "correr_a",
-        "descripcion": "correr a. Corro hacia el portón, el silencio es casi insoportable en este pueblo maldito."
-      }
-    ],
-    "plano": "contrapicado",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "orbita_suave",
-    "audio": "voz_escena_11.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.054,
-        "texto": "Corro hacia el portón,"
-      },
-      {
-        "inicio": 1.356,
-        "fin": 2.312,
-        "texto": "el silencio es casi"
-      },
-      {
-        "inicio": 2.327,
-        "fin": 3.372,
-        "texto": "insoportable en este"
-      },
-      {
-        "inicio": 3.387,
-        "fin": 4.219,
-        "texto": "pueblo maldito."
-      }
-    ]
-  },
-  {
-    "id": "escena_12",
-    "texto": "La mansión se alza imponente frente a mí, parece aguardar mi llegada con impaciencia.",
-    "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "duracion": 5.166667,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          0.15,
-          0.75,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "neutral",
-        "animacion": "idle",
-        "prop_mano": "llave"
-      }
-    ],
-    "tipo_plano": "plano_accion_3_4",
-    "props_escena": [
-      {
-        "tipo": "sofa",
-        "posicion": [
-          -1.45,
-          0.75,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "plano": "plano_accion_3_4",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "seguimiento",
-    "audio": "voz_escena_12.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 0.984,
-        "texto": "La mansión se alza"
-      },
-      {
-        "inicio": 0.999,
-        "fin": 1.992,
-        "texto": "imponente frente a mí,"
-      },
-      {
-        "inicio": 2.249,
-        "fin": 3.071,
-        "texto": "parece aguardar mi"
-      },
-      {
-        "inicio": 3.086,
-        "fin": 4.32,
-        "texto": "llegada con impaciencia."
-      }
-    ]
-  },
-  {
-    "id": "escena_13",
-    "texto": "Entro en el salón principal, todo está oscuro, solo brilla una vieja campana.",
-    "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "duracion": 5.125,
-    "personajes": [
-      {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          0.15,
-          0.75,
-          0.0
-        ],
-        "rotacion_z": 0.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "sorprendido",
-        "animacion": "gesticular",
-        "prop_mano": "llave"
-      }
-    ],
-    "tipo_plano": "primer_plano",
-    "props_escena": [
-      {
-        "tipo": "campana",
-        "posicion": [
-          0.15,
-          0.75,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "campana",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Campana antigua",
-        "tamano_aprox_metros": 0.5,
-        "color_principal": "#B8860B",
-        "ubicacion": "suelo"
-      }
-    ],
-    "plano": "primer_plano",
-    "objetivo_camara": "campana",
-    "enfoque": "campana",
-    "_movimiento_dinamico": "dutch_angle",
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "piedra_del_centro",
+    "enfoque": "piedra_del_centro",
+    "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_13.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.872,
-        "texto": "Entro en el salón"
+        "fin": 1.017,
+        "texto": "Comprendo que el fuego"
       },
       {
-        "inicio": 0.887,
-        "fin": 2.01,
-        "texto": "principal, todo está"
+        "inicio": 1.032,
+        "fin": 1.858,
+        "texto": "nace de la piedra,"
       },
       {
-        "inicio": 2.025,
-        "fin": 3.394,
-        "texto": "oscuro, solo brilla una"
+        "inicio": 2.137,
+        "fin": 2.68,
+        "texto": "mi agua es su"
       },
       {
-        "inicio": 3.409,
-        "fin": 4.286,
-        "texto": "vieja campana."
+        "inicio": 2.695,
+        "fin": 3.26,
+        "texto": "antídoto"
       }
     ]
   },
   {
     "id": "escena_14",
-    "texto": "El alcalde aparece de la nada, lleva una máscara de oro que brilla intensamente.",
+    "texto": "Regreso al pueblo con el agua, corro al centro",
     "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "duracion": 5.083333,
+    "escenario": "pueblo",
+    "duracion": 3.375,
     "personajes": [
       {
-        "pelo": "calvo_viejo",
+        "pelo": "largo_recto",
         "materiales": {
-          "mat_piel": "#F1C27D",
-          "mat_camiseta": "#10B981",
-          "mat_pantalon": "#334155",
-          "mat_pelo": "#7C2D12",
-          "mat_accesorio": "#DC2626"
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
         },
         "tipo": "adulto",
-        "color_pelo": "blanco_viejo",
-        "accesorios": [
-          {
-            "nombre": "corona"
-          }
-        ],
-        "nombre": "alcalde",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "protagonista",
         "posicion": [
-          0.15,
-          0.75,
+          0.2,
+          0.65,
           0.0
         ],
-        "rotacion_z": 180.0,
+        "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "neutral",
-        "animacion": "idle"
-      }
-    ],
-    "tipo_plano": "plano_medio_amplio",
-    "props_escena": [
-      {
-        "tipo": "chimenea",
-        "posicion": [
-          -1.15,
-          6.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
-      },
-      {
-        "tipo": "alcalde",
-        "waypoint": "derecha"
-      }
-    ],
-    "props_nuevos": [
-      {
-        "nombre_slug": "alcalde",
-        "clase": "prop",
-        "animacion": "",
-        "descripcion_animacion": "",
-        "descripcion": "Figura alcalde",
-        "tamano_aprox_metros": 1.8,
-        "color_principal": "#FFD700",
-        "ubicacion": "suelo"
+        "expresion": "furioso",
+        "animacion": "correr_panico",
+        "prop_mano": "piedra_del_centro"
       }
     ],
     "eventos_visuales": [
       {
-        "tipo": "aparecer",
-        "objetivo": "alcalde",
-        "palabra": "aparece",
-        "momento": "mitad"
+        "tipo": "interactuar_prop",
+        "objetivo": "protagonista",
+        "prop": "gema_agua",
+        "palabra": "infiltrar"
       }
     ],
+    "props_escena": [
+      {
+        "tipo": "gema_agua",
+        "waypoint": "centro"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
     "plano": "plano_medio_amplio",
-    "objetivo_camara": "alcalde",
-    "enfoque": "alcalde",
-    "_movimiento_dinamico": "dolly_in",
-    "marcas_visuales": {
-      "aparece": 0.6638
-    },
+    "objetivo_camara": "gema_agua",
+    "enfoque": "gema_agua",
+    "_movimiento_dinamico": "whip_pan",
     "audio": "voz_escena_14.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.14,
-        "texto": "El alcalde aparece de"
+        "fin": 1.062,
+        "texto": "Regreso al pueblo con"
       },
       {
-        "inicio": 1.155,
-        "fin": 1.512,
-        "texto": "la nada,"
+        "inicio": 1.077,
+        "fin": 1.479,
+        "texto": "el agua,"
       },
       {
-        "inicio": 1.791,
-        "fin": 2.736,
-        "texto": "lleva una máscara de"
-      },
-      {
-        "inicio": 2.751,
-        "fin": 3.372,
-        "texto": "oro que brilla"
-      },
-      {
-        "inicio": 3.387,
-        "fin": 4.242,
-        "texto": "intensamente."
+        "inicio": 1.713,
+        "fin": 2.534,
+        "texto": "corro al centro"
       }
     ]
   },
   {
     "id": "escena_15",
-    "texto": "Por qué has venido aquí, nadie debería ver lo que escondo tras mi espalda.",
-    "tipo_voz": "personaje",
-    "escenario": "mansion",
-    "duracion": 4.5,
+    "texto": "El agua inunda la piedra y detiene el fuego",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.041667,
     "personajes": [
       {
-        "pelo": "calvo_viejo",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#F1C27D",
-          "mat_camiseta": "#10B981",
-          "mat_pantalon": "#334155",
-          "mat_pelo": "#7C2D12",
-          "mat_accesorio": "#DC2626"
+          "mat_piel": "#D2996C",
+          "mat_camiseta": "#F97316",
+          "mat_pantalon": "#1E3A8A",
+          "mat_pelo": "#292524"
         },
-        "tipo": "adulto",
-        "color_pelo": "blanco_viejo",
-        "accesorios": [
-          {
-            "nombre": "corona"
-          }
-        ],
-        "nombre": "alcalde",
+        "nombre": "piedra_del_centro",
         "posicion": [
-          0.15,
-          0.75,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "enfadado",
-        "animacion": "hablar_alterado"
+        "expresion": "sospecha",
+        "animacion": "susto_salto",
+        "prop_mano": "piedra_del_centro"
       }
     ],
-    "tipo_plano": "primer_plano",
-    "hablante": "alcalde",
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "piedra_del_centro",
+        "prop": "gema_agua",
+        "palabra": "detener"
+      }
+    ],
     "props_escena": [
       {
-        "tipo": "chimenea",
-        "posicion": [
-          -1.15,
-          6.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
+        "tipo": "gema_agua",
+        "waypoint": "centro"
       }
     ],
-    "plano": "primer_plano",
-    "objetivo_camara": "alcalde",
-    "enfoque": "alcalde",
-    "_movimiento_dinamico": "dolly_out",
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "piedra_del_centro",
+    "enfoque": "piedra_del_centro",
+    "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_15.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
-        "inicio": 0.1,
-        "fin": 0.833,
-        "texto": "Por qué has venido"
+        "inicio": 0.095,
+        "fin": 0.894,
+        "texto": "El agua inunda la"
       },
       {
-        "inicio": 0.848,
-        "fin": 2.139,
-        "texto": "aquí, nadie debería ver"
-      },
-      {
-        "inicio": 2.154,
-        "fin": 2.92,
-        "texto": "lo que escondo tras"
-      },
-      {
-        "inicio": 2.935,
-        "fin": 3.656,
-        "texto": "mi espalda."
+        "inicio": 0.909,
+        "fin": 2.211,
+        "texto": "piedra y detiene el fuego"
       }
     ]
   },
   {
     "id": "escena_16",
-    "texto": "Leo, no mires atrás, es la única advertencia que te daré esta noche.",
-    "tipo_voz": "personaje",
-    "escenario": "mansion",
-    "duracion": 4.791667,
+    "texto": "Los aldeanos se convierten de nuevo en personas",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.291667,
     "personajes": [
       {
-        "pelo": "calvo_viejo",
+        "pelo": "afro",
         "materiales": {
-          "mat_piel": "#F1C27D",
-          "mat_camiseta": "#10B981",
-          "mat_pantalon": "#334155",
-          "mat_pelo": "#7C2D12",
-          "mat_accesorio": "#DC2626"
+          "mat_piel": "#F4C99E",
+          "mat_camiseta": "#E63946",
+          "mat_pantalon": "#2B2D42",
+          "mat_pelo": "#4A2C11",
+          "mat_accesorio": "#2563EB"
         },
         "tipo": "adulto",
-        "color_pelo": "blanco_viejo",
-        "accesorios": [
-          {
-            "nombre": "corona"
-          }
-        ],
-        "nombre": "alcalde",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "ciudadano_fuego",
         "posicion": [
-          0.15,
-          0.75,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "furioso",
-        "animacion": "senalar_frente"
+        "expresion": "confundido",
+        "animacion": "correr_panico",
+        "prop_mano": "ciudadano_fuego"
       }
     ],
-    "tipo_plano": "detalle",
-    "hablante": "alcalde",
-    "plano": "detalle",
-    "objetivo_camara": "alcalde",
-    "enfoque": "alcalde",
-    "_movimiento_dinamico": "dolly_in",
+    "eventos_visuales": [
+      {
+        "tipo": "desaparecer",
+        "objetivo": "ciudadano_fuego",
+        "palabra": "transformado"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "ciudadano_fuego",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "ciudadano fuego. Los aldeanos se convierten de nuevo en personas",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "ciudadano_fuego",
+    "enfoque": "ciudadano_fuego",
+    "_movimiento_dinamico": "zoom_rapido",
     "audio": "voz_escena_16.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
-        "inicio": 0.1,
-        "fin": 0.535,
-        "texto": "Leo,"
+        "inicio": 0.095,
+        "fin": 0.805,
+        "texto": "Los aldeanos se"
       },
       {
-        "inicio": 0.837,
-        "fin": 1.551,
-        "texto": "no mires atrás,"
+        "inicio": 0.82,
+        "fin": 1.754,
+        "texto": "convierten de nuevo en"
       },
       {
-        "inicio": 1.83,
-        "fin": 2.842,
-        "texto": "es la única advertencia"
-      },
-      {
-        "inicio": 2.857,
-        "fin": 3.444,
-        "texto": "que te daré esta"
-      },
-      {
-        "inicio": 3.459,
-        "fin": 3.946,
-        "texto": "noche."
+        "inicio": 1.769,
+        "fin": 2.445,
+        "texto": "personas"
       }
     ]
   },
   {
     "id": "escena_17",
-    "texto": "Pero mi curiosidad es más fuerte que cualquier miedo a este pueblo oscuro.",
-    "tipo_voz": "personaje",
-    "escenario": "mansion",
-    "duracion": 4.125,
+    "texto": "El pueblo celebra, y yo me convierto en guardián del agua",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.833333,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "largo_recto",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
+        "accesorios": [],
+        "nombre": "protagonista",
         "posicion": [
-          0.15,
-          0.75,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "duda_picarona",
-        "animacion": "pensar"
+        "expresion": "emocionado",
+        "animacion": "hablar_alterado",
+        "prop_mano": "protagonista"
       }
     ],
-    "tipo_plano": "primer_plano",
-    "hablante": "leo",
-    "animaciones_nuevas": [
+    "eventos_visuales": [
       {
-        "es_desplazamiento": false,
-        "velocidad_aprox": 0,
-        "slug": "pensar",
-        "descripcion": "pensar. Pero mi curiosidad es más fuerte que cualquier miedo a este pueblo oscuro."
+        "tipo": "interactuar_prop",
+        "objetivo": "protagonista",
+        "prop": "gorra_azul",
+        "palabra": "guardar"
       }
     ],
-    "plano": "primer_plano",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "dutch_angle",
+    "props_escena": [
+      {
+        "tipo": "gorra_azul",
+        "waypoint": "centro"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "protagonista",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "protagonista. El pueblo celebra, y yo me convierto en guardián del agua",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      },
+      {
+        "nombre_slug": "gorra_azul",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "gorra azul. El pueblo celebra, y yo me convierto en guardián del agua",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "suelo"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "gorra_azul",
+    "enfoque": "gorra_azul",
+    "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_17.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
-        "inicio": 0.097,
-        "fin": 1.031,
-        "texto": "Pero mi curiosidad es"
+        "inicio": 0.095,
+        "fin": 0.999,
+        "texto": "El pueblo celebra,"
       },
       {
-        "inicio": 1.046,
-        "fin": 1.969,
-        "texto": "más fuerte que cualquier"
+        "inicio": 1.244,
+        "fin": 2.01,
+        "texto": "y yo me convierto"
       },
       {
-        "inicio": 1.984,
-        "fin": 2.705,
-        "texto": "miedo a este pueblo"
-      },
-      {
-        "inicio": 2.72,
-        "fin": 3.262,
-        "texto": "oscuro."
+        "inicio": 2.025,
+        "fin": 2.969,
+        "texto": "en guardián del agua"
       }
     ]
   },
   {
     "id": "escena_18",
-    "texto": "Giro rápidamente, y lo que veo me deja totalmente sin palabras, es aterrador.",
+    "texto": "El fuego vuelve al bosque, amenaza con otra invasión",
     "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "duracion": 6.291667,
+    "escenario": "bosque",
+    "duracion": 3.708333,
     "personajes": [
       {
-        "pelo": "flequillo",
-        "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
-        },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
-        "posicion": [
-          0.15,
-          0.75,
-          0.0
-        ],
-        "rotacion_z": 180.0,
-        "accion": "idle",
-        "emocion": "neutral",
-        "expresion": "aterrorizado",
-        "animacion": "mirar_atras_asustado"
-      }
-    ],
-    "tipo_plano": "contrapicado",
-    "sfx": "crowd_gasp",
-    "modo_sfx": "pausa",
-    "momento_sfx": "tras_frase",
-    "plano": "contrapicado",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "orbita_suave",
-    "inicio_sfx": 5.232,
-    "pausa_sfx": 0.966530612244898,
-    "audio": "voz_escena_18.mp3",
-    "voz_usada": "edge-tts:es-MX-JorgeNeural",
-    "subtitulos": [
-      {
-        "inicio": 0.095,
-        "fin": 1.054,
-        "texto": "Giro rápidamente,"
-      },
-      {
-        "inicio": 1.3,
-        "fin": 1.81,
-        "texto": "y lo que veo"
-      },
-      {
-        "inicio": 1.825,
-        "fin": 3.004,
-        "texto": "me deja totalmente sin"
-      },
-      {
-        "inicio": 3.019,
-        "fin": 4.498,
-        "texto": "palabras, es aterrador."
-      }
-    ]
-  },
-  {
-    "id": "escena_19",
-    "texto": "El alcalde no tiene rostro, su nuca es una cara monstruosa que vigila todo.",
-    "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "duracion": 4.916667,
-    "personajes": [
-      {
-        "pelo": "calvo_viejo",
+        "pelo": "rizado",
         "materiales": {
           "mat_piel": "#F1C27D",
           "mat_camiseta": "#10B981",
@@ -1520,235 +1369,348 @@
           "mat_accesorio": "#DC2626"
         },
         "tipo": "adulto",
-        "color_pelo": "blanco_viejo",
-        "accesorios": [
-          {
-            "nombre": "corona"
-          }
-        ],
-        "nombre": "alcalde",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "criatura_gigante",
         "posicion": [
-          0.15,
-          0.75,
+          0.0,
+          0.0,
           0.0
         ],
-        "rotacion_z": 180.0,
+        "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
         "expresion": "furioso",
-        "animacion": "idle"
+        "animacion": "correr_panico",
+        "prop_mano": "bosque_fuego"
       }
     ],
-    "tipo_plano": "primer_plano",
-    "props_escena": [
+    "fondo_cerrado": true,
+    "eventos_visuales": [
       {
-        "tipo": "rostro_monstruo",
-        "posicion": [
-          -1.15,
-          6.6,
-          0.0
-        ],
-        "rotacion_z": 0.0
+        "tipo": "aparecer",
+        "objetivo": "bosque_fuego",
+        "palabra": "despertó"
+      }
+    ],
+    "escenarios_nuevos": [
+      {
+        "tipo": "exterior",
+        "momento_dia": "dia",
+        "slug": "bosque",
+        "descripcion": "bosque. El fuego vuelve al bosque, amenaza con otra invasión"
       }
     ],
     "props_nuevos": [
       {
-        "nombre_slug": "rostro_monstruo",
-        "clase": "criatura",
+        "nombre_slug": "bosque_fuego",
+        "clase": "prop",
         "animacion": "",
         "descripcion_animacion": "",
-        "descripcion": "Cara monstruosa en nuca",
-        "tamano_aprox_metros": 0.4,
-        "color_principal": "#441111",
-        "ubicacion": "suelo"
+        "descripcion": "bosque fuego. El fuego vuelve al bosque, amenaza con otra invasión",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
       }
     ],
-    "plano": "primer_plano",
-    "objetivo_camara": "rostro_monstruo",
-    "enfoque": "rostro_monstruo",
-    "_movimiento_dinamico": "whip_pan",
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "bosque_fuego",
+    "enfoque": "bosque_fuego",
+    "_movimiento_dinamico": "dutch_angle",
+    "audio": "voz_escena_18.mp3",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
+    "subtitulos": [
+      {
+        "inicio": 0.095,
+        "fin": 0.872,
+        "texto": "El fuego vuelve al"
+      },
+      {
+        "inicio": 0.887,
+        "fin": 2.323,
+        "texto": "bosque, amenaza con otra"
+      },
+      {
+        "inicio": 2.338,
+        "fin": 2.869,
+        "texto": "invasión"
+      }
+    ]
+  },
+  {
+    "id": "escena_19",
+    "texto": "Lucho con el mago de agua para contener el fuego",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.333333,
+    "personajes": [
+      {
+        "pelo": "largo_recto",
+        "materiales": {
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "protagonista",
+        "posicion": [
+          0.2,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "sospecha",
+        "animacion": "hablar_alterado",
+        "prop_mano": "mago_agua"
+      },
+      {
+        "pelo": "rizado",
+        "materiales": {
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
+        },
+        "tipo": "adulto",
+        "color_pelo": "castano_oscuro",
+        "accesorios": [],
+        "nombre": "mago_agua",
+        "posicion": [
+          1.75,
+          0.65,
+          0.0
+        ],
+        "rotacion_z": 0.0,
+        "accion": "idle",
+        "emocion": "neutral",
+        "expresion": "sospecha",
+        "animacion": "hablar_alterado",
+        "prop_mano": "protagonista"
+      }
+    ],
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "mago_agua",
+        "prop": "varita_magia",
+        "palabra": "encantar"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "varita_magia",
+        "waypoint": "centro"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "mago_agua",
+    "enfoque": "mago_agua",
+    "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_19.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.073,
-        "texto": "El alcalde no tiene"
+        "fin": 0.95,
+        "texto": "Lucho con el mago"
       },
       {
-        "inicio": 1.088,
-        "fin": 2.222,
-        "texto": "rostro, su nuca es"
+        "inicio": 0.965,
+        "fin": 1.955,
+        "texto": "de agua para contener"
       },
       {
-        "inicio": 2.237,
-        "fin": 3.283,
-        "texto": "una cara monstruosa que"
-      },
-      {
-        "inicio": 3.298,
-        "fin": 4.086,
-        "texto": "vigila todo."
+        "inicio": 1.97,
+        "fin": 2.478,
+        "texto": "el fuego"
       }
     ]
   },
   {
     "id": "escena_20",
-    "texto": "Él mismo es la criatura que aterroriza a todos en este pueblo olvidado.",
+    "texto": "El mago crea un muro de agua que detiene la llama",
     "tipo_voz": "narrador",
-    "escenario": "mansion",
-    "duracion": 4.375,
+    "escenario": "pueblo",
+    "duracion": 3.416667,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "rizado",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
+          "mat_piel": "#FFDBAC",
+          "mat_camiseta": "#8B5CF6",
+          "mat_pantalon": "#0F172A",
+          "mat_pelo": "#B45309",
+          "mat_accesorio": "#16A34A"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
+        "accesorios": [],
+        "nombre": "mago_agua",
         "posicion": [
-          0.15,
-          0.75,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "shock",
-        "animacion": "susto_salto"
+        "expresion": "aterrorizado",
+        "animacion": "correr_panico",
+        "prop_mano": "muralla_agua"
       }
     ],
-    "tipo_plano": "plano_americano",
-    "plano": "plano_americano",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "orbita_suave",
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "mago_agua",
+        "prop": "agua_cristalina",
+        "palabra": "construir"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "agua_cristalina",
+        "waypoint": "centro"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "muralla_agua",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "muralla agua. El mago crea un muro de agua que detiene la llama",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "agua_cristalina",
+    "enfoque": "agua_cristalina",
+    "_movimiento_dinamico": "dolly_out",
     "audio": "voz_escena_20.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.749,
-        "texto": "Él mismo es la"
+        "fin": 0.928,
+        "texto": "El mago crea un"
       },
       {
-        "inicio": 0.764,
-        "fin": 1.899,
-        "texto": "criatura que aterroriza"
+        "inicio": 0.943,
+        "fin": 1.664,
+        "texto": "muro de agua que"
       },
       {
-        "inicio": 1.914,
-        "fin": 2.669,
-        "texto": "a todos en este"
-      },
-      {
-        "inicio": 2.684,
-        "fin": 3.527,
-        "texto": "pueblo olvidado."
+        "inicio": 1.679,
+        "fin": 2.579,
+        "texto": "detiene la llama"
       }
     ]
   },
   {
     "id": "escena_21",
-    "texto": "Debo salir de aquí antes de que esa cosa me atrape para siempre.",
-    "tipo_voz": "personaje",
-    "escenario": "mansion",
-    "duracion": 3.875,
+    "texto": "El pueblo vuelve a la calma, pero guardo el secreto",
+    "tipo_voz": "narrador",
+    "escenario": "pueblo",
+    "duracion": 3.5,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "largo_recto",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
+        "accesorios": [],
+        "nombre": "protagonista",
         "posicion": [
-          0.15,
-          0.75,
+          0.2,
+          0.65,
           0.0
         ],
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "asustado",
-        "animacion": "correr_en_panico"
+        "expresion": "triste",
+        "animacion": "pensar_barbilla",
+        "prop_mano": "protagonista"
       }
     ],
-    "tipo_plano": "plano_medio",
-    "hablante": "leo",
-    "plano": "plano_medio",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "protagonista",
+        "prop": "gorra_azul",
+        "palabra": "guardar"
+      }
+    ],
+    "props_escena": [
+      {
+        "tipo": "gorra_azul",
+        "waypoint": "centro"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "gorra_azul",
+    "enfoque": "gorra_azul",
     "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_21.mp3",
-    "voz_usada": "edge-tts:es-ES-AlvaroNeural",
+    "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
-        "inicio": 0.097,
-        "fin": 0.942,
-        "texto": "Debo salir de aquí"
+        "inicio": 0.095,
+        "fin": 0.85,
+        "texto": "El pueblo vuelve a"
       },
       {
-        "inicio": 0.957,
-        "fin": 1.622,
-        "texto": "antes de que esa"
+        "inicio": 0.865,
+        "fin": 1.322,
+        "texto": "la calma,"
       },
       {
-        "inicio": 1.637,
-        "fin": 2.482,
-        "texto": "cosa me atrape para"
-      },
-      {
-        "inicio": 2.497,
-        "fin": 3.05,
-        "texto": "siempre."
+        "inicio": 1.579,
+        "fin": 2.646,
+        "texto": "pero guardo el secreto"
       }
     ]
   },
   {
     "id": "escena_22",
-    "texto": "Corro hacia el bosque, pero mis pies ya no responden, estoy convertido en estatua.",
+    "texto": "Al final, descubro que mi agua es la única que puede contener el fuego",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 5.166667,
+    "duracion": 4.5,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": "largo_recto",
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
+          "mat_piel": "#E0AC69",
+          "mat_camiseta": "#2563EB",
+          "mat_pantalon": "#1E293B",
+          "mat_pelo": "#111827",
+          "mat_accesorio": "#FACC15"
         },
-        "tipo": "nino",
+        "tipo": "adulto",
         "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
+        "accesorios": [],
+        "nombre": "protagonista",
         "posicion": [
           0.2,
           0.65,
@@ -1757,81 +1719,72 @@
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "neutral",
-        "animacion": "congelarse"
+        "expresion": "emocionado",
+        "animacion": "hablar_alterado",
+        "prop_mano": "protagonista"
       }
     ],
-    "tipo_plano": "primer_plano",
+    "eventos_visuales": [
+      {
+        "tipo": "interactuar_prop",
+        "objetivo": "protagonista",
+        "prop": "agua_cristalina",
+        "palabra": "dominar"
+      }
+    ],
     "props_escena": [
       {
-        "tipo": "farola",
-        "posicion": [
-          0.2,
-          0.65,
-          0.0
-        ],
-        "rotacion_z": 0.0
+        "tipo": "agua_cristalina",
+        "waypoint": "centro"
       }
     ],
-    "vecinos": false,
-    "plano": "primer_plano",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "orbita_suave",
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "agua_cristalina",
+    "enfoque": "agua_cristalina",
+    "_movimiento_dinamico": "zoom_rapido",
     "audio": "voz_escena_22.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 0.999,
-        "texto": "Corro hacia el bosque,"
+        "fin": 0.608,
+        "texto": "Al final,"
       },
       {
-        "inicio": 1.255,
-        "fin": 2.022,
-        "texto": "pero mis pies ya"
+        "inicio": 0.887,
+        "fin": 1.776,
+        "texto": "descubro que mi agua"
       },
       {
-        "inicio": 2.037,
-        "fin": 2.706,
-        "texto": "no responden,"
+        "inicio": 1.791,
+        "fin": 2.479,
+        "texto": "es la única que"
       },
       {
-        "inicio": 2.941,
-        "fin": 3.785,
-        "texto": "estoy convertido en"
-      },
-      {
-        "inicio": 3.8,
-        "fin": 4.331,
-        "texto": "estatua."
+        "inicio": 2.494,
+        "fin": 3.684,
+        "texto": "puede contener el fuego"
       }
     ]
   },
   {
     "id": "escena_23",
-    "texto": "Ahora soy parte del jardín del alcalde, otro juguete más en su colección.",
+    "texto": "La última escena muestra la piedra transformada en un estanque pacífico",
     "tipo_voz": "narrador",
     "escenario": "pueblo",
-    "duracion": 4.791667,
+    "duracion": 4.416667,
     "personajes": [
       {
-        "pelo": "flequillo",
+        "pelo": true,
+        "accesorio": null,
         "materiales": {
-          "mat_piel": "#F4C99E",
-          "mat_camiseta": "#E63946",
-          "mat_pantalon": "#2B2D42",
-          "mat_pelo": "#4A2C11",
-          "mat_accesorio": "#2563EB"
+          "mat_piel": "#D2996C",
+          "mat_camiseta": "#F97316",
+          "mat_pantalon": "#1E3A8A",
+          "mat_pelo": "#292524"
         },
-        "tipo": "nino",
-        "color_pelo": "castano_oscuro",
-        "accesorios": [
-          {
-            "nombre": "mochila_espalda"
-          }
-        ],
-        "nombre": "leo",
+        "nombre": "piedra_del_centro",
         "posicion": [
           0.2,
           0.65,
@@ -1840,38 +1793,53 @@
         "rotacion_z": 0.0,
         "accion": "idle",
         "emocion": "neutral",
-        "expresion": "neutral",
-        "animacion": "idle"
+        "expresion": "sospecha",
+        "animacion": "correr_panico",
+        "prop_mano": "estanque"
       }
     ],
-    "tipo_plano": "contrapicado",
-    "vecinos": 8,
-    "plano": "contrapicado",
-    "objetivo_camara": "leo",
-    "enfoque": "leo",
-    "_movimiento_dinamico": "dutch_angle",
+    "eventos_visuales": [
+      {
+        "tipo": "cambiar_color",
+        "objetivo": "piedra_del_centro",
+        "color": "#00FFFF",
+        "palabra": "transformó"
+      }
+    ],
+    "props_nuevos": [
+      {
+        "nombre_slug": "estanque",
+        "clase": "prop",
+        "animacion": "",
+        "descripcion_animacion": "",
+        "descripcion": "estanque. La última escena muestra la piedra transformada en un estanque pacífico",
+        "tamano_aprox_metros": 0.35,
+        "color_principal": "#5577CC",
+        "ubicacion": "mano"
+      }
+    ],
+    "tipo_plano": "plano_medio_amplio",
+    "plano": "plano_medio_amplio",
+    "objetivo_camara": "estanque",
+    "enfoque": "estanque",
+    "_movimiento_dinamico": "dolly_in",
     "audio": "voz_escena_23.mp3",
     "voz_usada": "edge-tts:es-MX-JorgeNeural",
     "subtitulos": [
       {
         "inicio": 0.095,
-        "fin": 1.073,
-        "texto": "Ahora soy parte del"
+        "fin": 1.207,
+        "texto": "La última escena muestra"
       },
       {
-        "inicio": 1.088,
-        "fin": 2.014,
-        "texto": "jardín del alcalde,"
+        "inicio": 1.222,
+        "fin": 2.289,
+        "texto": "la piedra transformada"
       },
       {
-        "inicio": 2.26,
-        "fin": 3.216,
-        "texto": "otro juguete más en"
-      },
-      {
-        "inicio": 3.231,
-        "fin": 3.963,
-        "texto": "su colección."
+        "inicio": 2.304,
+        "fin": 3.561,
+        "texto": "en un estanque pacífico"
       }
     ]
   }
