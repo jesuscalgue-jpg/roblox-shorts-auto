@@ -139,5 +139,13 @@
     "guion_sha256": "83b81e0087cc25933b80282e731c5b51a47822b47032a8fb13e9991b3101fc71",
     "video_sha256": "72c9c7ee1b51d4b7696a046cf336425b84b3071e1c40616d7d8a57d0f5638b71",
     "intento": "53033066500-1"
+  },
+  {
+    "fecha": "2027-01-01T20:47:23Z",
+    "titulo": "El misterio de las sombras que nunca se mueven 😱",
+    "premisa": "En este pueblo está prohibido pisar las sombras para no desaparecer, pero el protagonista descubre que las sombras en realidad escapan de sus dueños.",
+    "guion_sha256": "4278903d8ccfb75613061f1b94ff9b3442b0af0e5194cd7ec97589f5cd1350b4",
+    "video_sha256": "3a5417509ce8e9ce1a7b22a0a0761fc632cd3c42a0f3816981fd0409db5e56e4",
+    "intento": "53196743294-1"
   }
 ]
